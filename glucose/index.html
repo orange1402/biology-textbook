@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>七年級生物互動教科書｜血糖的恆定 (v0.3)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            sciBlue: '#0284c7',
+            sciOrange: '#ea580c',
+            sciRed: '#dc2626',
+            sciGreen: '#16a34a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+    .section-card {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .hidden-section {
+      display: none;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">
+          七年級生物
+        </span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight whitespace-nowrap">
+          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.3</span>
+        </h1>
+      </div>
+
+      <!-- 進度條、全展開開關、Google 登入 -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <!-- 進度指示 -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-medium text-slate-500 hidden sm:inline">進度</span>
+          <div class="w-14 sm:w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-sciBlue transition-all duration-300 rounded-full" style="width: 16.6%;"></div>
+          </div>
+          <span id="progressText" class="text-xs font-semibold text-slate-700 tabular-nums">1/6</span>
+        </div>
+
+        <!-- 教師測試模式：全展開 -->
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none pl-2 border-l border-slate-200">
+          <input type="checkbox" id="teacherModeToggle" class="sr-only peer" />
+          <div class="relative w-8 h-4.5 bg-slate-200 rounded-full peer peer-checked:bg-sciBlue transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+          <span class="text-xs font-medium text-slate-600 whitespace-nowrap">全展開</span>
+        </label>
+
+        <!-- Google 登入狀態 -->
+        <div class="pl-2 border-l border-slate-200 flex items-center gap-2">
+          <button id="headerLoginBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.27C.46 8.24 0 10.07 0 12s.46 3.76 1.27 5.37l3.98-3.08z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.3 0 3.24 2.7 1.27 6.63l3.98 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/>
+            </svg>
+            <span>Google 登入</span>
+          </button>
+
+          <div id="headerUserInfo" class="hidden flex items-center gap-1.5">
+            <img id="headerUserAvatar" src="" alt="頭像" class="w-6 h-6 rounded-full border border-slate-200 object-cover" onerror="this.style.display='none'" />
+            <span id="headerUserName" class="text-xs font-semibold text-slate-700 max-w-[84px] truncate"></span>
+            <button id="headerLogoutBtn" type="button" class="text-xs text-slate-500 hover:text-sciRed font-medium transition whitespace-nowrap">登出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 輕量提示框（取代 alert） -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"></div>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-7 pb-24">
+
+    <!-- =================================================================== -->
+    <!-- 區塊一：從進出量看血液中的葡萄糖 -->
+    <!-- =================================================================== -->
+    <section id="sec1" class="section-card bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
+      <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+        <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">1</span>
+        <span>從進出量看血液中的葡萄糖</span>
+      </div>
+      <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mb-4">細胞持續消耗，血糖會發生什麼事？</h2>
+
+      <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          食物中的澱粉經過消化作用分解成葡萄糖，再由小腸吸收進入血液，隨循環系統運送到全身。血液中的葡萄糖，稱為<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">血糖</strong>。
+        </p>
+        <p>
+          全身細胞無時無刻都在進行呼吸作用，持續從血液中移出葡萄糖來產生能量。如果先不看複雜的器官，血液中的葡萄糖濃度只取決於一個基本的數量關係：
+        </p>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-center font-mono text-xs sm:text-base font-semibold text-slate-800">
+          原有的量 ＋ 進入的量 － 移出的量 ＝ 最後的量
+        </div>
+        <p>
+          進入量 ＞ 移出量，血糖增加；進入量 ＜ 移出量，血糖減少。如果細胞一直消耗，又沒有持續進食，血糖濃度會發生什麼變化？
+        </p>
+      </div>
+
+      <!-- 互動 1：基本進出量模擬器 -->
+      <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold text-slate-800">互動模擬 1｜基本進出量模型</h3>
+          <div class="flex items-center gap-2">
+            <button id="s1ToggleBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              暫停
+            </button>
+            <button id="s1ResetBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              重設
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-4">
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="s1InSlider" class="text-xs font-semibold text-slate-700">進食進入量（小腸吸收）</label>
+              <span id="s1InVal" class="text-sm font-bold text-sciBlue tabular-nums">0</span>
+            </div>
+            <input id="s1InSlider" type="range" min="0" max="10" value="0" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>0 (未進食)</span>
+              <span>10 (大量進食)</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-1.5">
+              <label for="s1OutSlider" class="text-xs font-semibold text-slate-700">細胞消耗移出量（呼吸作用）</label>
+              <span id="s1OutVal" class="text-sm font-bold text-sciOrange tabular-nums">3</span>
+            </div>
+            <input id="s1OutSlider" type="range" min="1" max="8" value="3" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>1 (基礎代謝)</span>
+              <span>8 (劇烈活動)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] text-slate-500">即時淨變化</span>
+            <div id="s1Formula" class="text-xs sm:text-sm font-mono font-semibold text-slate-800 mt-0.5">
+              進入 0 - 移出 3 = -3
+            </div>
+          </div>
+          <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[11px] text-slate-500">血糖濃度相對值</span>
+              <span id="s1LevelNum" class="text-xs font-bold text-slate-800 tabular-nums">95</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="s1LevelBar" class="h-full bg-sciGreen transition-all duration-150" style="width: 47.5%;"></div>
+            </div>
+          </div>
+          <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500 whitespace-nowrap">系統狀態</span>
+            <span id="s1StatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-green-50 text-sciGreen border border-green-200 whitespace-nowrap">
+              正常範圍
+            </span>
+          </div>
+        </div>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas1" height="210"></canvas>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">
+          操作說明：先維持「進食進入量 = 0」觀察曲線變化，再調整滑桿觀察進入量與移出量對濃度的影響。綠色區帶為正常範圍。
+        </p>
+
+        <div id="s1UnlockWrap" class="mt-4 pt-4 border-t border-slate-200 hidden flex items-center justify-between flex-wrap gap-3">
+          <p class="text-sm text-slate-700">在沒有調節機制的模型中，血糖會直接失控過低或過高。</p>
+          <button type="button" onclick="unlockSection(2)" class="px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+            進入下一階段 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 區塊二：沒有進食時，葡萄糖從哪裡來？ -->
+    <!-- =================================================================== -->
+    <section id="sec2" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
+      <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+        <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">2</span>
+        <span>沒有進食時，葡萄糖從哪裡來？</span>
+      </div>
+      <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mb-4">進食與睡眠期間的血糖變化</h2>
+
+      <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          剛才的模型顯示：只要停止進食，血糖很快就會歸零。但實際上，晚上睡覺 8 小時沒有吃飯，隔天醒來血液中仍有葡萄糖；吃完大餐後血糖會上升，但過一陣子又會降回原本的範圍。
+        </p>
+        <p class="font-medium text-slate-900">
+          請預測從「進食前」到「睡眠 8 小時」的血糖變化。
+        </p>
+      </div>
+
+      <!-- 互動 2：曲線預測與真實數據比對 -->
+      <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">互動模擬 2｜曲線預測與真實數據比對</h3>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5 text-slate-600">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-sciBlue inline-block"></span> 你的預測
+            </span>
+            <span id="s2RealLegend" class="hidden flex items-center gap-1.5 text-slate-600">
+              <span class="w-4 h-0.5 bg-sciGreen inline-block"></span> 真實人體數據
+            </span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 mb-3">
+          操作方式：在下方圖表的 5 個時間點上，直接點擊或上下拖曳藍色圓點，調整你預測的血糖高度。
+        </p>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas2" height="250"></canvas>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button id="s2CompareBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-700 transition shadow-sm">
+            比對真實數據
+          </button>
+          <button id="s2ResetBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
+            重畫預測
+          </button>
+        </div>
+      </div>
+
+      <!-- 比對後展開課文 -->
+      <div id="s2PostContent" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          睡眠期間沒有從食物補充葡萄糖，細胞仍在消耗，血糖卻沒有歸零，代表體內存在另一條讓葡萄糖進入血液的來源。進食後血糖沒有持續上升，代表多餘的葡萄糖被移出血液並暫存起來。
+        </p>
+        <p>
+          人體能將血液中的葡萄糖與肝臟、肌肉中的<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">肝醣</strong>互相轉換，藉此改變進出量：
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-2">
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-sm">
+            <div class="font-bold text-slate-900">血糖轉變成肝醣（移出血液）</div>
+            <div class="text-sciBlue font-semibold mt-1">→ 血糖減少</div>
+          </div>
+          <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-3.5 text-sm">
+            <div class="font-bold text-slate-900">肝醣轉變成血糖（進入血液）</div>
+            <div class="text-sciOrange font-semibold mt-1">→ 血糖增加</div>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="unlockSection(3)" class="px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+            進入下一階段 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 區塊三：身體如何自動決定「儲存」或「釋出」？ -->
+    <!-- =================================================================== -->
+    <section id="sec3" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
+      <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+        <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">3</span>
+        <span>身體如何自動決定「儲存」或「釋出」？</span>
+      </div>
+      <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mb-4">建立自動調節的條件規則</h2>
+
+      <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          體內有「血糖轉變成肝醣（使血糖減少）」與「肝醣轉變成血糖（使血糖增加）」兩條路徑。
+        </p>
+        <p>
+          請幫系統設定自動調節條件規則，讓血糖在進食與未進食時都能維持在正常範圍內。
+        </p>
+      </div>
+
+      <!-- 互動 3A 與 3B -->
+      <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-5">
+        <!-- 3A：日常自動調節 -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">互動模擬 3A｜設定日常調節規則（IF - THEN）</h3>
+          <div class="space-y-3">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2 text-sm">
+              <span class="font-mono font-bold text-sciBlue bg-sky-50 px-2 py-0.5 rounded">如果</span>
+              <span>血糖</span>
+              <select id="r1Cond" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:outline-none focus:border-sciBlue">
+                <option value="">請選擇</option>
+                <option value="high">偏高</option>
+                <option value="low">偏低</option>
+              </select>
+              <span class="font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">就促使</span>
+              <select id="r1Act" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:outline-none focus:border-sciBlue max-w-full">
+                <option value="">請選擇</option>
+                <option value="store">血糖轉變成肝醣並加速細胞利用</option>
+                <option value="release">肝醣轉變成血糖</option>
+              </select>
+              <span id="r1Badge" class="hidden ml-auto text-xs font-semibold px-2.5 py-1 rounded-md"></span>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2 text-sm">
+              <span class="font-mono font-bold text-sciBlue bg-sky-50 px-2 py-0.5 rounded">如果</span>
+              <span>血糖</span>
+              <select id="r2Cond" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:outline-none focus:border-sciBlue">
+                <option value="">請選擇</option>
+                <option value="high">偏高</option>
+                <option value="low">偏低</option>
+              </select>
+              <span class="font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">就促使</span>
+              <select id="r2Act" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-slate-50 focus:outline-none focus:border-sciBlue max-w-full">
+                <option value="">請選擇</option>
+                <option value="store">血糖轉變成肝醣並加速細胞利用</option>
+                <option value="release">肝醣轉變成血糖</option>
+              </select>
+              <span id="r2Badge" class="hidden ml-auto text-xs font-semibold px-2.5 py-1 rounded-md"></span>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button id="s3RunBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-700 transition shadow-sm">
+              進行模擬
+            </button>
+            <div id="s3Feedback" class="text-sm font-medium"></div>
+          </div>
+        </div>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas3" height="220"></canvas>
+        </div>
+
+        <!-- 3B：突發緊急狀況（獨立互動圖表，無「模擬緊急狀況」按鈕） -->
+        <div id="s3StageB" class="hidden pt-5 border-t border-slate-200 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-orange-100 text-sciOrange whitespace-nowrap">緊急狀況</span>
+            <h3 class="text-sm font-bold text-slate-800">互動模擬 3B｜突發緊急狀況</h3>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            假設目前血糖在正常範圍，突然遭遇危險或劇烈緊張，肌肉在短時間內會消耗大量葡萄糖。觀察下圖：如果沒有其他調節機制，血糖會發生什麼變化？
+          </p>
+
+          <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+            <canvas id="canvas3b" height="220"></canvas>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-sm">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="r3Enable" class="w-4 h-4 mt-0.5 accent-sciOrange rounded cursor-pointer shrink-0" />
+              <span class="leading-relaxed">
+                <strong class="text-slate-900">緊急狀況調節：</strong>腦部察覺緊急狀況，促使腎上腺分泌<strong class="text-sciOrange">腎上腺素</strong>（使肝醣快速轉變成血糖）
+              </span>
+            </label>
+          </div>
+
+          <div id="s3EmergencyFeedback" class="text-sm font-medium leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 操作後收斂課文 -->
+      <div id="s3PostContent" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          人體透過血液運送的化學訊號來協調不同器官，這類物質稱為<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">激素</strong>。
+        </p>
+        <ul class="space-y-3 list-disc pl-5">
+          <li>
+            <strong class="text-slate-900">日常調節</strong>：由<strong class="text-slate-900">胰臟</strong>中的<strong class="text-slate-900">胰島</strong>直接偵測血糖濃度。血糖偏高時分泌<strong class="text-sciBlue">胰島素</strong>，促使細胞利用葡萄糖並將<strong>血糖轉變成肝醣</strong>（使血糖減少）；血糖偏低時分泌<strong class="text-sciOrange">升糖素</strong>，促使<strong>肝醣轉變成血糖</strong>（使血糖增加）。
+          </li>
+          <li>
+            <strong class="text-slate-900">緊急調節</strong>：當<strong class="text-slate-900">腦部</strong>察覺緊張、恐懼或劇烈運動需求時，會透過神經促使腎上腺分泌<strong class="text-sciRed">腎上腺素</strong>，使肝醣在短時間內大量轉變成血糖，提供細胞即時的能量。
+          </li>
+        </ul>
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="unlockSection(4)" class="px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+            進入下一階段 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 區塊四：看起來像一條直線，真的都沒在動嗎？ -->
+    <!-- =================================================================== -->
+    <section id="sec4" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
+      <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+        <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">4</span>
+        <span>看起來像一條直線，真的都沒在動嗎？</span>
+      </div>
+      <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mb-4">平穩區段底下的微調機制</h2>
+
+      <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          觀察平穩區段，從整天的尺度來看，血糖曲線幾乎像是一條水平直線。
+        </p>
+        <p class="font-medium text-slate-900">
+          這代表血糖固定不動，而且激素暫停運作了嗎？
+        </p>
+      </div>
+
+      <!-- 二選一預測 -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="s4PredA" type="button" onclick="handleS4Predict('A')" class="p-3.5 text-left rounded-xl border border-slate-300 bg-white hover:border-sciBlue hover:bg-sky-50/40 transition text-sm font-medium text-slate-800">
+          <span class="font-bold text-sciBlue mr-1">A.</span> 數值固定不動，激素暫停作用
+        </button>
+        <button id="s4PredB" type="button" onclick="handleS4Predict('B')" class="p-3.5 text-left rounded-xl border border-slate-300 bg-white hover:border-sciBlue hover:bg-sky-50/40 transition text-sm font-medium text-slate-800">
+          <span class="font-bold text-sciBlue mr-1">B.</span> 其實仍在微幅上下波動，激素持續微調
+        </button>
+      </div>
+
+      <!-- 互動 4：縱軸放大鏡 -->
+      <div id="s4ZoomArea" class="hidden mt-5 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-slate-800">互動模擬 4｜縱軸放大鏡</h3>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <label for="s4ZoomSlider" class="text-xs font-semibold text-slate-700 whitespace-nowrap">縱軸放大倍率</label>
+            <input id="s4ZoomSlider" type="range" min="1" max="10" step="0.1" value="1" class="w-full sm:w-40 cursor-pointer" />
+            <span id="s4ZoomVal" class="text-sm font-bold text-sciBlue tabular-nums w-10 text-right">1.0x</span>
+          </div>
+        </div>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas4" height="210"></canvas>
+        </div>
+
+        <!-- 兩張激素狀態卡（純亮框切換，無額外文字標籤） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="s4GlucagonBox" class="p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200">
+            <div class="text-sm font-bold text-slate-800">血糖低於平均值</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              <strong class="text-sciOrange">升糖素</strong>：促使肝醣轉變成血糖（血糖增加）
+            </p>
+          </div>
+          <div id="s4InsulinBox" class="p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200">
+            <div class="text-sm font-bold text-slate-800">血糖高於平均值</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              <strong class="text-sciBlue">胰島素</strong>：促使血糖轉變成肝醣與細胞利用（血糖減少）
+            </p>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500">
+          操作提示：向右拖曳「縱軸放大倍率」滑桿至 5x 以上，觀察原本看似水平的直線實際上的變化。
+        </p>
+      </div>
+
+      <!-- 放大至 5x 以上後展開 -->
+      <div id="s4PostContent" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 text-slate-700 leading-relaxed text-[15px] sm:text-base">
+        <p>
+          放大後可以發現，所謂的「平穩」並不是一條固定不動的直線，而是血糖不斷在一個範圍內<strong>上上下下微調</strong>的結果。細胞持續消耗讓血糖低於平均值時，升糖素促使肝醣轉變成血糖；血糖高於平均值時，胰島素促使血糖轉變成肝醣與細胞利用。
+        </p>
+        <p>
+          像這樣透過不斷偵測與反向微調，使體內環境維持在特定範圍內的動態平衡狀態，稱為<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">恆定</strong>。
+        </p>
+
+        <!-- 概念遷移多選 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+          <p class="text-sm font-bold text-slate-900">
+            依照「偵測狀態 → 持續微調進出量」的邏輯，人體還有哪些生理狀態也屬於恆定？（複選）
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-sm">
+            <label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+              <input type="checkbox" name="s4Transfer" value="temp" class="accent-sciBlue w-4 h-4 shrink-0" /> 體溫
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+              <input type="checkbox" name="s4Transfer" value="water" class="accent-sciBlue w-4 h-4 shrink-0" /> 體內水分
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+              <input type="checkbox" name="s4Transfer" value="co2" class="accent-sciBlue w-4 h-4 shrink-0" /> 血液中二氧化碳濃度
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+              <input type="checkbox" name="s4Transfer" value="height" class="accent-sciBlue w-4 h-4 shrink-0" /> 身高
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="s4TransferBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition">
+              確認選項
+            </button>
+            <span id="s4TransferFeedback" class="text-xs font-medium leading-relaxed"></span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="unlockSection(5)" class="px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+            進入模型遷移驗證 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 區塊五：模型遷移驗證 -->
+    <!-- =================================================================== -->
+    <section id="sec5" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 space-y-7">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+          <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">5</span>
+          <span>模型遷移驗證</span>
+        </div>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">用進出量與調節模型直接解題</h2>
+      </div>
+
+      <!-- 題組 1 -->
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold text-slate-900">題組 1｜異常血糖曲線診斷</h3>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 bg-sciGreen inline-block rounded"></span> 甲（正常）</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 bg-sciRed inline-block rounded"></span> 乙</span>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-700">
+          下圖為甲、乙兩人進食相同餐點後的 4 小時血糖濃度變化曲線。從進出量與物質轉換機制判斷，乙的血糖調節系統最可能哪裡出了問題？
+        </p>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas5" height="210"></canvas>
+        </div>
+
+        <div class="space-y-2 text-sm">
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="radio" name="q1" value="A" class="mt-0.5 accent-sciBlue shrink-0" />
+            <span>A. 小腸無法吸收葡萄糖，導致進入血液的量過少。</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="radio" name="q1" value="B" class="mt-0.5 accent-sciBlue shrink-0" />
+            <span>B. 飯後無法有效將血糖轉變成肝醣與促進細胞利用，使移出量不足（可能與胰島素分泌不足或作用失效有關）。</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="radio" name="q1" value="C" class="mt-0.5 accent-sciBlue shrink-0" />
+            <span>C. 升糖素分泌不足，導致飯後無法將肝醣轉變成血糖。</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="radio" name="q1" value="D" class="mt-0.5 accent-sciBlue shrink-0" />
+            <span>D. 細胞呼吸作用速率過快，使血液中的葡萄糖在 2 小時內就被耗盡。</span>
+          </label>
+        </div>
+
+        <div>
+          <button id="q1Submit" type="button" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition">
+            提交題組 1
+          </button>
+        </div>
+        <div id="q1Feedback" class="hidden text-sm p-3.5 rounded-xl border leading-relaxed"></div>
+      </div>
+
+      <!-- 題組 2 -->
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">題組 2｜雙重情境推理</h3>
+        <p class="text-sm text-slate-700 bg-white p-3.5 rounded-lg border border-slate-200">
+          情境：某人中午沒有進食，下午突然被點名上台演講，感到非常緊張。
+        </p>
+
+        <div class="space-y-4 text-sm">
+          <div>
+            <p class="font-semibold text-slate-800 mb-2">1. 此時體內讓血液中葡萄糖增加的主要物質轉換方向為何？</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+                <input type="radio" name="q2a" value="store" class="accent-sciBlue" /> 血糖轉變成肝醣
+              </label>
+              <label class="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+                <input type="radio" name="q2a" value="release" class="accent-sciBlue" /> 肝醣轉變成血糖
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <p class="font-semibold text-slate-800 mb-2">2. 此時主要促使上述轉換發生的兩種激素為何？（請選 2 項）</p>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+                <input type="checkbox" name="q2b" value="insulin" class="accent-sciBlue" /> 胰島素
+              </label>
+              <label class="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+                <input type="checkbox" name="q2b" value="glucagon" class="accent-sciBlue" /> 升糖素
+              </label>
+              <label class="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+                <input type="checkbox" name="q2b" value="adrenaline" class="accent-sciBlue" /> 腎上腺素
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button id="q2Submit" type="button" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition">
+            提交題組 2
+          </button>
+        </div>
+        <div id="q2Feedback" class="hidden text-sm p-3.5 rounded-xl border leading-relaxed"></div>
+      </div>
+
+      <div id="s5UnlockWrap" class="hidden pt-2 flex justify-end">
+        <button type="button" onclick="unlockSection(6)" class="px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+          前往學習回饋與雲端存檔 →
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 區塊六：學習者回饋與雲端存檔 -->
+    <!-- =================================================================== -->
+    <section id="sec6" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 space-y-6">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
+          <span class="w-6 h-6 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">6</span>
+          <span>學習者回饋與雲端存檔</span>
+        </div>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">整理你的發現與下一個問題</h2>
+      </div>
+
+      <!-- 1. 想法修正檢核 -->
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">1. 想法修正檢核（可複選）</h3>
+        <p class="text-xs text-slate-500">操作完這個單元後，哪一個發現最顛覆你原本的想法？</p>
+        <div class="space-y-2 text-sm">
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbShift" value="沒進食不會歸零" class="mt-0.5 accent-sciBlue w-4 h-4 shrink-0" />
+            <span>沒有進食時，血糖不會一路掉到零</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbShift" value="緊急狀況日常調節來不及" class="mt-0.5 accent-sciBlue w-4 h-4 shrink-0" />
+            <span>遇到緊急狀況，光靠原本的日常調節會來不及</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbShift" value="平穩區段放大後其實在上下微調" class="mt-0.5 accent-sciBlue w-4 h-4 shrink-0" />
+            <span>看起來像水平直線的平穩區段，放大後其實一直在上下微調</span>
+          </label>
+          <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbShift" value="跟我原本想的差不多" class="mt-0.5 accent-sciBlue w-4 h-4 shrink-0" />
+            <span>跟我原本想的差不多</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. 長出下一個問題 -->
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">2. 長出下一個問題</h3>
+        <p class="text-xs text-slate-500">點擊下方延伸問題帶入，或直接輸入你自己想追問的問題：</p>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="curiosity-chip text-left text-xs px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:border-sciBlue hover:bg-sky-50 transition">
+            斷食 16 小時肝醣用完後，身體靠什麼維持血糖？
+          </button>
+          <button type="button" class="curiosity-chip text-left text-xs px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:border-sciBlue hover:bg-sky-50 transition">
+            為什麼有些糖尿病患者打胰島素也沒用？
+          </button>
+          <button type="button" class="curiosity-chip text-left text-xs px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:border-sciBlue hover:bg-sky-50 transition">
+            喝無糖或代糖飲料，血糖和胰島素會變嗎？
+          </button>
+        </div>
+
+        <textarea id="curiosityInput" rows="2" placeholder="輸入你想問 AI 或老師的下一個問題..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-sciBlue"></textarea>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="copyAiPromptBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-sciBlue text-sciBlue text-xs font-semibold hover:bg-sky-50 transition">
+            一鍵打包給 AI 討論的提問
+          </button>
+          <span id="aiPromptCopiedMsg" class="hidden text-xs font-semibold text-sciGreen">已複製結構化提問到剪貼簿。</span>
+        </div>
+      </div>
+
+      <!-- 3. 給教材作者的除錯回報 -->
+      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">3. 給教材作者的除錯回報</h3>
+        <p class="text-xs text-slate-500">剛才操作時，哪個區塊讓你卡住、不知道怎麼按，或覺得不好懂？（可複選）</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="區塊一" class="accent-sciBlue w-4 h-4 shrink-0" /> 區塊一
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="區塊二" class="accent-sciBlue w-4 h-4 shrink-0" /> 區塊二
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="區塊三" class="accent-sciBlue w-4 h-4 shrink-0" /> 區塊三
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="區塊四" class="accent-sciBlue w-4 h-4 shrink-0" /> 區塊四
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="區塊五" class="accent-sciBlue w-4 h-4 shrink-0" /> 區塊五
+          </label>
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
+            <input type="checkbox" name="fbStuck" value="都算順暢" class="accent-sciBlue w-4 h-4 shrink-0" /> 都算順暢
+          </label>
+        </div>
+        <input id="uxSuggestionInput" type="text" placeholder="選填一句話：如果可以改掉一個地方，你會想改哪裡？" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-sciBlue" />
+      </div>
+
+      <!-- 4. 存檔區塊 -->
+      <div class="bg-sky-50/60 rounded-xl border border-sky-200 p-3.5 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">4. 儲存學習與回饋紀錄</h3>
+          <span id="cloudStatusBadge" class="text-xs font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600">
+            尚未登入
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="cloudSaveBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+            <span id="cloudSaveBtnText">儲存學習紀錄至雲端（Firestore）</span>
+          </button>
+          <button id="copyRecordFallbackBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+            免登入備用：複製本次學習紀錄文字
+          </button>
+        </div>
+
+        <div id="saveResultBox" class="hidden rounded-xl bg-white border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 核心互動腳本（完全獨立於 Firebase，確保離線與預覽沙盒 100% 正常運作） -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 輕量提示框 ---
+      let toastTimer = null;
+      window.showToast = function (msg) {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+      };
+
+      // --- 剪貼簿複製（相容 iFrame 與行動裝置） ---
+      window.copyTextToClipboard = function (text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      };
+
+      // --- 全域狀態與漸進式解鎖 ---
+      const UNIT_ID = '7a-blood-sugar';
+      let maxUnlockedSection = 1;
+      let teacherMode = false;
+
+      const quizState = {
+        q1: { answered: false, value: null, correct: false },
+        q2: { answered: false, q2a: null, q2b: [], correct: false }
+      };
+
+      function updateProgressUI() {
+        const current = teacherMode ? 6 : maxUnlockedSection;
+        document.getElementById('progressText').textContent = `${current}/6`;
+        document.getElementById('progressBar').style.width = `${(current / 6) * 100}%`;
+      }
+
+      window.unlockSection = function (secNum) {
+        if (secNum > maxUnlockedSection) maxUnlockedSection = secNum;
+        const el = document.getElementById(`sec${secNum}`);
+        if (el) {
+          el.classList.remove('hidden-section');
+          resizeAllCanvases();
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        updateProgressUI();
+      };
+
+      document.getElementById('teacherModeToggle').addEventListener('change', (e) => {
+        teacherMode = e.target.checked;
+        for (let i = 1; i <= 6; i++) {
+          const el = document.getElementById(`sec${i}`);
+          if (teacherMode || i <= maxUnlockedSection) {
+            el.classList.remove('hidden-section');
+          } else {
+            el.classList.add('hidden-section');
+          }
+        }
+        if (teacherMode) {
+          document.getElementById('s1UnlockWrap').classList.remove('hidden');
+          document.getElementById('s2PostContent').classList.remove('hidden');
+          document.getElementById('s3StageB').classList.remove('hidden');
+          document.getElementById('s3PostContent').classList.remove('hidden');
+          document.getElementById('s4ZoomArea').classList.remove('hidden');
+          document.getElementById('s4PostContent').classList.remove('hidden');
+          document.getElementById('s5UnlockWrap').classList.remove('hidden');
+        }
+        updateProgressUI();
+        setTimeout(resizeAllCanvases, 50);
+      });
+
+      function fitCanvas(canvas, cssHeight) {
+        if (!canvas || canvas.offsetParent === null) return null;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const width = Math.max(250, rect.width - 16);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(cssHeight * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${cssHeight}px`;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: width, h: cssHeight };
+      }
+
+      // =====================================================================
+      // 區塊一：基本進出量模擬器 (Canvas 1)
+      // =====================================================================
+      const s1State = {
+        running: true,
+        inRate: 0,
+        outRate: 3,
+        level: 95,
+        history: Array(120).fill(95),
+        unlockedNext: false,
+        elapsedFrames: 0
+      };
+
+      const s1InSlider = document.getElementById('s1InSlider');
+      const s1OutSlider = document.getElementById('s1OutSlider');
+
+      function revealS1Unlock() {
+        if (!s1State.unlockedNext) {
+          s1State.unlockedNext = true;
+          document.getElementById('s1UnlockWrap').classList.remove('hidden');
+        }
+      }
+
+      function updateS1Metrics() {
+        const net = s1State.inRate - s1State.outRate;
+        document.getElementById('s1InVal').textContent = s1State.inRate;
+        document.getElementById('s1OutVal').textContent = s1State.outRate;
+        document.getElementById('s1Formula').textContent = `進入 ${s1State.inRate} - 移出 ${s1State.outRate} = ${net > 0 ? '+' + net : net}`;
+
+        const lvl = Math.round(s1State.level);
+        document.getElementById('s1LevelNum').textContent = lvl;
+        const bar = document.getElementById('s1LevelBar');
+        bar.style.width = `${Math.min(100, Math.max(0, (s1State.level / 200) * 100))}%`;
+
+        const badge = document.getElementById('s1StatusBadge');
+        if (s1State.level < 40) {
+          bar.className = 'h-full bg-sciRed transition-all duration-150';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-red-50 text-sciRed border border-red-200 whitespace-nowrap';
+          badge.textContent = '血糖過低';
+          revealS1Unlock();
+        } else if (s1State.level > 140) {
+          bar.className = 'h-full bg-sciOrange transition-all duration-150';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-orange-50 text-sciOrange border border-orange-200 whitespace-nowrap';
+          badge.textContent = '血糖過高';
+          revealS1Unlock();
+        } else {
+          bar.className = 'h-full bg-sciGreen transition-all duration-150';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-green-50 text-sciGreen border border-green-200 whitespace-nowrap';
+          badge.textContent = '正常範圍';
+        }
+      }
+
+      s1InSlider.addEventListener('input', (e) => {
+        s1State.inRate = Number(e.target.value);
+        updateS1Metrics();
+      });
+      s1OutSlider.addEventListener('input', (e) => {
+        s1State.outRate = Number(e.target.value);
+        updateS1Metrics();
+      });
+      document.getElementById('s1ToggleBtn').addEventListener('click', (e) => {
+        s1State.running = !s1State.running;
+        e.target.textContent = s1State.running ? '暫停' : '繼續';
+      });
+      document.getElementById('s1ResetBtn').addEventListener('click', () => {
+        s1State.inRate = 0;
+        s1State.outRate = 3;
+        s1InSlider.value = 0;
+        s1OutSlider.value = 3;
+        s1State.level = 95;
+        s1State.history = Array(120).fill(95);
+        s1State.running = true;
+        document.getElementById('s1ToggleBtn').textContent = '暫停';
+        updateS1Metrics();
+        drawCanvas1();
+      });
+
+      function drawCanvas1() {
+        const info = fitCanvas(document.getElementById('canvas1'), 210);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 40, padR = 14, padT = 16, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+        const yOf = (val) => padT + plotH - (val / 200) * plotH;
+
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.10)';
+        ctx.fillRect(padL, yOf(120), plotW, yOf(70) - yOf(120));
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        [0, 70, 120, 200].forEach(v => {
+          const y = yOf(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('高', padL - 6, yOf(190));
+        ctx.fillText('正常', padL - 6, yOf(95) + 4);
+        ctx.fillText('0', padL - 6, yOf(0) + 4);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('時間推進 →', padL + plotW / 2, h - 5);
+
+        ctx.beginPath();
+        s1State.history.forEach((val, idx) => {
+          const x = padL + (idx / (s1State.history.length - 1)) * plotW;
+          const y = yOf(val);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = s1State.level < 40 ? '#dc2626' : (s1State.level > 140 ? '#ea580c' : '#0284c7');
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // =====================================================================
+      // 區塊二：曲線預測與真實數據比對 (Canvas 2)
+      // =====================================================================
+      const s2Labels = ['進食前', '飯後1h', '飯後3h', '睡眠4h', '睡眠8h'];
+      const s2RealData = [88, 140, 102, 90, 86];
+      const s2State = {
+        userPoints: [95, 95, 95, 95, 95], // 水平直線起點
+        showReal: false,
+        draggingIdx: -1
+      };
+
+      function drawCanvas2() {
+        const info = fitCanvas(document.getElementById('canvas2'), 250);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 44, padR = 22, padT = 20, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+        const yOf = (val) => padT + plotH - (val / 200) * plotH;
+        const xOf = (idx) => padL + (idx / (s2Labels.length - 1)) * plotW;
+
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.10)';
+        ctx.fillRect(padL, yOf(120), plotW, yOf(70) - yOf(120));
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        s2Labels.forEach((lbl, i) => {
+          const x = xOf(i);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, x, h - 10);
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.fillText('高', padL - 8, padT + 8);
+        ctx.fillText('正常', padL - 8, yOf(95) + 4);
+        ctx.fillText('0', padL - 8, padT + plotH + 4);
+
+        if (s2State.showReal) {
+          ctx.beginPath();
+          s2RealData.forEach((val, i) => {
+            const x = xOf(i), y = yOf(val);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = '#16a34a';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          s2RealData.forEach((val, i) => {
+            ctx.beginPath();
+            ctx.arc(xOf(i), yOf(val), 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#16a34a';
+            ctx.fill();
+          });
+        }
+
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        s2State.userPoints.forEach((val, i) => {
+          const x = xOf(i), y = yOf(val);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+
+        s2State.userPoints.forEach((val, i) => {
+          const x = xOf(i), y = yOf(val);
+          ctx.beginPath();
+          ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#0284c7';
+          ctx.stroke();
+        });
+      }
+
+      function handleS2Pointer(e, isStart) {
+        const c = document.getElementById('canvas2');
+        const rect = c.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const padL = 44, padR = 22, padT = 20, padB = 34;
+        const plotW = rect.width - padL - padR;
+        const plotH = rect.height - padT - padB;
+
+        if (isStart) {
+          let closestIdx = 0;
+          let minDist = Infinity;
+          for (let i = 0; i < s2Labels.length; i++) {
+            const cx = padL + (i / (s2Labels.length - 1)) * plotW;
+            const dist = Math.abs(x - cx);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = i;
+            }
+          }
+          s2State.draggingIdx = closestIdx;
+        }
+
+        if (s2State.draggingIdx !== -1) {
+          const clampedY = Math.max(padT, Math.min(padT + plotH, y));
+          const val = ((padT + plotH - clampedY) / plotH) * 200;
+          s2State.userPoints[s2State.draggingIdx] = Math.round(val);
+          drawCanvas2();
+        }
+      }
+
+      const canvas2El = document.getElementById('canvas2');
+      canvas2El.addEventListener('mousedown', (e) => handleS2Pointer(e, true));
+      window.addEventListener('mousemove', (e) => { if (s2State.draggingIdx !== -1) handleS2Pointer(e, false); });
+      window.addEventListener('mouseup', () => { s2State.draggingIdx = -1; });
+      canvas2El.addEventListener('touchstart', (e) => { e.preventDefault(); handleS2Pointer(e, true); }, { passive: false });
+      canvas2El.addEventListener('touchmove', (e) => { e.preventDefault(); handleS2Pointer(e, false); }, { passive: false });
+      canvas2El.addEventListener('touchend', () => { s2State.draggingIdx = -1; });
+
+      document.getElementById('s2CompareBtn').addEventListener('click', () => {
+        s2State.showReal = true;
+        document.getElementById('s2RealLegend').classList.remove('hidden');
+        document.getElementById('s2PostContent').classList.remove('hidden');
+        drawCanvas2();
+      });
+      document.getElementById('s2ResetBtn').addEventListener('click', () => {
+        s2State.userPoints = [95, 95, 95, 95, 95];
+        s2State.showReal = false;
+        document.getElementById('s2RealLegend').classList.add('hidden');
+        drawCanvas2();
+      });
+
+      // =====================================================================
+      // 區塊三：自動調節規則 (3A) 與突發緊急狀況 (3B)
+      // =====================================================================
+      const s3State = { series: [], mode: 'idle', animProgress: 0 };
+      const s3bState = { series: [], mode: 'emerg_fail', animProgress: 0 };
+
+      function evaluateS3Rules() {
+        const c1 = document.getElementById('r1Cond').value;
+        const a1 = document.getElementById('r1Act').value;
+        const c2 = document.getElementById('r2Cond').value;
+        const a2 = document.getElementById('r2Act').value;
+        const hasHighStore = (c1 === 'high' && a1 === 'store') || (c2 === 'high' && a2 === 'store');
+        const hasLowRelease = (c1 === 'low' && a1 === 'release') || (c2 === 'low' && a2 === 'release');
+        return { hasHighStore, hasLowRelease, c1, a1, c2, a2 };
+      }
+
+      function simulateS3Normal() {
+        const pts = [];
+        let lvl = 90;
+        const { hasHighStore, hasLowRelease, c1, a1, c2, a2 } = evaluateS3Rules();
+        for (let t = 0; t <= 100; t++) {
+          let delta = -1.2;
+          if (t >= 8 && t <= 26) delta += 5.0;
+          if (lvl > 110) {
+            if (hasHighStore) delta -= 3.2;
+            else if ((c1 === 'high' && a1 === 'release') || (c2 === 'high' && a2 === 'release')) delta += 2.5;
+          }
+          if (lvl < 85) {
+            if (hasLowRelease) delta += 2.4;
+            else if ((c1 === 'low' && a1 === 'store') || (c2 === 'low' && a2 === 'store')) delta -= 2.2;
+          }
+          lvl = Math.max(0, Math.min(200, lvl + delta));
+          pts.push(lvl);
+        }
+        return pts;
+      }
+
+      function simulateS3Emergency(hasAdrenaline) {
+        const pts = [];
+        let lvl = 92;
+        for (let t = 0; t <= 100; t++) {
+          let delta = 0;
+          if (t < 35) {
+            delta = Math.sin(t * 0.4) * 0.6;
+          } else if (t >= 35 && t <= 70) {
+            delta = hasAdrenaline ? ((t < 58) ? 2.6 : -0.4) : -2.1;
+          } else {
+            delta = hasAdrenaline ? ((lvl > 95) ? -1.8 : 0) : ((lvl < 55) ? 0.3 : -0.2);
+          }
+          lvl = Math.max(15, Math.min(185, lvl + delta));
+          pts.push(lvl);
+        }
+        return pts;
+      }
+
+      function updateS3Emergency(animateCurve = true) {
+        const hasAdrenaline = document.getElementById('r3Enable').checked;
+        const fb = document.getElementById('s3EmergencyFeedback');
+        s3bState.series = simulateS3Emergency(hasAdrenaline);
+        s3bState.animProgress = animateCurve ? 0 : s3bState.series.length;
+
+        if (hasAdrenaline) {
+          s3bState.mode = 'emerg_ok';
+          fb.className = 'text-sm font-medium text-sciGreen leading-relaxed';
+          fb.textContent = '緊急狀況調節啟動：腦部促使腎上腺分泌腎上腺素，使肝醣快速轉變成血糖，血糖迅速上升供應肌肉能量，隨後回復正常範圍。';
+          document.getElementById('s3PostContent').classList.remove('hidden');
+        } else {
+          s3bState.mode = 'emerg_fail';
+          fb.className = 'text-sm font-medium text-sciOrange leading-relaxed';
+          fb.textContent = '肌肉瞬間大量消耗葡萄糖，僅靠日常調節來不及補充，血糖迅速下降跌破正常區間。請勾選上方「緊急狀況調節」觀察曲線變化。';
+        }
+        drawCanvas3B();
+      }
+
+      document.getElementById('s3RunBtn').addEventListener('click', () => {
+        const { hasHighStore, hasLowRelease, c1, a1, c2, a2 } = evaluateS3Rules();
+        const fb = document.getElementById('s3Feedback');
+        if (!c1 || !a1 || !c2 || !a2) {
+          fb.className = 'text-sm font-medium text-sciOrange';
+          fb.textContent = '請先完成兩條規則的所有下拉選項。';
+          return;
+        }
+
+        s3State.series = simulateS3Normal();
+        s3State.animProgress = 0;
+
+        if (hasHighStore && hasLowRelease) {
+          s3State.mode = 'normal_ok';
+          fb.className = 'text-sm font-medium text-sciGreen';
+          fb.textContent = '模擬成功：血糖維持在正常區間，已標示對應激素與分泌構造（胰臟／胰島）。';
+
+          const b1 = document.getElementById('r1Badge');
+          const b2 = document.getElementById('r2Badge');
+          b1.classList.remove('hidden');
+          b2.classList.remove('hidden');
+
+          if (c1 === 'high') {
+            b1.className = 'ml-auto text-xs font-semibold px-2.5 py-1 rounded-md bg-sky-50 text-sciBlue border border-sky-200';
+            b1.textContent = '胰臟（胰島）分泌：胰島素（激素）';
+            b2.className = 'ml-auto text-xs font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-sciOrange border border-orange-200';
+            b2.textContent = '胰臟（胰島）分泌：升糖素（激素）';
+          } else {
+            b1.className = 'ml-auto text-xs font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-sciOrange border border-orange-200';
+            b1.textContent = '胰臟（胰島）分泌：升糖素（激素）';
+            b2.className = 'ml-auto text-xs font-semibold px-2.5 py-1 rounded-md bg-sky-50 text-sciBlue border border-sky-200';
+            b2.textContent = '胰臟（胰島）分泌：胰島素（激素）';
+          }
+
+          document.getElementById('s3StageB').classList.remove('hidden');
+          setTimeout(() => updateS3Emergency(false), 30);
+        } else {
+          s3State.mode = 'normal_fail';
+          fb.className = 'text-sm font-medium text-sciRed';
+          if (!hasHighStore && !hasLowRelease) {
+            fb.textContent = '模擬失控：進食與未進食時段皆無法拉回正常範圍，請檢查規則方向。';
+          } else if (!hasHighStore) {
+            fb.textContent = '進食時段失控：血糖偏高時未促使血糖轉變成肝醣，請修正規則。';
+          } else {
+            fb.textContent = '未進食時段失控：血糖偏低時未促使肝醣轉變成血糖，請修正規則。';
+          }
+        }
+        drawCanvas3();
+      });
+
+      document.getElementById('r3Enable').addEventListener('change', () => updateS3Emergency(true));
+
+      function drawCanvas3() {
+        const info = fitCanvas(document.getElementById('canvas3'), 220);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 40, padR = 16, padT = 20, padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+        const yOf = (val) => padT + plotH - (val / 200) * plotH;
+        const xOf = (t) => padL + (t / 100) * plotW;
+
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.05)';
+        ctx.fillRect(xOf(0), padT, xOf(38) - xOf(0), plotH);
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.11)';
+        ctx.fillRect(padL, yOf(120), plotW, yOf(70) - yOf(120));
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('高', padL - 6, padT + 6);
+        ctx.fillText('正常', padL - 6, yOf(95) + 4);
+        ctx.fillText('0', padL - 6, padT + plotH + 4);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('進食', xOf(19), h - 8);
+        ctx.fillText('未進食', xOf(69), h - 8);
+
+        if (s3State.series.length === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px Inter, "Noto Sans TC", sans-serif';
+          ctx.fillText('設定上方條件規則後，點擊「進行模擬」', padL + plotW / 2, padT + plotH / 2);
+          return;
+        }
+
+        const endIdx = Math.min(s3State.series.length - 1, Math.floor(s3State.animProgress));
+        ctx.beginPath();
+        for (let i = 0; i <= endIdx; i++) {
+          const x = xOf(i), y = yOf(s3State.series[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = s3State.mode === 'normal_ok' ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+
+      function drawCanvas3B() {
+        const info = fitCanvas(document.getElementById('canvas3b'), 220);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 40, padR = 16, padT = 20, padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+        const yOf = (val) => padT + plotH - (val / 200) * plotH;
+        const xOf = (t) => padL + (t / 100) * plotW;
+
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.08)';
+        ctx.fillRect(xOf(35), padT, xOf(70) - xOf(35), plotH);
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.11)';
+        ctx.fillRect(padL, yOf(120), plotW, yOf(70) - yOf(120));
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('高', padL - 6, padT + 6);
+        ctx.fillText('正常', padL - 6, yOf(95) + 4);
+        ctx.fillText('0', padL - 6, padT + plotH + 4);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('正常狀態', xOf(17), h - 8);
+        ctx.fillStyle = '#ea580c';
+        ctx.font = 'bold 11px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText('突發緊急狀況', xOf(52.5), h - 8);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.fillText('後續', xOf(85), h - 8);
+
+        if (s3bState.series.length === 0) return;
+
+        const endIdx = Math.min(s3bState.series.length - 1, Math.floor(s3bState.animProgress));
+        ctx.beginPath();
+        for (let i = 0; i <= endIdx; i++) {
+          const x = xOf(i), y = yOf(s3bState.series[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = s3bState.mode === 'emerg_ok' ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+
+      // =====================================================================
+      // 區塊四：縱軸放大鏡 (Canvas 4)
+      // =====================================================================
+      const s4State = { zoom: 1.0, phase: 0, unlockedPost: false };
+
+      window.handleS4Predict = function (choice) {
+        const btnA = document.getElementById('s4PredA');
+        const btnB = document.getElementById('s4PredB');
+        btnA.classList.remove('border-sciBlue', 'bg-sky-50', 'ring-2', 'ring-sky-200');
+        btnB.classList.remove('border-sciBlue', 'bg-sky-50', 'ring-2', 'ring-sky-200');
+        const selected = choice === 'A' ? btnA : btnB;
+        selected.classList.add('border-sciBlue', 'bg-sky-50', 'ring-2', 'ring-sky-200');
+
+        document.getElementById('s4ZoomArea').classList.remove('hidden');
+        setTimeout(drawCanvas4, 30);
+      };
+
+      document.getElementById('s4ZoomSlider').addEventListener('input', (e) => {
+        s4State.zoom = Number(e.target.value);
+        document.getElementById('s4ZoomVal').textContent = `${s4State.zoom.toFixed(1)}x`;
+        if (s4State.zoom >= 5 && !s4State.unlockedPost) {
+          s4State.unlockedPost = true;
+          document.getElementById('s4PostContent').classList.remove('hidden');
+        }
+      });
+
+      function drawCanvas4() {
+        const info = fitCanvas(document.getElementById('canvas4'), 210);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 48, padR = 16, padT = 18, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const halfSpan = 100 / s4State.zoom;
+        const minY = 90 - halfSpan;
+        const maxY = 90 + halfSpan;
+        const yOf = (val) => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
+
+        const bandTop = Math.max(padT, yOf(120));
+        const bandBot = Math.min(padT + plotH, yOf(70));
+        if (bandBot > bandTop) {
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.08)';
+          ctx.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+        }
+
+        const midY = yOf(90);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, midY);
+        ctx.lineTo(w - padR, midY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(maxY), padL - 6, padT + 8);
+        ctx.fillText('平均值', padL - 6, midY + 4);
+        ctx.fillText(Math.max(0, Math.round(minY)), padL - 6, padT + plotH + 4);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('平穩區段時間流 →', padL + plotW / 2, h - 5);
+
+        const samples = 140;
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const x = padL + (i / samples) * plotW;
+          const t = (i / samples) * Math.PI * 5 - s4State.phase;
+          const val = 90 + Math.sin(t) * 3.5 + Math.sin(t * 2.1) * 0.6;
+          const y = yOf(val);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        const trackIdx = Math.floor(samples * 0.72);
+        const trackX = padL + (trackIdx / samples) * plotW;
+        const trackT = (trackIdx / samples) * Math.PI * 5 - s4State.phase;
+        const trackVal = 90 + Math.sin(trackT) * 3.5 + Math.sin(trackT * 2.1) * 0.6;
+        const trackY = yOf(trackVal);
+
+        ctx.beginPath();
+        ctx.arc(trackX, trackY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        const glucBox = document.getElementById('s4GlucagonBox');
+        const insBox = document.getElementById('s4InsulinBox');
+        if (trackVal < 90) {
+          glucBox.className = 'p-3.5 rounded-xl border-2 border-sciOrange bg-orange-50/50 transition-all duration-200';
+          insBox.className = 'p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200';
+        } else {
+          glucBox.className = 'p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200';
+          insBox.className = 'p-3.5 rounded-xl border-2 border-sciBlue bg-sky-50/50 transition-all duration-200';
+        }
+      }
+
+      document.getElementById('s4TransferBtn').addEventListener('click', () => {
+        const checked = Array.from(document.querySelectorAll('input[name="s4Transfer"]:checked')).map(el => el.value);
+        const fb = document.getElementById('s4TransferFeedback');
+        const correct = ['temp', 'water', 'co2'];
+        const isExact = checked.length === correct.length && correct.every(v => checked.includes(v));
+        if (isExact) {
+          fb.className = 'text-xs font-semibold text-sciGreen leading-relaxed';
+          fb.textContent = '正確。體溫、體內水分與血液中二氧化碳濃度皆會透過偵測與微調維持在特定範圍內；身高屬於單向生長，並非恆定調節。';
+        } else {
+          fb.className = 'text-xs font-semibold text-sciOrange leading-relaxed';
+          fb.textContent = '請再檢查：恆定指的是會上下微調、維持在一定範圍內的狀態（身高屬於單向生長）。';
+        }
+      });
+
+      // =====================================================================
+      // 區塊五：模型遷移驗證 (Canvas 5 & 題組)
+      // =====================================================================
+      function drawCanvas5() {
+        const info = fitCanvas(document.getElementById('canvas5'), 210);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 42, padR = 18, padT = 18, padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const yOf = (val) => padT + plotH - (val / 240) * plotH;
+        const xLabels = ['進食', '1小時', '2小時', '3小時', '4小時'];
+        const xOf = (i) => padL + (i / (xLabels.length - 1)) * plotW;
+
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.08)';
+        ctx.fillRect(padL, yOf(120), plotW, yOf(70) - yOf(120));
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        xLabels.forEach((lbl, i) => {
+          const x = xOf(i);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, x, h - 8);
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.fillText('高', padL - 6, padT + 8);
+        ctx.fillText('正常', padL - 6, yOf(95) + 4);
+        ctx.fillText('低', padL - 6, padT + plotH + 4);
+
+        const personA = [90, 140, 108, 94, 90];
+        const personB = [115, 205, 218, 202, 185];
+
+        ctx.beginPath();
+        personA.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        personB.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+
+      function checkUnlockSection6() {
+        if (quizState.q1.answered && quizState.q2.answered) {
+          document.getElementById('s5UnlockWrap').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('q1Submit').addEventListener('click', () => {
+        const sel = document.querySelector('input[name="q1"]:checked');
+        const fb = document.getElementById('q1Feedback');
+        fb.classList.remove('hidden');
+        if (!sel) {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-orange-50 border-orange-200 text-sciOrange';
+          fb.textContent = '請先選擇一個答案。';
+          return;
+        }
+        const isCorrect = sel.value === 'B';
+        quizState.q1 = { answered: true, value: sel.value, correct: isCorrect };
+        if (isCorrect) {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
+          fb.innerHTML = '<strong class="text-sciGreen">判斷正確。</strong> 乙在進食後血糖大幅上升，代表小腸吸收（進入量）正常；但後續 3 小時仍降不下來，表示「移出血液」的路徑受阻（胰島素分泌不足或作用失效，無法有效促使血糖轉變成肝醣與細胞利用）。';
+        } else {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-red-50 border-red-200 text-slate-800';
+          fb.innerHTML = '<strong class="text-sciRed">再對照進出量模型。</strong> 乙在進食後血糖確實有上升（進入量正常），異常處在於上升後無法降回正常範圍，代表將血糖移出血液的調節機制（胰島素作用）不足。';
+        }
+        checkUnlockSection6();
+      });
+
+      document.getElementById('q2Submit').addEventListener('click', () => {
+        const q2a = document.querySelector('input[name="q2a"]:checked');
+        const q2b = Array.from(document.querySelectorAll('input[name="q2b"]:checked')).map(el => el.value);
+        const fb = document.getElementById('q2Feedback');
+        fb.classList.remove('hidden');
+
+        if (!q2a || q2b.length === 0) {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-orange-50 border-orange-200 text-sciOrange';
+          fb.textContent = '請完成第 1 小題與第 2 小題的選項。';
+          return;
+        }
+
+        const okA = q2a.value === 'release';
+        const okB = q2b.length === 2 && q2b.includes('glucagon') && q2b.includes('adrenaline');
+        const isCorrect = okA && okB;
+        quizState.q2 = { answered: true, q2a: q2a.value, q2b, correct: isCorrect };
+
+        if (isCorrect) {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
+          fb.innerHTML = '<strong class="text-sciGreen">推論正確。</strong> 沒有進食（外部進入量為 0），需靠「肝醣轉變成血糖」補充。中午未進食偏低血糖促使胰島分泌<strong>升糖素</strong>；上台演講緊張經由腦部促使腎上腺分泌<strong>腎上腺素</strong>，兩者共同促使血糖上升。';
+        } else {
+          fb.className = 'text-sm p-3.5 rounded-xl border bg-red-50 border-red-200 text-slate-800';
+          fb.innerHTML = '<strong class="text-sciRed">再檢視情境條件。</strong> (1) 中午未進食 → 觸發日常低血糖調節（<strong>升糖素</strong>）；(2) 突然緊張 → 觸發緊急調節（<strong>腎上腺素</strong>）。兩者皆促使「肝醣轉變成血糖」。';
+        }
+        checkUnlockSection6();
+      });
+
+      // =====================================================================
+      // 區塊六：回饋整理、AI 提問打包、免登入備用複製
+      // =====================================================================
+      document.querySelectorAll('.curiosity-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('curiosityInput').value = btn.textContent.trim();
+        });
+      });
+
+      document.getElementById('copyAiPromptBtn').addEventListener('click', () => {
+        const q = document.getElementById('curiosityInput').value.trim();
+        if (!q) {
+          window.showToast('請先點選延伸問題，或在輸入框寫下你的問題。');
+          return;
+        }
+        const promptText = `我是臺灣七年級學生，剛用「進入量與移出量」的模型學完血糖、肝醣、胰島素、升糖素與腎上腺素。我現在好奇的是：「${q}」。請先用我已學過的觀念引導我推論，不要一次給太多高中專有名詞。`;
+        window.copyTextToClipboard(promptText);
+        document.getElementById('aiPromptCopiedMsg').classList.remove('hidden');
+        window.showToast('已複製 AI 討論提問到剪貼簿');
+      });
+
+      window.collectLearningRecord = function () {
+        const reflection_shifts = Array.from(document.querySelectorAll('input[name="fbShift"]:checked')).map(el => el.value);
+        const curiosity_question = document.getElementById('curiosityInput').value.trim();
+        const stuck_sections = Array.from(document.querySelectorAll('input[name="fbStuck"]:checked')).map(el => el.value);
+        const suggestion = document.getElementById('uxSuggestionInput').value.trim();
+
+        return {
+          unit_id: UNIT_ID,
+          verification_answers: {
+            q1: quizState.q1,
+            q2: quizState.q2
+          },
+          reflection_shifts,
+          curiosity_question,
+          ux_feedback: {
+            stuck_sections,
+            suggestion
+          },
+          updated_at: new Date().toISOString()
+        };
+      };
+
+      window.applyLoadedRecord = function (data) {
+        if (!data) return;
+        if (Array.isArray(data.reflection_shifts)) {
+          document.querySelectorAll('input[name="fbShift"]').forEach(el => {
+            el.checked = data.reflection_shifts.includes(el.value);
+          });
+        }
+        if (typeof data.curiosity_question === 'string') {
+          document.getElementById('curiosityInput').value = data.curiosity_question;
+        }
+        if (data.ux_feedback) {
+          if (Array.isArray(data.ux_feedback.stuck_sections)) {
+            document.querySelectorAll('input[name="fbStuck"]').forEach(el => {
+              el.checked = data.ux_feedback.stuck_sections.includes(el.value);
+            });
+          }
+          if (typeof data.ux_feedback.suggestion === 'string') {
+            document.getElementById('uxSuggestionInput').value = data.ux_feedback.suggestion;
+          }
+        }
+        if (data.updated_at) {
+          const box = document.getElementById('saveResultBox');
+          box.classList.remove('hidden');
+          const dt = new Date(data.updated_at).toLocaleString('zh-TW');
+          box.innerHTML = `<div class="font-semibold text-sciGreen">已載入先前雲端紀錄</div><div>上次存檔時間：${dt}</div>`;
+        }
+      };
+
+      document.getElementById('copyRecordFallbackBtn').addEventListener('click', () => {
+        const rec = window.collectLearningRecord();
+        const q1Txt = rec.verification_answers.q1.answered ? (rec.verification_answers.q1.correct ? '答對' : `選 ${rec.verification_answers.q1.value}`) : '未作答';
+        const q2Txt = rec.verification_answers.q2.answered ? (rec.verification_answers.q2.correct ? '答對' : '未全對') : '未作答';
+        const summary = [
+          `【七年級生物｜血糖的恆定 學習紀錄】`,
+          `時間：${new Date().toLocaleString('zh-TW')}`,
+          `模型驗證：題組 1（${q1Txt}）、題組 2（${q2Txt}）`,
+          `想法修正：${rec.reflection_shifts.length ? rec.reflection_shifts.join('；') : '未勾選'}`,
+          `下一個問題：${rec.curiosity_question || '無'}`,
+          `操作除錯：${rec.ux_feedback.stuck_sections.length ? rec.ux_feedback.stuck_sections.join('、') : '未勾選'}${rec.ux_feedback.suggestion ? '｜建議：' + rec.ux_feedback.suggestion : ''}`
+        ].join('\n');
+
+        window.copyTextToClipboard(summary);
+        window.showToast('已複製本次學習紀錄文字');
+      });
+
+      // =====================================================================
+      // 動畫迴圈與視窗縮放管理
+      // =====================================================================
+      function resizeAllCanvases() {
+        drawCanvas1();
+        drawCanvas2();
+        drawCanvas3();
+        drawCanvas3B();
+        drawCanvas4();
+        drawCanvas5();
+      }
+
+      function animate() {
+        if (s1State.running) {
+          s1State.elapsedFrames++;
+          if (s1State.elapsedFrames >= 300) revealS1Unlock();
+          if (s1State.elapsedFrames % 6 === 0) {
+            const net = (s1State.inRate - s1State.outRate) * 0.45;
+            s1State.level = Math.max(0, Math.min(200, s1State.level + net));
+            s1State.history.push(s1State.level);
+            if (s1State.history.length > 120) s1State.history.shift();
+            updateS1Metrics();
+            drawCanvas1();
+          }
+        }
+
+        if (s3State.series.length > 0 && s3State.animProgress < s3State.series.length) {
+          s3State.animProgress += 2.2;
+          drawCanvas3();
+        }
+
+        if (s3bState.series.length > 0 && s3bState.animProgress < s3bState.series.length) {
+          s3bState.animProgress += 2.5;
+          drawCanvas3B();
+        }
+
+        const s4ZoomArea = document.getElementById('s4ZoomArea');
+        if (s4ZoomArea && !s4ZoomArea.classList.contains('hidden')) {
+          s4State.phase += 0.025;
+          drawCanvas4();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resizeAllCanvases);
+      window.onload = function () {
+        updateS1Metrics();
+        updateS3Emergency(false);
+        resizeAllCanvases();
+        animate();
+      };
+    })();
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- Firebase 獨立容錯模組（動態載入，失敗或離線絕不影響上方互動功能） -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    const headerLoginBtn = document.getElementById('headerLoginBtn');
+    const headerUserInfo = document.getElementById('headerUserInfo');
+    const headerUserAvatar = document.getElementById('headerUserAvatar');
+    const headerUserName = document.getElementById('headerUserName');
+    const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+    const cloudStatusBadge = document.getElementById('cloudStatusBadge');
+    const cloudSaveBtn = document.getElementById('cloudSaveBtn');
+    const cloudSaveBtnText = document.getElementById('cloudSaveBtnText');
+    const saveResultBox = document.getElementById('saveResultBox');
+
+    // 部署至 GitHub Pages 時，請將此處替換為你的 Firebase 專案設定
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bio-textbook-v1';
+    const fallbackConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let firebaseConfig = fallbackConfig;
+    let isConfigured = false;
+
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      try {
+        firebaseConfig = JSON.parse(__firebase_config);
+        isConfigured = Boolean(firebaseConfig && firebaseConfig.apiKey);
+      } catch (e) {
+        isConfigured = false;
+      }
+    } else if (fallbackConfig.apiKey && fallbackConfig.apiKey !== "YOUR_API_KEY") {
+      isConfigured = true;
+    }
+
+    let auth = null;
+    let db = null;
+    let fbAuthMod = null;
+    let fbStoreMod = null;
+    let currentUser = null;
+
+    function updateAuthUI(user) {
+      currentUser = user;
+      if (user) {
+        headerLoginBtn.classList.add('hidden');
+        headerUserInfo.classList.remove('hidden');
+        headerUserName.textContent = user.displayName || user.email || '已登入';
+        if (user.photoURL) {
+          headerUserAvatar.src = user.photoURL;
+          headerUserAvatar.style.display = 'block';
+        } else {
+          headerUserAvatar.style.display = 'none';
+        }
+        cloudStatusBadge.textContent = `已登入：${user.displayName || user.email || '學生帳號'}`;
+        cloudStatusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-green-50 border border-green-200 text-sciGreen';
+        cloudSaveBtnText.textContent = '儲存學習紀錄至雲端（Firestore）';
+      } else {
+        headerLoginBtn.classList.remove('hidden');
+        headerUserInfo.classList.add('hidden');
+        cloudStatusBadge.textContent = '尚未登入';
+        cloudStatusBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600';
+        cloudSaveBtnText.textContent = '使用 Google 登入並儲存紀錄';
+      }
+    }
+
+    function showNotConfiguredNotice() {
+      saveResultBox.classList.remove('hidden');
+      saveResultBox.innerHTML = '<div class="font-semibold text-sciOrange">尚未綁定 Firebase 專案金鑰</div><div>若已部署至 GitHub Pages，請於程式碼底部的 <code>fallbackConfig</code> 填入你的 Firebase 設定；目前可直接點選「免登入備用：複製本次學習紀錄文字」。</div>';
+      if (window.showToast) window.showToast('尚未設定 Firebase 金鑰，可使用免登入複製功能');
+    }
+
+    async function initFirebaseSafely() {
+      if (!isConfigured) return;
+      try {
+        const [appMod, authMod, storeMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        fbAuthMod = authMod;
+        fbStoreMod = storeMod;
+        const app = appMod.initializeApp(firebaseConfig);
+        auth = authMod.getAuth(app);
+        db = storeMod.getFirestore(app);
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          updateAuthUI(user);
+          if (user && db) {
+            try {
+              const ref = storeMod.doc(db, 'artifacts', appId, 'users', user.uid, 'unit_records', '7a-blood-sugar');
+              const snap = await storeMod.getDoc(ref);
+              if (snap.exists() && window.applyLoadedRecord) {
+                window.applyLoadedRecord(snap.data());
+              }
+            } catch (err) {
+              console.error('Load record error:', err);
+            }
+          }
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          authMod.signInWithCustomToken(auth, __initial_auth_token).catch((err) => {
+            console.error('Custom token sign-in error:', err);
+          });
+        }
+      } catch (err) {
+        console.error('Firebase load/init skipped:', err);
+        isConfigured = false;
+      }
+    }
+
+    async function triggerGoogleLogin() {
+      if (!isConfigured || !auth || !fbAuthMod) {
+        showNotConfiguredNotice();
+        return null;
+      }
+      try {
+        const provider = new fbAuthMod.GoogleAuthProvider();
+        const result = await fbAuthMod.signInWithPopup(auth, provider);
+        return result.user;
+      } catch (err) {
+        console.error('Google login error:', err);
+        saveResultBox.classList.remove('hidden');
+        saveResultBox.innerHTML = '<div class="font-semibold text-sciRed">Google 登入未完成</div><div>內嵌預覽視窗預設會阻擋登入彈窗，請部署至正式網址（如 GitHub Pages）並在 Firebase 後台新增授權網域；課堂上也可使用「免登入備用」按鈕複製文字。</div>';
+        return null;
+      }
+    }
+
+    async function saveRecordToCloud(user) {
+      if (!db || !fbStoreMod || !user || !window.collectLearningRecord) return;
+      const baseData = window.collectLearningRecord();
+      const payload = {
+        uid: user.uid,
+        email: user.email || '',
+        name: user.displayName || '',
+        ...baseData
+      };
+      try {
+        cloudSaveBtn.disabled = true;
+        cloudSaveBtnText.textContent = '正在儲存...';
+        const ref = fbStoreMod.doc(db, 'artifacts', appId, 'users', user.uid, 'unit_records', '7a-blood-sugar');
+        await fbStoreMod.setDoc(ref, payload, { merge: true });
+        const dt = new Date(payload.updated_at).toLocaleString('zh-TW');
+        saveResultBox.classList.remove('hidden');
+        saveResultBox.innerHTML = `
+          <div class="font-semibold text-sciGreen">雲端存檔成功</div>
+          <div>帳號：${payload.name || payload.email || payload.uid}</div>
+          <div>存檔時間：${dt}</div>
+          <div>想法修正：${payload.reflection_shifts.length} 項｜提問：${payload.curiosity_question ? '已填寫' : '未填寫'}</div>
+        `;
+        if (window.showToast) window.showToast('學習與回饋紀錄已儲存至雲端');
+      } catch (err) {
+        console.error('Firestore save error:', err);
+        saveResultBox.classList.remove('hidden');
+        saveResultBox.innerHTML = '<div class="font-semibold text-sciRed">雲端寫入失敗</div><div>請檢查網路連線或 Firestore 權限規則，或先使用「免登入備用」按鈕複製紀錄。</div>';
+      } finally {
+        cloudSaveBtn.disabled = false;
+        updateAuthUI(user);
+      }
+    }
+
+    headerLoginBtn.addEventListener('click', async () => {
+      const user = await triggerGoogleLogin();
+      if (user && window.showToast) {
+        window.showToast(`已登入：${user.displayName || '同學'}`);
+      }
+    });
+
+    headerLogoutBtn.addEventListener('click', async () => {
+      if (!auth || !fbAuthMod) return;
+      try {
+        await fbAuthMod.signOut(auth);
+        if (window.showToast) window.showToast('已登出 Google 帳號');
+      } catch (err) {
+        console.error('Sign out error:', err);
+      }
+    });
+
+    cloudSaveBtn.addEventListener('click', async () => {
+      let user = currentUser;
+      if (!user) {
+        user = await triggerGoogleLogin();
+      }
+      if (user) {
+        await saveRecordToCloud(user);
+      }
+    });
+
+    initFirebaseSafely();
+  </script>
+</body>
+</html>
