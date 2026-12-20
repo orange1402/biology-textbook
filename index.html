@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>七年級生物互動教科書</title>
-<meta name="description" content="從一個問題開始，動手預測血糖曲線，試著調整葡萄糖的進出，看看身體如何維持血糖恆定。">
+<meta name="description" content="從睡醒和跑步的經驗出發，預測血糖變化、比較不同濕度的散熱，探討人體如何維持血糖與體溫的恆定。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f9fc;color:#102f46;font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 main{max-width:920px;margin:auto;padding:clamp(32px,8vh,96px) 22px}
 h1,h2,p{margin:0}h1{font-size:clamp(24px,4.4vw,36px);line-height:1.45;letter-spacing:.025em}
 h1::before{content:"";display:inline-block;background:#0284c7;width:6px;height:1em;vertical-align:-.1em;border-radius:2px;margin-right:.48em}
-article{margin:30px 0 20px;border:1px solid #d7e3ef;border-radius:20px;overflow:hidden;background:white;display:grid;grid-template-columns:1.45fr 1fr;box-shadow:0 12px 34px #10385608}
-section{padding:clamp(25px,5vw,48px)}small{color:#036894;font-size:14px;font-weight:bold}
+article{margin:30px 0 20px;border:1px solid #d7e3ef;border-radius:20px;overflow:hidden;background:white;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 12px 34px #10385608}
+section{padding:clamp(24px,4vw,38px);display:flex;flex-direction:column;align-items:flex-start}section+section{border-left:1px solid #d7e3ef}small{color:#036894;font-size:14px;font-weight:bold}
 h2{font-size:clamp(28px,5vw,40px);line-height:1.4;margin:8px 0 16px}
-p{color:#39546a}a{display:inline-flex;align-items:center;gap:32px;background:#036da7;color:#fff;border-radius:10px;font-weight:bold;text-decoration:none;padding:10px 21px;margin-top:26px}
+p{color:#39546a;flex:1}a{display:inline-flex;align-items:center;gap:32px;background:#036da7;color:#fff;border-radius:10px;font-weight:bold;text-decoration:none;padding:10px 21px;margin-top:26px}
 a:hover{background:#075786}a:focus-visible{outline:3px solid #be5519;outline-offset:4px}
-aside{display:flex;align-items:center;background:#e5f4fd}svg{width:100%;height:auto;display:block}
-footer{font-size:14px;color:#51687b}
-@media(max-width:630px){article{display:flex;flex-direction:column-reverse;margin-top:22px}aside{height:145px;overflow:hidden}svg{margin:auto;max-width:236px}section{padding:22px}main{padding:36px 17px}a{margin-top:19px}h2{margin:5px 0 10px}}
+section:last-child{background:#f5fbff}
+section:last-child a{background:#07667c}section:last-child a:hover{background:#055167}
+.note{font-size:14px;color:#51687b;margin-top:14px}
+@media(max-width:630px){article{display:flex;flex-direction:column;margin-top:22px}section+section{border-left:0;border-top:1px solid #d7e3ef}section{padding:22px}main{padding:36px 17px}a{margin-top:19px}h2{margin:5px 0 10px}}
 </style>
 </head>
 <body>
@@ -26,26 +27,19 @@ footer{font-size:14px;color:#51687b}
 <h1>七年級生物互動教科書</h1>
 <article>
 <section>
-<small>人體的恆定與調節　／　v0.3</small>
+<small>人體的恆定與調節　／　v0.4.1</small>
 <h2>血糖的恆定</h2>
 <p>睡了一整晚，沒吃東西，細胞還在用葡萄糖。那麼，早上醒來時，血液裡的葡萄糖是從哪裡來的？</p>
-<a href="./glucose/">進入教材 <span aria-hidden="true">→</span></a>
+<a href="./glucose/">進入血糖單元 <span aria-hidden="true">→</span></a>
+<div class="note">可直接閱讀，Google 登入後可儲存作答。</div>
 </section>
-<aside aria-hidden="true">
-<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#c7e6f6" stroke-width="1.4"/></pattern>
-<linearGradient id="drop" x1="0" x2=".4" y1="0" y2="1"><stop stop-color="#ff9061"/><stop offset="1" stop-color="#d7484a"/></linearGradient>
-</defs>
-<rect width="360" height="300" fill="url(#grid)"/>
-<circle cx="180" cy="145" r="115" fill="#fff" opacity=".63"/>
-<path d="M180 52C165 85 111 138 111 173a69 69 0 0 0 138 0c0-35-54-88-69-121Z" fill="url(#drop)"/>
-<path d="M131 167q3-16 23-42" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="8" stroke-linecap="round"/>
-<g fill="none" stroke-linecap="round"><path id="curve" d="M25 198C78 198 82 182 110 185S151 205 174 182 200 112 232 124 253 191 291 181Q309 173 337 177" stroke="#fff" stroke-width="11"/><path d="M25 198C78 198 82 182 110 185S151 205 174 182 200 112 232 124 253 191 291 181Q309 173 337 177" stroke="#036998" stroke-width="4"/></g>
-<g fill="#fff" stroke="#036998" stroke-width="4"><circle cx="110" cy="185" r="6"/><circle cx="232" cy="124" r="6"/><circle cx="291" cy="181" r="6"/></g>
-</svg>
-</aside>
+<section>
+<small>人體的恆定與調節　／　v1.4</small>
+<h2>體溫的恆定</h2>
+<p>兩天都跑了 800 公尺，流的汗也一樣多。空氣比較潮濕的那一天，汗水帶走的熱會一樣多嗎？</p>
+<a href="./temperature/">進入體溫單元 <span aria-hidden="true">→</span></a>
+<div class="note">免登入。離開或重新整理前，請先下載作答紀錄。</div>
+</section>
 </article>
-<footer>目前免登入即可使用。若要保留作答內容，請在最後一節複製學習紀錄。Google 登入與雲端存檔尚未開放。</footer>
 </main>
 </body></html>
