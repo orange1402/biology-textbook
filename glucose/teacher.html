@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>血糖的恆定｜教師專區</title>
+<link rel="stylesheet" href="./teacher.css">
+<script defer src="../shared/qr.js"></script>
+<script type="module" src="./teacher.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#036a9b"/><path d="M6 22h6l5-12 6 19 5-12h6" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg>
+<b>生物互動教科書</b><span class="badge">教師專區</span><span class="space"></span><a href="./">回到教材</a><button id="signout" hidden>登出</button>
+</div></header>
+<main class="wrap">
+<div class="row"><h1>血糖的恆定</h1><span class="space"></span><span id="role"></span></div>
+<p id="msg" role="status" aria-live="polite">正在確認登入狀態…</p>
+<section id="welcome">
+<h2>管理班級與查看學習回饋</h2>
+<p>授課教師可建立班級連結，學生掃碼後只需選擇座號。班級與全校統計不顯示姓名或帳號。</p>
+<button id="login" class="primary" disabled>Google 登入</button>
+<details id="setup" hidden>
+<summary>專案擁有者首次啟用</summary>
+<p>請確認目前登入的是要擔任管理者的 Google 帳號。下方規則會使用此帳號的 Firebase UID，只有具專案管理權的人可以發布。</p>
+<ol><li>先檢查並備份目前的 <a target="_blank" rel="noopener noreferrer" href="https://console.firebase.google.com/project/biology-textbook-7c0b9/firestore/rules">Firestore 規則</a>。若專案另有其他服務，請先合併規則，移除過寬的通用授權。</li>
+<li>複製下方規則，在 Firebase 的「規則」頁籤檢查後發布。請勿將含 UID 的版本公開。</li>
+<li>回到這裡重新整理，新增學校和班級。合作教師由管理者以 Google 登入信箱授權。</li></ol>
+<textarea id="rules" rows="7" readonly aria-label="專案專用規則"></textarea>
+<div class="row"><button id="copyRules">複製規則</button><button id="recheck">重新確認</button></div>
+</details>
+</section>
+<section id="workspace" hidden>
+<div class="row tools">
+<label>學校<select id="school"></select></label>
+<label>學年度<select id="year"></select></label>
+<label>檢視範圍<select id="room"></select></label>
+<button id="refresh">更新資料</button><button id="settings">班級設定</button>
+<button id="share" hidden class="primary">課堂 QR Code</button>
+</div>
+<details id="panel">
+<summary>學校與班級設定</summary>
+<div id="adminPanel" hidden>
+<form id="schoolForm" class="row"><label>新增學校<input id="label" required maxlength="60" placeholder="例如 大成國中"></label><button>建立學校</button></form>
+<form id="staffForm" class="row"><label>合作教師 Google 信箱<input type="email" id="email" required placeholder="teacher@example.edu.tw"></label><button>指派至目前學校</button></form>
+<div id="staff"></div></div>
+<form id="classForm">
+<h3 id="scope">新增班級</h3>
+<div class="row"><label>班級<input required id="number" maxlength="6" inputmode="numeric" pattern="[0-9]{1,6}" placeholder="701"></label>
+<label>座號上限<input required id="max" type="number" min="1" max="99" value="30"></label>
+<button id="fill" type="button">產生座號</button><button type="button" id="newClass">改為新增班級</button></div>
+<p>點選座號可停用或恢復。增加上限後可單獨開啟轉學生座號。停用已綁定的座號前，請先在「個別作答」解除綁定。</p>
+<div id="slots"></div><p id="slotCount"></p>
+<button id="saveClass" class="primary">儲存班級</button>
+</form>
+</details>
+<p id="hint"></p>
+<nav id="nav" class="row">
+<button data-view="summary" class="chosen">統計</button>
+<button data-view="private">個別作答</button>
+<button data-view="questions">學生提問</button>
+<button data-view="feedback">教材回饋</button>
+<button data-view="graph">預測曲線</button>
+</nav>
+<div id="content"></div>
+</section>
+<noscript>請啟用 JavaScript。</noscript>
+</main>
+<dialog id="invite"><div class="row"><h2>班級專屬連結</h2><span class="space"></span><button id="closeQR">關閉</button></div>
+<h3 id="qrTitle"></h3><canvas id="qr" aria-label="課堂 QR Code"></canvas>
+<p id="qrNote"></p><input id="link" readonly aria-label="課堂連結">
+<div class="row"><button id="copyLink" class="primary">複製連結</button><a id="download" download="class.png">下載 QR Code</a></div>
+<div class="row"><button id="rotate">重新產生</button><button id="disable">停用連結</button></div>
+<p id="qrError" role="alert"></p></dialog>
+<dialog id="projection"><p>七年級生物　／　血糖的恆定</p><div id="projected"></div><button id="stop">結束投影</button></dialog>
+</body></html>

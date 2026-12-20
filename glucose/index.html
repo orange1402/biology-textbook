@@ -3,30 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>七年級生物互動教科書｜血糖的恆定 (v0.3)</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-          },
-          colors: {
-            sciBlue: '#0284c7',
-            sciOrange: '#ea580c',
-            sciRed: '#dc2626',
-            sciGreen: '#16a34a',
-          }
-        }
-      }
-    };
-  </script>
+  <title>七年級生物互動教科書｜血糖的恆定 (v0.4)</title>
+  <meta name="referrer" content="no-referrer" />
+  <link rel="stylesheet" href="./lesson.css" />
   <style>
     html {
       scroll-behavior: smooth;
@@ -54,6 +33,7 @@
       width: 100%;
       touch-action: none;
     }
+    [hidden]{display:none!important}button:disabled{opacity:.55;cursor:wait}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
@@ -67,7 +47,7 @@
           七年級生物
         </span>
         <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight whitespace-nowrap">
-          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.3</span>
+          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.4</span>
         </h1>
       </div>
 
@@ -91,7 +71,7 @@
 
         <!-- Google 登入狀態 -->
         <div class="pl-2 border-l border-slate-200 flex items-center gap-2">
-          <button id="headerLoginBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
+          <button id="headerLoginBtn" disabled type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/>
@@ -102,8 +82,7 @@
           </button>
 
           <div id="headerUserInfo" class="hidden flex items-center gap-1.5">
-            <img id="headerUserAvatar" src="" alt="頭像" class="w-6 h-6 rounded-full border border-slate-200 object-cover" onerror="this.style.display='none'" />
-            <span id="headerUserName" class="text-xs font-semibold text-slate-700 max-w-[84px] truncate"></span>
+            <span id="headerUserName" class="text-xs font-semibold text-slate-700 "></span>
             <button id="headerLogoutBtn" type="button" class="text-xs text-slate-500 hover:text-sciRed font-medium transition whitespace-nowrap">登出</button>
           </div>
         </div>
@@ -111,6 +90,24 @@
     </div>
   </header>
 
+  <div class="max-w-4xl mx-auto px-4 mt-3 text-sm">
+    <div class="flex justify-between items-center gap-2 flex-wrap">
+      <p id="session" role="status" class="text-slate-600">可直接閱讀，登入後可存檔。</p>
+      <a href="./teacher.html" class="text-sky-700 underline font-medium">教師專區</a>
+    </div>
+    <section id="enroll" hidden class="mt-3 bg-white border border-sky-200 rounded-2xl p-5 space-y-3">
+      <h2 class="text-lg font-bold">加入學校課程</h2>
+      <p id="course" class="text-slate-700 font-medium"></p>
+      <p>學校、學年度與班級已由老師設定。確認後，本學年度的所有單元共用此座號，需由授課老師解除綁定。</p>
+      <p>儲存後，授課老師與管理者可按座號查看回答和回饋。同校教師可看統計。個人自學存檔不會轉入班級。</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <label>座號 <select id="seat" class="rounded-lg border border-slate-300 p-2"></select></label>
+        <button id="join" class="bg-sky-700 text-white rounded-lg px-4 py-2">確認綁定</button>
+        <button id="dismiss" class="underline text-slate-600">暫不加入</button>
+      </div>
+      <p id="joinNotice" role="alert" class="text-orange-700"></p>
+    </section>
+  </div>
   <!-- 輕量提示框（取代 alert） -->
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"></div>
 
@@ -689,7 +686,7 @@
           </button>
         </div>
 
-        <textarea id="curiosityInput" rows="2" placeholder="輸入你想問 AI 或老師的下一個問題..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-sciBlue"></textarea>
+        <textarea maxlength="3000" id="curiosityInput" rows="2" placeholder="輸入你想問 AI 或老師的下一個問題..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-sciBlue"></textarea>
 
         <div class="flex flex-wrap items-center gap-3">
           <button id="copyAiPromptBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-sciBlue text-sciBlue text-xs font-semibold hover:bg-sky-50 transition">
@@ -736,7 +733,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <button id="cloudSaveBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
+          <button id="cloudSaveBtn" disabled type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
             <span id="cloudSaveBtnText">儲存學習紀錄至雲端（Firestore）</span>
           </button>
           <button id="copyRecordFallbackBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
@@ -744,6 +741,7 @@
           </button>
         </div>
 
+        <p class="text-sm text-slate-600">只儲存已提交的題組。請勿在文字中填寫姓名、信箱等個人資料。</p>
         <div id="saveResultBox" class="hidden rounded-xl bg-white border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1"></div>
       </div>
     </section>
@@ -978,6 +976,7 @@
       // =====================================================================
       // 區塊二：曲線預測與真實數據比對 (Canvas 2)
       // =====================================================================
+      let firstPrediction = null;
       const s2Labels = ['進食前', '飯後1h', '飯後3h', '睡眠4h', '睡眠8h'];
       const s2RealData = [88, 140, 102, 90, 86];
       const s2State = {
@@ -1109,6 +1108,7 @@
       canvas2El.addEventListener('touchend', () => { s2State.draggingIdx = -1; });
 
       document.getElementById('s2CompareBtn').addEventListener('click', () => {
+        firstPrediction ??= [...s2State.userPoints];
         s2State.showReal = true;
         document.getElementById('s2RealLegend').classList.remove('hidden');
         document.getElementById('s2PostContent').classList.remove('hidden');
@@ -1602,7 +1602,7 @@
         const suggestion = document.getElementById('uxSuggestionInput').value.trim();
 
         return {
-          unit_id: UNIT_ID,
+          unit_id: UNIT_ID, version: "0.4", prediction: firstPrediction,
           verification_answers: {
             q1: quizState.q1,
             q2: quizState.q2
@@ -1619,21 +1619,40 @@
 
       window.applyLoadedRecord = function (data) {
         if (!data) return;
-        if (Array.isArray(data.reflection_shifts)) {
+        if(Array.isArray(data.prediction) && data.prediction.length===5 && data.prediction.every(Number.isFinite)){
+          firstPrediction=[...data.prediction];
+          s2State.userPoints=[...firstPrediction];
+          drawCanvas2();
+        }
+        const prev=data.verification_answers || {};
+        const mark=(name,values)=>document.querySelectorAll('input[name="'+name+'"]').forEach(el=>{el.checked=values.includes(el.value);});
+        if(prev.q1?.answered && !quizState.q1.answered){
+          mark('q1',[prev.q1.value]); document.getElementById('q1Submit').click();
+        }
+        if(prev.q2?.answered && Array.isArray(prev.q2.q2b) && !quizState.q2.answered){
+          mark('q2a',[prev.q2.q2a]); mark('q2b',prev.q2.q2b); document.getElementById('q2Submit').click();
+        }
+        if(quizState.q1.answered && quizState.q2.answered) {
+          maxUnlockedSection=6;
+          document.querySelectorAll('.hidden-section').forEach(el=>el.classList.remove('hidden-section'));
+          updateProgressUI(); resizeAllCanvases();
+        }
+        const edits = window.editedFeedback || new Set();
+        if (!edits.has('fbShift') && Array.isArray(data.reflection_shifts)) {
           document.querySelectorAll('input[name="fbShift"]').forEach(el => {
             el.checked = data.reflection_shifts.includes(el.value);
           });
         }
-        if (typeof data.curiosity_question === 'string') {
+        if (!edits.has('curiosityInput') && typeof data.curiosity_question === 'string') {
           document.getElementById('curiosityInput').value = data.curiosity_question;
         }
         if (data.ux_feedback) {
-          if (Array.isArray(data.ux_feedback.stuck_sections)) {
+          if (!edits.has('fbStuck') && Array.isArray(data.ux_feedback.stuck_sections)) {
             document.querySelectorAll('input[name="fbStuck"]').forEach(el => {
               el.checked = data.ux_feedback.stuck_sections.includes(el.value);
             });
           }
-          if (typeof data.ux_feedback.suggestion === 'string') {
+          if (!edits.has('uxSuggestionInput') && typeof data.ux_feedback.suggestion === 'string') {
             document.getElementById('uxSuggestionInput').value = data.ux_feedback.suggestion;
           }
         }
@@ -1641,7 +1660,7 @@
           const box = document.getElementById('saveResultBox');
           box.classList.remove('hidden');
           const dt = new Date(data.updated_at).toLocaleString('zh-TW');
-          box.innerHTML = `<div class="font-semibold text-sciGreen">已載入先前雲端紀錄</div><div>上次存檔時間：${dt}</div>`;
+          box.textContent = "已載入先前雲端紀錄，上次存檔時間 " + dt;
         }
       };
 
@@ -1720,198 +1739,6 @@
   <!-- ===================================================================== -->
   <!-- Firebase 獨立容錯模組（動態載入，失敗或離線絕不影響上方互動功能） -->
   <!-- ===================================================================== -->
-  <script type="module">
-    const headerLoginBtn = document.getElementById('headerLoginBtn');
-    const headerUserInfo = document.getElementById('headerUserInfo');
-    const headerUserAvatar = document.getElementById('headerUserAvatar');
-    const headerUserName = document.getElementById('headerUserName');
-    const headerLogoutBtn = document.getElementById('headerLogoutBtn');
-    const cloudStatusBadge = document.getElementById('cloudStatusBadge');
-    const cloudSaveBtn = document.getElementById('cloudSaveBtn');
-    const cloudSaveBtnText = document.getElementById('cloudSaveBtnText');
-    const saveResultBox = document.getElementById('saveResultBox');
-
-    // 部署至 GitHub Pages 時，請將此處替換為你的 Firebase 專案設定
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bio-textbook-v1';
-    const fallbackConfig =
-    {
-  apiKey: "AIzaSyB1DAYUJYIAd8YgtSVa4mZeCD9lDyuo6wo",
-  authDomain: "biology-textbook-7c0b9.firebaseapp.com",
-  projectId: "biology-textbook-7c0b9",
-  storageBucket: "biology-textbook-7c0b9.firebasestorage.app",
-  messagingSenderId: "79462700121",
-  appId: "1:79462700121:web:8473113da374d030bd0d48"
-    }
-    
-
-    let firebaseConfig = fallbackConfig;
-    let isConfigured = false;
-
-    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-      try {
-        firebaseConfig = JSON.parse(__firebase_config);
-        isConfigured = Boolean(firebaseConfig && firebaseConfig.apiKey);
-      } catch (e) {
-        isConfigured = false;
-      }
-    } else if (fallbackConfig.apiKey && fallbackConfig.apiKey !== "YOUR_API_KEY") {
-      isConfigured = true;
-    }
-
-    let auth = null;
-    let db = null;
-    let fbAuthMod = null;
-    let fbStoreMod = null;
-    let currentUser = null;
-
-    function updateAuthUI(user) {
-      currentUser = user;
-      if (user) {
-        headerLoginBtn.classList.add('hidden');
-        headerUserInfo.classList.remove('hidden');
-        headerUserName.textContent = user.displayName || user.email || '已登入';
-        if (user.photoURL) {
-          headerUserAvatar.src = user.photoURL;
-          headerUserAvatar.style.display = 'block';
-        } else {
-          headerUserAvatar.style.display = 'none';
-        }
-        cloudStatusBadge.textContent = `已登入：${user.displayName || user.email || '學生帳號'}`;
-        cloudStatusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-md bg-green-50 border border-green-200 text-sciGreen';
-        cloudSaveBtnText.textContent = '儲存學習紀錄至雲端（Firestore）';
-      } else {
-        headerLoginBtn.classList.remove('hidden');
-        headerUserInfo.classList.add('hidden');
-        cloudStatusBadge.textContent = '尚未登入';
-        cloudStatusBadge.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600';
-        cloudSaveBtnText.textContent = '使用 Google 登入並儲存紀錄';
-      }
-    }
-
-    function showNotConfiguredNotice() {
-      saveResultBox.classList.remove('hidden');
-      saveResultBox.innerHTML = '<div class="font-semibold text-sciOrange">尚未綁定 Firebase 專案金鑰</div><div>若已部署至 GitHub Pages，請於程式碼底部的 <code>fallbackConfig</code> 填入你的 Firebase 設定；目前可直接點選「免登入備用：複製本次學習紀錄文字」。</div>';
-      if (window.showToast) window.showToast('尚未設定 Firebase 金鑰，可使用免登入複製功能');
-    }
-
-    async function initFirebaseSafely() {
-      if (!isConfigured) return;
-      try {
-        const [appMod, authMod, storeMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-        ]);
-        fbAuthMod = authMod;
-        fbStoreMod = storeMod;
-        const app = appMod.initializeApp(firebaseConfig);
-        auth = authMod.getAuth(app);
-        db = storeMod.getFirestore(app);
-
-        authMod.onAuthStateChanged(auth, async (user) => {
-          updateAuthUI(user);
-          if (user && db) {
-            try {
-              const ref = storeMod.doc(db, 'artifacts', appId, 'users', user.uid, 'unit_records', '7a-blood-sugar');
-              const snap = await storeMod.getDoc(ref);
-              if (snap.exists() && window.applyLoadedRecord) {
-                window.applyLoadedRecord(snap.data());
-              }
-            } catch (err) {
-              console.error('Load record error:', err);
-            }
-          }
-        });
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          authMod.signInWithCustomToken(auth, __initial_auth_token).catch((err) => {
-            console.error('Custom token sign-in error:', err);
-          });
-        }
-      } catch (err) {
-        console.error('Firebase load/init skipped:', err);
-        isConfigured = false;
-      }
-    }
-
-    async function triggerGoogleLogin() {
-      if (!isConfigured || !auth || !fbAuthMod) {
-        showNotConfiguredNotice();
-        return null;
-      }
-      try {
-        const provider = new fbAuthMod.GoogleAuthProvider();
-        const result = await fbAuthMod.signInWithPopup(auth, provider);
-        return result.user;
-      } catch (err) {
-        console.error('Google login error:', err);
-        saveResultBox.classList.remove('hidden');
-        saveResultBox.innerHTML = '<div class="font-semibold text-sciRed">Google 登入未完成</div><div>內嵌預覽視窗預設會阻擋登入彈窗，請部署至正式網址（如 GitHub Pages）並在 Firebase 後台新增授權網域；課堂上也可使用「免登入備用」按鈕複製文字。</div>';
-        return null;
-      }
-    }
-
-    async function saveRecordToCloud(user) {
-      if (!db || !fbStoreMod || !user || !window.collectLearningRecord) return;
-      const baseData = window.collectLearningRecord();
-      const payload = {
-        uid: user.uid,
-        email: user.email || '',
-        name: user.displayName || '',
-        ...baseData
-      };
-      try {
-        cloudSaveBtn.disabled = true;
-        cloudSaveBtnText.textContent = '正在儲存...';
-        const ref = fbStoreMod.doc(db, 'artifacts', appId, 'users', user.uid, 'unit_records', '7a-blood-sugar');
-        await fbStoreMod.setDoc(ref, payload, { merge: true });
-        const dt = new Date(payload.updated_at).toLocaleString('zh-TW');
-        saveResultBox.classList.remove('hidden');
-        saveResultBox.innerHTML = `
-          <div class="font-semibold text-sciGreen">雲端存檔成功</div>
-          <div>帳號：${payload.name || payload.email || payload.uid}</div>
-          <div>存檔時間：${dt}</div>
-          <div>想法修正：${payload.reflection_shifts.length} 項｜提問：${payload.curiosity_question ? '已填寫' : '未填寫'}</div>
-        `;
-        if (window.showToast) window.showToast('學習與回饋紀錄已儲存至雲端');
-      } catch (err) {
-        console.error('Firestore save error:', err);
-        saveResultBox.classList.remove('hidden');
-        saveResultBox.innerHTML = '<div class="font-semibold text-sciRed">雲端寫入失敗</div><div>請檢查網路連線或 Firestore 權限規則，或先使用「免登入備用」按鈕複製紀錄。</div>';
-      } finally {
-        cloudSaveBtn.disabled = false;
-        updateAuthUI(user);
-      }
-    }
-
-    headerLoginBtn.addEventListener('click', async () => {
-      const user = await triggerGoogleLogin();
-      if (user && window.showToast) {
-        window.showToast(`已登入：${user.displayName || '同學'}`);
-      }
-    });
-
-    headerLogoutBtn.addEventListener('click', async () => {
-      if (!auth || !fbAuthMod) return;
-      try {
-        await fbAuthMod.signOut(auth);
-        if (window.showToast) window.showToast('已登出 Google 帳號');
-      } catch (err) {
-        console.error('Sign out error:', err);
-      }
-    });
-
-    cloudSaveBtn.addEventListener('click', async () => {
-      let user = currentUser;
-      if (!user) {
-        user = await triggerGoogleLogin();
-      }
-      if (user) {
-        await saveRecordToCloud(user);
-      }
-    });
-
-    initFirebaseSafely();
-  </script>
+  <script type="module" src="./student.js"></script>
 </body>
 </html>
