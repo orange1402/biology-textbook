@@ -62,5 +62,13 @@ try{
  const rm=writeBatch(t);rm.delete(doc(t,seats+'01'));rm.delete(doc(t,members+id));await ok(rm.commit())
  await no(write(win,answers+id,{seat:'01',work}))
  await ok(deleteDoc(doc(root,'bioStaff/teacher@example.org')));await no(read(t,answers+id))
+ // 僅在模擬器放入改版前的自學格式，驗證後續沿用時不會轉送帳號資料。
+ await env.withSecurityRulesDisabled(async ctx=>{
+   await write(ctx.firestore(),priv.replace('/first/','/legacy/'),{
+     unit_id:'7a-blood-sugar',uid:'legacy',email:'legacy@example.org',name:'測試資料',
+     updated_at:'2026-12-19T05:00:00Z',verification_answers:work.verification_answers,
+     reflection_shifts:[],curiosity_question:'舊紀錄的提問',ux_feedback:{stuck_sections:[],suggestion:'舊建議'}
+   })
+ })
  console.log(checks,'checks passed')
 }finally{await env.cleanup()}

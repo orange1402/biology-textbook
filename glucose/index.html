@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>七年級生物互動教科書｜血糖的恆定 (v0.4)</title>
+  <title>七年級生物互動教科書｜血糖的恆定 (v0.4.1)</title>
   <meta name="referrer" content="no-referrer" />
   <link rel="stylesheet" href="./lesson.css" />
   <style>
@@ -34,6 +34,12 @@
       touch-action: none;
     }
     [hidden]{display:none!important}button:disabled{opacity:.55;cursor:wait}
+    #reusePanel,#reuseStatus,#sec5{scroll-margin-top:7rem}
+    #reusePanel{border-left:4px solid #036b9f}
+    #reusePanel summary{cursor:pointer;color:#036b9f;font-weight:600}
+    #reusePreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto}
+    #reuseStatus:not(:empty){margin-top:12px;padding:12px;border-radius:10px;background:#e9f7f3;color:#076553}
+    #reuseStatus[data-error="true"]{color:#974109;background:#fff3df}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
@@ -47,7 +53,7 @@
           七年級生物
         </span>
         <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight whitespace-nowrap">
-          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.4</span>
+          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.4.1</span>
         </h1>
       </div>
 
@@ -99,7 +105,7 @@
       <h2 class="text-lg font-bold">加入學校課程</h2>
       <p id="course" class="text-slate-700 font-medium"></p>
       <p>學校、學年度與班級已由老師設定。確認後，本學年度的所有單元共用此座號，需由授課老師解除綁定。</p>
-      <p>儲存後，授課老師與管理者可按座號查看回答和回饋。同校教師可看統計。個人自學存檔不會轉入班級。</p>
+      <p>儲存後，授課老師與管理者可按座號查看回答和回饋。同校教師可看統計。綁定後可自行選擇是否沿用這個單元的自學紀錄。</p>
       <div class="flex flex-wrap items-center gap-3">
         <label>座號 <select id="seat" class="rounded-lg border border-slate-300 p-2"></select></label>
         <button id="join" class="bg-sky-700 text-white rounded-lg px-4 py-2">確認綁定</button>
@@ -107,6 +113,26 @@
       </div>
       <p id="joinNotice" role="alert" class="text-orange-700"></p>
     </section>
+    <section id="reusePanel" hidden aria-labelledby="reuseTitle" class="mt-3 bg-white border border-sky-200 rounded-2xl p-5 space-y-3">
+      <h2 id="reuseTitle" class="text-lg font-bold">找到先前的自學紀錄</h2>
+      <p id="reuseMeta" class="text-slate-600"></p>
+      <p id="reuseInfo"></p>
+      <details id="reuseDetails" class="space-y-3">
+        <summary>預覽自學內容</summary>
+        <p id="reusePreview" class="text-slate-700"></p>
+      </details>
+      <label id="textOption" class="flex items-start gap-2">
+        <input type="checkbox" id="includeText" class="mt-0.5 w-4 h-4 shrink-0" />
+        <span>一併帶入我的提問與文字建議</span>
+      </label>
+      <p class="text-slate-600">繳交後，授課老師與管理者可按座號查看。原本的自學紀錄會保留。</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="reuse" type="button" class="bg-sky-700 text-white rounded-lg px-4 py-2">沿用先前紀錄並繳交</button>
+        <button id="fresh" type="button" class="underline text-slate-600">重新作答</button>
+      </div>
+    </section>
+    <button id="showReuse" type="button" hidden class="mt-3 underline text-sky-700">查看先前的自學紀錄</button>
+    <p id="reuseStatus" role="status"></p>
   </div>
   <!-- 輕量提示框（取代 alert） -->
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"></div>
@@ -1617,8 +1643,19 @@
         };
       };
 
-      window.applyLoadedRecord = function (data) {
+      window.applyLoadedRecord = function (data, replaceDraft = false) {
         if (!data) return;
+        if (replaceDraft) {
+          window.editedFeedback.clear();
+          quizState.q1 = { answered:false, value:null, correct:false };
+          quizState.q2 = { answered:false, q2a:null, q2b:[], correct:false };
+          document.querySelectorAll('#sec5 input').forEach(el=>{el.checked=false;});
+          for (const id of ['q1Feedback','q2Feedback','s5UnlockWrap']) {
+            document.getElementById(id).classList.add('hidden');
+          }
+          firstPrediction = null;
+          document.getElementById('s2ResetBtn').click();
+        }
         if(Array.isArray(data.prediction) && data.prediction.length===5 && data.prediction.every(Number.isFinite)){
           firstPrediction=[...data.prediction];
           s2State.userPoints=[...firstPrediction];
@@ -1632,9 +1669,12 @@
         if(prev.q2?.answered && Array.isArray(prev.q2.q2b) && !quizState.q2.answered){
           mark('q2a',[prev.q2.q2a]); mark('q2b',prev.q2.q2b); document.getElementById('q2Submit').click();
         }
-        if(quizState.q1.answered && quizState.q2.answered) {
-          maxUnlockedSection=6;
-          document.querySelectorAll('.hidden-section').forEach(el=>el.classList.remove('hidden-section'));
+        const complete = quizState.q1.answered && quizState.q2.answered;
+        if(complete || replaceDraft) {
+          maxUnlockedSection=complete ? 6 : 5;
+          for(let i=1;i<=6;i++){
+            document.getElementById('sec'+i).classList.toggle('hidden-section', !teacherMode && i>maxUnlockedSection);
+          }
           updateProgressUI(); resizeAllCanvases();
         }
         const edits = window.editedFeedback || new Set();
@@ -1656,7 +1696,7 @@
             document.getElementById('uxSuggestionInput').value = data.ux_feedback.suggestion;
           }
         }
-        if (data.updated_at) {
+        if (data.updated_at && !replaceDraft) {
           const box = document.getElementById('saveResultBox');
           box.classList.remove('hidden');
           const dt = new Date(data.updated_at).toLocaleString('zh-TW');
@@ -1739,6 +1779,6 @@
   <!-- ===================================================================== -->
   <!-- Firebase 獨立容錯模組（動態載入，失敗或離線絕不影響上方互動功能） -->
   <!-- ===================================================================== -->
-  <script type="module" src="./student.js"></script>
+  <script type="module" src="./student.js?v=0.4.1"></script>
 </body>
 </html>

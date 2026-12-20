@@ -1,4 +1,4 @@
-import {watch,login,logout,read,write,now,year,ready,memberPath,invitePath,answers,selfPath,enroll,explain} from '../shared/cloud.js'
+import {watch,login,logout,read,write,now,year,ready,memberPath,invitePath,answers,selfPath,enroll,createClassWork,explain} from '../shared/cloud.js?v=0.4.1'
 
 const $=id=>document.getElementById(id)
 const unit='7a-blood-sugar'
@@ -6,15 +6,135 @@ const token=new URLSearchParams(location.hash.slice(1)).get('join')
 const session=s=>$('session').textContent=s
 let current=null, target=null, roster=null, invitation=null, saveAfterLogin=false
 let requested=false
+let personal=null, classSaved=false
 const notice=s=>{$('saveResultBox').classList.remove('hidden');$('saveResultBox').textContent=s}
 function cleanURL(){history.replaceState(null,'',location.pathname)}
-function controls(on){$('cloudSaveBtn').disabled=!on;$('headerLoginBtn').disabled=!on}
+function controls(on){
+  for(const id of ['cloudSaveBtn','headerLoginBtn','reuse','fresh','includeText','showReuse'])$(id).disabled=!on
+}
+function status(message,error=false){
+  $('reuseStatus').textContent=message
+  $('reuseStatus').dataset.error=String(error)
+}
+function closeOffer(){
+  $('reusePanel').hidden=$('showReuse').hidden=true
+  $('reusePreview').textContent=''
+  $('reuseDetails').open=false
+  personal=null
+}
+function complete(work){
+  const {q1,q2}=work.verification_answers
+  return q1.answered && q2.answered
+}
+// 依本單元的選項重建紀錄，舊版自學文件的姓名、信箱和其他欄位都不複製。
+function lessonFields(source){
+  const selected=(name,values)=>Array.isArray(values)
+    ? Array.from(document.getElementsByName(name),el=>el.value).filter(v=>values.includes(v)) : []
+  const text=v=>typeof v==='string'?v:''
+  const {q1,q2}=source.verification_answers||{}
+  const value=q1?.answered===true && ['A','B','C','D'].includes(q1.value)?q1.value:null
+  const flags=selected('q2b',q2?.q2b)
+  const direction=q2?.answered===true && ['store','release'].includes(q2.q2a) && flags.length?q2.q2a:null
+  const prediction=source.prediction
+  return {
+    unit_id:unit, version:'0.4',
+    prediction:Array.isArray(prediction)&&prediction.length===5&&prediction.every(n=>Number.isFinite(n)&&n>=0&&n<=200)?prediction:null,
+    verification_answers:{
+      q1:{answered:!!value,value,correct:value==='B'},
+      q2:{answered:!!direction,q2a:direction,q2b:direction?flags:[],
+        correct:direction==='release' && flags.length===2 && flags.includes('glucagon') && flags.includes('adrenaline')}
+    },
+    reflection_shifts:selected('fbShift',source.reflection_shifts),
+    curiosity_question:text(source.curiosity_question),
+    ux_feedback:{stuck_sections:selected('fbStuck',source.ux_feedback?.stuck_sections),suggestion:text(source.ux_feedback?.suggestion)}
+  }
+}
+function offer(source,label){
+  if(!source || (source.unit_id && source.unit_id!==unit))return
+  const work=lessonFields(source)
+  const {q1,q2}=work.verification_answers
+  const feedback=work.ux_feedback
+  const hasText=!!(work.curiosity_question || feedback.suggestion)
+  const count=Number(q1.answered)+Number(q2.answered)
+  if(!count && !work.prediction && !work.reflection_shifts.length && !feedback.stuck_sections.length && !hasText)return
+  personal=work
+  const dt=source.savedAt?.toDate?.() || new Date(source.updated_at)
+  const when=Number.isFinite(dt.getTime())?dt.toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})+'　':''
+  $('reuseMeta').textContent=when+'已完成 '+count+' / 2 組題目'
+  $('reuseInfo').textContent=complete(work)
+    ? '要將這份血糖作答、預測與勾選的回饋提交到 '+label+' 嗎？'
+    : '可以從上次的進度繼續。補完兩組題目後，請到第六區儲存班級作答。'
+  const names={insulin:'胰島素',glucagon:'升糖素',adrenaline:'腎上腺素'}
+  $('reusePreview').textContent=[
+    '題組 1　'+(q1.value||'未完成'),
+    '題組 2　'+(q2.answered?(q2.q2a==='release'?'肝醣 → 血糖':'血糖 → 肝醣')+'，'+q2.q2b.map(k=>names[k]).join('、'):'未完成'),
+    work.prediction && '預測曲線　'+work.prediction.join('、'),
+    work.reflection_shifts.length>0 && '想法修正　'+work.reflection_shifts.join('、'),
+    feedback.stuck_sections.length>0 && '教材回饋　'+feedback.stuck_sections.join('、'),
+    work.curiosity_question && '提問　'+work.curiosity_question,
+    feedback.suggestion && '建議　'+feedback.suggestion
+  ].filter(Boolean).join('\n')
+  $('textOption').hidden=!hasText
+  $('includeText').checked=hasText
+  $('reuse').textContent=complete(work)?'沿用先前紀錄並繳交':'載入先前紀錄，繼續作答'
+  $('reusePanel').hidden=false
+}
+async function storeWork(work){
+  const payload={...work,updated_at:new Date().toISOString(),savedAt:now()}
+  if(!roster)return write(target,payload)
+  if(!classSaved)await createClassWork(current.uid,roster,unit,payload)
+  else await write(target,{seat:roster.seat,work:payload})
+  classSaved=true
+  closeOffer()
+}
+$('fresh').onclick=()=>{
+  $('reusePanel').hidden=true
+  $('showReuse').hidden=false
+  status('可以直接作答，原本的自學紀錄仍會保留。')
+}
+$('showReuse').onclick=()=>{
+  $('showReuse').hidden=true
+  $('reusePanel').hidden=false
+  status('')
+}
+$('reuse').onclick=async()=>{
+  if(!personal || !current || !roster || classSaved || requested)return
+  const draft=window.collectLearningRecord()
+  if((draft.prediction || window.editedFeedback.size || document.querySelector('#sec5 input:checked')) &&
+    !confirm('沿用會取代這個頁面尚未儲存的內容。確定要繼續嗎？'))return
+  const work=structuredClone(personal)
+  if(!$('includeText').checked){
+    work.curiosity_question=''
+    work.ux_feedback.suggestion=''
+  }
+  const done=complete(work)
+  requested=true;controls(false)
+  try{
+    if(done){
+      status('正在提交班級作答…')
+      await storeWork(work)
+    }
+    window.applyLoadedRecord(work,true)
+    if(done){
+      const label=roster.number+' 班 '+roster.seat+' 號'
+      const message='已繳交至 '+label+'，自學紀錄已保留。'
+      status(message);notice(message);window.showToast(message)
+    }else{
+      closeOffer()
+      const message='已載入自學進度，尚未繳交。完成兩組題目後，請按「儲存本次班級作答」。'
+      status(message);notice(message);window.showToast(message)
+      $('sec5').scrollIntoView({block:'start'})
+    }
+  }catch(e){
+    status('未能沿用紀錄。'+explain(e),true)
+  }finally{requested=false;controls(true)}
+}
 function retry(msg){
   session(msg+' ');const btn=document.createElement('button')
   btn.className='underline';btn.textContent='重試';btn.onclick=()=>start(current);$('session').append(btn)
 }
 async function start(user){
-  controls(false);target=null;roster=null
+  controls(false);target=null;roster=null;classSaved=false;closeOffer();status('')
   if(current && current.uid!==user?.uid){location.reload();return}
   current=user
   $('headerLoginBtn').classList.toggle('hidden',!!user)
@@ -49,10 +169,22 @@ async function start(user){
     const snapshot=await read(target)
     const work=roster?snapshot?.work:snapshot
     if(user!==current)return
+    classSaved=!!(roster && snapshot)
     if(work)window.applyLoadedRecord(work)
     session(label+(roster?'　已鎖定，若有誤請通知老師。':'　紀錄僅供自己查看。'))
     $('cloudStatusBadge').textContent=label
     $('cloudSaveBtnText').textContent=roster?'儲存本次班級作答':'儲存個人學習紀錄'
+    if(roster && !classSaved){
+      try{
+        const previous=await read(selfPath(user.uid,unit))
+        if(user!==current)return
+        offer(previous,label)
+        if(!personal)status('此帳號尚無可沿用的血糖自學存檔。可直接開始作答。')
+        else if(saveAfterLogin)$('reusePanel').scrollIntoView({block:'start'})
+      }catch(e){
+        status('暫時無法檢查自學紀錄，請重新整理後再試。仍可直接作答。',true)
+      }
+    }
     controls(true)
     if(saveAfterLogin){
       saveAfterLogin=false
@@ -87,12 +219,13 @@ async function save(){
   if(!target || requested)return
   requested=true;controls(false)
   try{
-    const work={...window.collectLearningRecord(),savedAt:now()}
-    if(roster && (!work.verification_answers.q1.answered || !work.verification_answers.q2.answered)){
+    const work=window.collectLearningRecord()
+    if(roster && !complete(work)){
       notice('請先各按一次「提交題組 1」與「提交題組 2」，再儲存班級作答。');return
     }
-    await write(target,roster?{seat:roster.seat,work}:work)
+    await storeWork(work)
     const message=(roster?'已儲存班級作答':'已儲存個人紀錄')+'　'+new Date().toLocaleTimeString('zh-TW')
+    if(roster)status(message)
     notice(message);window.showToast(message)
   }catch(e){notice('儲存未完成。'+explain(e)+' 可先複製本次學習紀錄。')}
   finally{requested=false;controls(true)}

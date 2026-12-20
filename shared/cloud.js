@@ -35,6 +35,21 @@ export const seatPath=(s,c,n)=>roomPath(s,c)+'/seats/'+n
 export const invitePath=t=>'bioInvites/'+t
 export const answers=(s,c,unit)=>roomPath(s,c)+'/units/'+unit+'/answers'
 export const selfPath=(uid,unit)=>'artifacts/bio-textbook-v1/users/'+uid+'/unit_records/'+unit
+// 初次繳交時在同一筆交易內確認綁定和班級存檔，避免另一台裝置已先送出。
+export async function createClassWork(uid,roster,unit,work){
+  const {school,group,seat}=roster
+  const dest=ref(answers(school,group,unit)+'/'+uid)
+  return runTransaction(db,async tx=>{
+    const binding=(await tx.get(ref(memberPath(roster.year,uid)))).data()
+    if(!binding || binding.school!==school || binding.group!==group || binding.seat!==seat){
+      throw Error('班級或座號已變更，請重新整理後確認。')
+    }
+    if((await tx.get(dest)).exists()){
+      throw Error('這個單元已有班級作答，已保留原紀錄。請重新整理查看。')
+    }
+    tx.set(dest,{seat,work})
+  })
+}
 async function allowed(key){
   try {await read('bioGate/'+key);return true}
   catch(e){if(e.code==='permission-denied')return false; throw e}
