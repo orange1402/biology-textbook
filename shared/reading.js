@@ -49,15 +49,27 @@
   toggle.checked = true
   toggle.dispatchEvent(new Event('change'))
   if (section === 'sec3' && $('effects')) {
-    if (['排汗','排汗量'].includes(word)) $('effects').querySelectorAll('button')[1].click()
+    if (['皮膚的血流量','皮膚血流','皮膚血流量','血管擴張','血管收縮'].includes(word)) $('effects').querySelectorAll('button')[0].click()
+    else if (['排汗','排汗量'].includes(word)) $('effects').querySelectorAll('button')[1].click()
     else if (['肌肉收縮','發抖','肌肉'].includes(word)) $('effects').querySelectorAll('button')[2].click()
   }
   if (section === 'extension' && ['退燒','血管擴張'].includes(word)) {
     $('phases').querySelectorAll('button')[1].click()
   }
 
+  const termVariants = {
+    '產生熱量': ['產生的熱量', '產生更多熱量', '產生熱量'],
+    '散失熱量': ['散失的熱量', '散失更多熱量', '散失熱量'],
+    '皮膚的血流量': ['皮膚的血流量', '皮膚血流量', '皮膚血流'],
+    '呼吸作用': ['細胞呼吸作用', '呼吸作用'],
+    '肌肉收縮': ['肌肉反覆收縮', '肌肉收縮'],
+    '排汗': ['排汗量', '排汗']
+  }
+
   function highlightWord(root, term) {
     if (!term) return []
+    const patterns = [...new Set(termVariants[term] || [term])].sort((a, b) => b.length - a.length)
+    const regex = new RegExp(patterns.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
     const skip = new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','SVG','CANVAS','MARK'])
     const nodes = []
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -65,23 +77,27 @@
       const parent = node.parentElement
       if (!parent || skip.has(parent.tagName)) continue
       if (parent.closest('[hidden],.hidden,.hidden-section')) continue
-      if (node.nodeValue && node.nodeValue.includes(term)) nodes.push(node)
+      if (node.nodeValue && regex.test(node.nodeValue)) {
+        regex.lastIndex = 0
+        nodes.push(node)
+      }
     }
     const hits = []
     for (const node of nodes) {
-      const parts = node.nodeValue.split(term)
-      if (parts.length < 2) continue
+      const text = node.nodeValue
       const frag = document.createDocumentFragment()
-      parts.forEach((part, idx) => {
-        if (part) frag.append(document.createTextNode(part))
-        if (idx < parts.length - 1) {
-          const mark = document.createElement('mark')
-          mark.className = 'reading-hit'
-          mark.textContent = term
-          frag.append(mark)
-          hits.push(mark)
-        }
-      })
+      let last = 0
+      regex.lastIndex = 0
+      for (let m = regex.exec(text); m; m = regex.exec(text)) {
+        if (m.index > last) frag.append(document.createTextNode(text.slice(last, m.index)))
+        const mark = document.createElement('mark')
+        mark.className = 'reading-hit'
+        mark.textContent = m[0]
+        frag.append(mark)
+        hits.push(mark)
+        last = m.index + m[0].length
+      }
+      if (last < text.length) frag.append(document.createTextNode(text.slice(last)))
       node.replaceWith(frag)
     }
     return hits

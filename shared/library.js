@@ -113,11 +113,33 @@
     }
     const [left,right] = comparison.pair
     sky.append(star(left),compare,star(right))
+    const panel = $('concepts').querySelector('.connections')
+    if (Array.isArray(comparison.matrix) && comparison.matrix.length) {
+      const wrap = el('div', 'compare-wrap')
+      const tbl = el('table', 'compare-table')
+      const head = el('thead')
+      const htr = el('tr')
+      for (const title of ['比較面向', units[left].title, units[right].title]) htr.append(el('th', '', title))
+      head.append(htr)
+      const body = el('tbody')
+      for (const [aspect, a, b] of comparison.matrix) {
+        const tr = el('tr')
+        tr.append(el('th', '', aspect), el('td', '', a), el('td', '', b))
+        body.append(tr)
+      }
+      tbl.append(head, body)
+      wrap.append(tbl)
+      panel.append(wrap)
+    }
     for (const [name, question] of comparison.related) {
       const a = link(glossary(name), '', 'connection arrow')
       a.append(el('strong', '', name), el('span', '', question))
-      $('concepts').querySelector('.connections').append(a)
+      panel.append(a)
     }
+    const summary = $('concepts').querySelector('summary')
+    const syncExpanded = () => summary.setAttribute('aria-expanded', String($('concepts').open))
+    $('concepts').addEventListener('toggle', syncExpanded)
+    syncExpanded()
     selectStar(null)
   }
 
@@ -132,6 +154,7 @@
     row.append(uses)
     function fill() {
       if (uses.childElementCount) return
+      if (term.brief) uses.append(el('p', 'brief', term.brief))
       for (const [key, unit] of Object.entries(units)) {
         const list = term.uses.filter(use => use.unit === key)
         if (!list.length) continue
@@ -229,13 +252,10 @@
   loadSearch()
 
   // 只讀取已儲存的進度。提交題組和答對題目分開判斷。
-  async function readProgress(api, uid, key) {
+  async function readProgress(api, uid, key, roster) {
     const unit = units[key]
-    let data, roster
-    if (key === 'glucose' && await api.ready()) {
-      roster = await api.read(api.memberPath(api.year(), uid))
-      if (roster) data = (await api.read(api.answers(roster.school, roster.group, unit.id) + '/' + uid))?.work
-    }
+    let data
+    if (roster) data = (await api.read(api.answers(roster.school, roster.group, unit.id) + '/' + uid))?.work
     const personalOnly = roster && !data
     data ??= await api.read(api.selfPath(uid, unit.id))
     if (!data) return {...guest, state:'empty', label:'尚無紀錄'}
@@ -285,8 +305,15 @@
       if (!home) return
       for (const key of cards.keys()) {
         setProgress(key, user ? {state:'loading', label:'讀取中', detail:'正在讀取紀錄', action:'進入學習'} : guest)
-        if (!user) continue
-        readProgress(api, user.uid, key).catch(() => unavailable).then(progress => {
+      }
+      if (!user) return
+      let roster = null
+      try {
+        if (await api.ready()) roster = await api.read(api.memberPath(api.year(), user.uid))
+      } catch {}
+      if (token !== generation) return
+      for (const key of cards.keys()) {
+        readProgress(api, user.uid, key, roster).catch(() => unavailable).then(progress => {
           if (token === generation) setProgress(key, progress)
         })
       }
