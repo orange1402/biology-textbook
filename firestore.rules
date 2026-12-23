@@ -47,13 +47,60 @@ service cloud.firestore {
         && d.curiosity_question is string && d.curiosity_question.size()<=3000
         && (d.prediction == null || (d.prediction is list && d.prediction.size()==5));
     }
+    // 體溫只開放個人存檔。依上次讀到的版次遞增，避免舊分頁覆蓋較新的紀錄。
+    function temperatureRecord(d,revision) {
+      let b=d.budget;
+      let c=d.curve;
+      let r=d.rules;
+      let q=d.quiz;
+      let f=d.feedback;
+      let e=d.extension;
+      return d.keys().hasOnly(['unit_id','version','revision','savedAt','section','attempts',
+          'budget','curve','rules','quiz','feedback','extension'])
+        && d.unit_id=='7a-temperature' && d.version=='0.1' && d.savedAt==request.time
+        && d.revision is int && d.revision==revision
+        && d.section is int && d.section>=1 && d.section<=6
+        && d.attempts.keys().hasOnly(['pBlanket','cStone','pFrog','cEqual','cCurve','pWet',
+          'cWet','pBody','pFood','cFood','pFever','cEnzyme'])
+        && b.keys().hasOnly(['heat','loss','observed'])
+        && b.heat is int && b.heat>=1 && b.heat<=10 && b.loss is int && b.loss>=0 && b.loss<=10
+        && b.observed is list && b.observed.size()<=3 && b.observed.hasOnly(['上升','下降','大致穩定'])
+        && c.keys().hasOnly(['first','last','current','compared']) && c.compared is bool
+        && (c.first==null || temperatures(c.first)) && (c.last==null || temperatures(c.last))
+        && temperatures(c.current)
+        && r.keys().hasOnly(['effect','first','last','current','tested']) && r.tested is bool
+        && r.effect in [0,1,2] && r.current.matches('^[012]{6}$')
+        && (r.first==null || r.first.matches('^[12]{6}$')) && (r.last==null || r.last.matches('^[12]{6}$'))
+        && q.keys().hasOnly(['first','last','current','submitted'])
+        && quizChoices(q.first) && quizChoices(q.last) && quizChoices(q.current)
+        && q.submitted is list && q.submitted.size()<=2 && q.submitted.hasOnly([1,2])
+        && f.keys().hasOnly(['shifts','stuck','curiosity','suggestion'])
+        && f.shifts is string && f.shifts.size()<=11 && f.stuck is string && f.stuck.size()<=11
+        && f.curiosity is string && f.curiosity.size()<=3000 && f.suggestion is string && f.suggestion.size()<=1500
+        && e.keys().hasOnly(['phases','active']) && e.active in [0,1]
+        && e.phases is list && e.phases.size()<=2 && e.phases.hasOnly([0,1]);
+    }
+    function temperatures(line) {
+      return line is list && line.size()==5 && line[0]==37
+        && line[1]>=35 && line[1]<=40 && line[2]>=35 && line[2]<=40
+        && line[3]>=35 && line[3]<=40 && line[4]>=35 && line[4]<=40;
+    }
+    function quizChoices(values) {
+      return values is list && values.size()==4 && values[0].matches('^[0-3]?$')
+        && values[1].matches('^[0-3]?$') && values[2].matches('^[0-3]?$')
+        && values[3].matches('^([0-3](,[0-3]){0,3})?$');
+    }
     // 兩個虛擬文件分別用於識別規則版本、管理權限。未授權路徑一律拒絕。
     match /bioGate/{gate} {
       allow get: if (gate=='classV1' && google()) || (gate=='owner' && admin());
     }
     match /artifacts/bio-textbook-v1/users/{u}/unit_records/{unit} {
-      allow get: if signed() && me()==u;
+      allow get: if signed() && me()==u && (unit!='7a-temperature' || google());
       allow create,update: if signed() && me()==u && unit=='7a-blood-sugar' && record(request.resource.data);
+      allow create: if unit=='7a-temperature' && google() && me()==u
+        && temperatureRecord(request.resource.data,1);
+      allow update: if unit=='7a-temperature' && google() && me()==u
+        && temperatureRecord(request.resource.data,resource.data.revision+1);
     }
     match /bioStaff/{email} {
       allow get: if admin() || (google() && request.auth.token.email==email);

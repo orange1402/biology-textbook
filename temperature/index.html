@@ -1,722 +1,1152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>體溫的恆定｜七年級互動生物教科書</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>七年級生物互動教科書｜體溫的恆定 (v0.1)</title>
 <style>
-:root{--text-main:#172f42;--bg-page:#f6f8fa;--ink:#076a8d;--light:#f0f8fc;--muted:#516679;--line:#d7e1e8;--green:#08755c;--heat:#bd4a0d;--blue:#026ca4}
-* {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-}
-body {
-font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
-background-color: var(--bg-page);
-color: var(--text-main);
-line-height: 1.65;
--webkit-font-smoothing: antialiased;
-padding-bottom: 64px;
-}
-.brand {
-display: flex;
-align-items: center;
-gap: 10px;
-}
-.brand-title {
-font-size: 1.05rem;
-font-weight: 700;
-color: var(--text-main);
-letter-spacing: 0.02em;
-}
-.btn-group {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-}
-.control-label {
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 0.9rem;
-font-weight: 600;
-margin-bottom: 8px;
-color: var(--text-main);
-}
-input[type="range"] {
-width: 100%;
-height: 32px;
-cursor: pointer;
-accent-color: var(--text-main);
-}
+:root{--ink:#1e293b;--muted:#52657d;--line:#dce5ef;--blue:#0284c7;--deep:#03699e;--ice:#f0f9ff;--hot:#c64e0b;--green:#047857;--paper:#f8fafc}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{background:var(--paper);color:var(--ink);font:16px/1.7 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-body{padding-bottom:30px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--ink)}
-button,select{background:white;cursor:pointer;border:1px solid #c5d3de;border-radius:7px;padding:8px 14px;line-height:1.45;min-height:44px}
-button{font-weight:600;touch-action:manipulation}
-button:disabled,fieldset:disabled button,fieldset:disabled input{cursor:default;opacity:.6}
-button:hover:enabled,summary:hover{color:var(--ink);border-color:var(--ink)}
-button[aria-pressed=true],button[aria-pressed=true]:hover{background:#e7f5fb;color:#055c80;border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink)}
-.primary,.primary:hover:enabled{color:white;background:var(--ink);border-color:var(--ink)}
-.primary:hover:enabled{background:#045672}
-:focus-visible{outline:3px solid #c07a16;outline-offset:3px}
-input[type=range]{accent-color:var(--ink);vertical-align:middle}
-fieldset{border:0;min-width:0}
-textarea{padding:10px 12px;border:1px solid #bacbd7;border-radius:7px;display:block;width:100%;margin:8px 0 12px;resize:vertical}
-small,.note,footer{font-size:.89rem;color:var(--muted)}
-a,summary,.cool,output{color:var(--blue)}
-summary{cursor:pointer;font-weight:600;padding-block:7px}
-details[open]>summary{margin-bottom:6px}
-header{position:sticky;top:0;background:#fff;z-index:3;border-bottom:1px solid var(--line)}
-.wrap,main,footer{width:min(100% - 36px,1000px);margin-inline:auto}
-.wrap,.row,.turn,.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.wrap{padding:11px 0}
-.brand-title{font-size:1.2rem}
-.grade{color:var(--ink);font-size:.81rem;font-weight:600;border-radius:5px;background:#e9f5fb;padding:3px 7px}
-nav{display:flex;gap:5px}
-nav button{border:1px solid transparent;font-size:.93rem;padding:8px 10px;color:var(--muted);min-height:40px}
-nav button[aria-current],nav button[aria-current]:hover{background:var(--text-main);color:#fff}
-nav button.done::after{content:' ✓';color:var(--green)}
-nav button.done[aria-current]::after{color:#92efd9}
-h2{font-size:clamp(1.28rem,2.7vw,1.57rem);line-height:1.5;letter-spacing:.01em}
-h3,legend{font-size:1.09rem;line-height:1.6;font-weight:700}
-h4{font-size:1rem}
-h2:focus,.guess:focus{outline:none}
-p+p,.spaced{margin-top:12px}
-main{margin-top:19px}
-.question,.card{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:15px;padding:20px 23px}
-.question{border-left:4px solid var(--ink);padding-block:16px}
-.question p{margin-top:6px;color:#374e60}
-.step{color:var(--ink);font-weight:700;font-size:.88rem;display:block;margin-bottom:5px}
-.predict{margin-top:13px;display:flex;gap:9px;flex-wrap:wrap}
-.predict button{flex:1 1 auto;font-weight:500}
-[data-pred="p1"] button,#check1 button{flex:1 1 0;white-space:nowrap;padding-inline:4px}
-@media(max-width:365px){[data-pred="p1"] button,#check1 button{font-size:.9rem}}
-h2,h3{text-wrap:balance}
-.guess{margin-top:10px;color:var(--muted);font-size:.94rem}
-.sep{border-top:1px solid var(--line);margin-top:19px;padding-top:17px}
-.grid{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,56fr);gap:24px;align-items:start}
-.grid>*{min-width:0}
-.control-box{padding:16px;background:#f5f8fa;border:1px solid #e2e9ee;border-radius:9px}
-.control-box>*+*{margin-top:13px}
-.control-label{font-size:1rem;gap:5px}
-.btn-group button{flex:1 1 auto;padding:7px 10px;font-size:.95rem}
-.visual{align-self:center}
-.metrics{display:flex;text-align:center;gap:4px;margin:0 0 12px}
-.metrics div{flex:1;line-height:1.45;font-size:.89rem;color:var(--muted)}
-.metrics div+div{border-left:1px solid var(--line)}
-.metrics b{display:block;font-size:clamp(1.08rem,2vw,1.36rem);color:var(--text-main);margin-top:3px}
-.metrics .hot,.hot{color:var(--heat)}
-.metrics .cool{color:var(--blue)}
-.metrics .green,.green{color:var(--green)}
-svg{display:block;width:100%;height:auto}
-svg text{font-family:inherit}
-#s1-skin-svg{border:1px solid #e4e9ec;border-radius:7px}
-.learn{margin-top:15px;padding:12px 15px;border-left:3px solid #199078;background:#f1f9f6;line-height:1.8}
-.learn strong{color:#075d4b}
-.learn p+p{margin-top:6px}
-.prompt{margin-top:12px;color:#324e63;font-size:.95rem}
-.turn{margin-block:16px}
-.turn button{font-size:.95rem}
-table{width:100%;border-collapse:collapse;text-align:center;font-size:.96rem;margin-top:8px}
-th,td{padding:8px 4px;border-bottom:1px solid #e0e7ed;font-weight:400}
-th{font-weight:600}
-td select{width:100%;max-width:135px;padding:6px 4px;font-size:1rem}
-label{display:block}
-.status{font-size:.96rem}
-.status:not(:empty){margin-top:12px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
-.charts svg{max-width:440px;margin:auto}
-.plot-head{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.9rem}
-.track{height:14px;border-radius:4px;background:#e9eef2;display:flex;overflow:hidden;margin:5px 0 11px}
-.track span{background:#1885b8}
-.track span+span{background:#e56b24}
-.answer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
-.answer select{padding:7px 8px}
-footer{margin-top:20px;border-top:1px solid var(--line);padding-top:9px}
-footer summary{font-size:.88rem;font-weight:500;color:var(--muted)}
-footer a{display:inline-block;margin:5px 16px 4px 0}
-footer button{font-size:.9rem;padding:6px 11px}
-@media(max-width:945px){.wrap{gap:6px;padding:8px 0}.brand{width:100%;justify-content:space-between;flex-direction:row-reverse}nav{width:100%;justify-content:space-between}nav button{flex:1;padding:6px 1px}}
-@media(max-width:745px){.grid{grid-template-columns:minmax(0,1fr);gap:16px}.visual{width:100%;max-width:550px;margin:auto}.card,.question{padding:16px}.charts{grid-template-columns:1fr;gap:9px}nav button{font-size:.86rem}.wrap,main,footer{width:calc(100% - 24px)}.turn button{padding:8px 11px}.metrics b{font-size:1.15rem}main{margin-top:12px}}
-@media(max-width:660px){.long{display:none}nav{gap:2px}nav button.done::after{content:"";display:block;position:absolute;bottom:3px;left:35%;width:30%;height:2px;background:var(--green)}nav button.done[aria-current]::after{background:#92efd9}nav button{position:relative;flex:1;white-space:nowrap;font-size:.92rem}.turn{gap:6px}.brand-title{font-size:1.1rem}.question,.card{margin-bottom:12px}.predict{gap:7px}.predict button{padding:9px 6px}.control-box{padding:12px}.btn-group{gap:6px}.btn-group button{padding:8px 6px}.question p{font-size:.97rem}.answer{gap:9px}.sep{margin-top:14px;padding-top:14px}h3,legend{font-size:1.03rem}.full button{flex-basis:100%;text-align:left;padding-left:12px}}
-@media(max-width:380px){.card,.question{padding:12px}.wrap,main,footer{width:calc(100% - 16px)}nav button{font-size:.85rem}.metrics div{font-size:.8rem}.metrics b{font-size:1rem}.turn button{font-size:.87rem;padding:7px}.btn-group button{font-size:.9rem}}
-@media(max-height:530px){header{position:static}}
+h1,h2,h3,h4,p,fieldset,figure{margin:0}
+h1,h2,h3,h4,summary,button{line-height:1.45}
+h1{font-size:16px;letter-spacing:-.025em}
+h2{font-size:24px;color:#0f172a;margin:8px 0 16px}
+h3{font-size:15px}
+h4,legend{font-size:15px;font-weight:700}
+p+p{margin-top:10px}
+fieldset{padding:0;border:none;min-width:0}
+legend{padding:0;margin-bottom:9px}
+a,summary{color:var(--deep)}
+summary{cursor:pointer;font-weight:600}
+details[open]>summary{margin-bottom:14px}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--blue)}
+button,select,input[type="range"],label:has(input){cursor:pointer}
+button,select{background:white;border:1px solid #cbd5e1;border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600}
+button:hover:not(:disabled){border-color:#7dc6eb;background:#f0f9ff}
+button:disabled{cursor:default}
+button.primary{background:var(--blue);color:white;border-color:var(--blue);border-radius:11px;padding:10px 17px;box-shadow:0 1px 2px #0f172a0d}
+button.primary:hover:not(:disabled){background:#0369a1;border-color:#0369a1}
+button[aria-pressed=true],label.option:has(input:checked){background:#eaf6ff;border-color:var(--blue);color:var(--deep)}
+button.small{font-size:13px;padding:7px 12px}
+input[type=range]{width:100%;margin:6px 0 0;height:25px;display:block}
+input[type=checkbox],input[type=radio]{width:17px;height:17px;flex-shrink:0;margin:3px 0 0}
+textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px;font-size:16px;resize:vertical;display:block;min-height:74px;background:white}
+:focus-visible,.switch:has(:focus-visible){outline:3px solid #38bdf8;outline-offset:3px}
+.wrap{max-width:896px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.row,.cluster,.legend,.switch,.step,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row,.actions{justify-content:space-between}
+header .wrap{min-height:56px;padding-block:9px}
+header .cluster{gap:11px}
+.grade,.step b{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;line-height:1.6}
+.grade{border:1px solid var(--line);background:#f1f5f9;border-radius:6px;padding:1px 8px;color:#334155}
+.version,.mini,header .small,.switch{font-size:12px;color:var(--muted);font-weight:500}
+.version{color:#7b8ca3}
+.track{background:#e2e8f0;border-radius:12px;overflow:hidden;width:96px;height:8px}
+#progressBar{height:100%;background:var(--blue);border-radius:12px}
+.switch{position:relative;gap:6px;border-left:1px solid var(--line);padding-left:10px}
+.switch input{position:absolute;opacity:0}
+.switch i{width:32px;height:18px;border-radius:20px;background:#cbd5e1;padding:2px}
+.switch i:after{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%;transform:none}
+.switch input:checked+i{background:var(--blue)}
+.switch input:checked+i:after{transform:translateX(14px)}
+#saveTop{display:flex;align-items:center;gap:5px;padding:6px 9px;font-size:12px}
+header .account{font-size:12px;padding:6px 9px;white-space:nowrap}
+#cloudSaveTop{color:var(--deep);border-color:#bae6fd}
+.account:disabled,#cloudSaveBtn:disabled{opacity:.65}
+.info{font-size:13px;color:var(--muted);margin-top:12px}
+.info button{font-size:inherit;color:var(--deep);padding:2px 8px;margin-left:5px}
+#cloudResult:empty{display:none}
+dialog{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:min(440px,92vw);color:var(--ink)}
+dialog::backdrop{background:#0f172a55}
+dialog .cluster{margin-top:18px}
+main.wrap{padding-block:28px 80px}
+section,.extension{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:32px;box-shadow:0 1px 2px #0f172a0c}
+section+section,.extension{margin-top:28px}
+.step{font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--deep)}
+.step b{width:24px;height:24px;background:var(--ice);border-radius:50%;border:1px solid #bae6fd}
+section>p{color:#334155}
+.lab,.box,.note,.plot,.option{border:1px solid var(--line);border-radius:12px}
+.lab{background:var(--paper);padding:20px;margin-top:22px;font-size:14px}
+.lab>*+*,.stack>*+*{margin-top:15px}
+.box,.plot{background:white;padding:14px;min-width:0}
+.plot{padding:10px 8px}
+.plot svg{width:100%;display:block;overflow:visible}
+.legend{font-size:13px;color:var(--muted);gap:5px 16px;justify-content:center}
+.legend span:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.legend span.dash:before{border-top-style:dashed}
+.hint,figcaption,.feedback,.note{font-size:14px}
+.hint,figcaption{color:var(--muted);font-size:13px}
+.feedback{color:#94410b;font-weight:600}
+.feedback:empty{display:none}
+.feedback.good,.green{color:var(--green)}
+.feedback:not(:empty){margin-top:10px}
+.note{background:var(--ice);border-color:#bae6fd;padding:14px 16px;color:#164465}
+.note strong,.term,.blue{color:var(--deep)}
+.term{font-weight:700;border-bottom:2px solid #7dd3fc}
+.hot{color:var(--hot)}
+.two,.three,.metrics,.choices,.options,.fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.three,.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics>div,.metric{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 12px;text-align:center;font-size:13px;color:var(--muted)}
+.metrics b,.metric b{font-size:19px;display:block;line-height:1.5}
+output,.metrics,.metric,table,.plot{font-variant-numeric:tabular-nums}
+output{font-weight:700}
+.choices,.options{grid-template-columns:1fr;gap:8px}
+.choices button,.option{display:flex;align-items:flex-start;text-align:left;gap:10px;line-height:1.65;padding:10px 14px;font-size:14px;font-weight:500;background:white}
+.choices button:before{content:attr(data-letter);display:inline-block;flex:0 0 22px;text-align:center;font-size:13px;line-height:22px;border-radius:6px;background:#eef3f8;color:#455a74;font-weight:700}
+.choices button[aria-pressed=true]:before{background:#0284c7;color:white}
+.choices:has(:disabled) button:not([aria-pressed=true]){display:none}
+.choices button[aria-pressed=true]:disabled:before{content:"預測";flex-basis:40px}
+.question{margin-top:18px}
+.question>h4{margin-bottom:10px}
+.next{margin-top:20px;border-top:1px solid var(--line);padding-top:17px;display:flex;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;background:white;font-size:14px;text-align:center}
+th,td{padding:10px 6px;border:1px solid var(--line);line-height:1.55}
+th{color:#334155;background:#eff5fa;font-weight:600}
+caption{color:var(--muted);font-size:13px;padding-bottom:6px}
+td select{width:100%;max-width:155px;padding:7px 5px}
+.fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fields label{font-size:13px;display:grid;gap:4px;text-align:center}
+.fields input{min-width:0;width:100%;font-size:16px;border:1px solid #cbd5e1;border-radius:7px;padding:7px 4px;background:white;text-align:center}
+#balance{font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
+#balance output{margin-left:1em}
+#blanketFigure figcaption,#foodLab caption{font-size:15px;font-weight:700;color:var(--ink);text-align:left;line-height:1.55;padding-bottom:10px;text-wrap:pretty}
+#blanketFigure{padding:14px}
+#blanketLegend{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;gap:4px 22px;font-size:13px}
+#blanketLegend b{display:inline-block;width:1em;margin-right:2px;text-align:center}
+#blanketFigure figcaption span{display:inline-block}
+#blanketFigure .hint{text-align:center}
+#blanketFigure .hint,#foodNotes li{text-wrap:balance}
+#equalCheck .conditions,#budgetDone .calculations{display:flex;flex-wrap:wrap;gap:5px 32px;font-variant-numeric:tabular-nums}
+#equalCheck .conditions{margin-bottom:10px}
+#budgetDone .calculations{justify-content:space-around}
+#budgetDone table{max-width:470px;margin:12px auto 0}
+#budgetDone th,#budgetDone td{padding:6px}
+#foodLab thead span,#foodLab td,#foodLab th:first-child{white-space:nowrap}
+#foodLab thead span{display:inline-block}
+#foodNotes{margin:9px 0 0;padding-left:3em}
+#foodNotes li::marker{content:"註 " counter(list-item) "　"}
+#foodNotes li+li{margin-top:3px}
+#predictPlot svg{touch-action:none;cursor:crosshair}
+.pair-graphs .plot{padding:9px}
+details.data{font-size:13px}
+.details-end{margin-top:22px;color:var(--muted);font-size:13px}
+.sources a{display:inline-block;margin-right:10px}
+#fallback{width:100%;min-height:160px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;color:white;background:#1e293b;border-radius:11px;padding:10px 18px;font-size:14px;pointer-events:none}
+@media(max-width:680px){
+ body{font-size:15px}.wrap{padding-inline:12px}main.wrap{padding-block:18px 64px}
+ header .wrap{gap:6px;min-height:50px}header .cluster{gap:7px}h1{font-size:14px}.track{width:50px}
+ .version,.progressLabel,#saveTop span{display:none}#saveTop{padding:6px}
+ section,.extension{padding:16px}section+section,.extension{margin-top:20px}
+ .lab{padding:13px;margin-top:17px}.lab>*+*,.stack>*+*{margin-top:12px}
+ h2{font-size:20px;margin-bottom:12px}h3,h4,legend{font-size:14px}
+ .two,.three{grid-template-columns:1fr;gap:10px}
+ .metrics{gap:5px}.metrics>div{padding:8px 2px;font-size:12px}.metrics b{font-size:15px}
+ .box,.note{padding:11px}.plot{padding:6px 3px}
+ #blanketFigure{padding:10px 6px}
+ #blanketLegend{font-size:12px;gap:3px 6px}
+ #equalCheck .conditions{flex-direction:column}
+ #budgetDone .calculations{gap:6px 14px}
+ #foodLab caption,#blanketFigure figcaption{font-size:14px}
+ button,select{padding:9px 11px}.choices button,.option{padding:10px;gap:8px}
+ th,td{padding:8px 3px;font-size:13px}td select{font-size:14px}
+ .fields{grid-template-columns:1fr 1fr}.legend{font-size:12px;gap:5px 10px}
+ .info{font-size:12px}.switch{padding-left:7px}.mini{gap:5px}
+}
+@media(max-width:354px){.grade{display:none}.track{display:none}html{scroll-padding-top:90px}}
+@media(max-width:380px){.track{width:32px}.grade{padding-inline:4px}header .cluster{gap:4px}.switch{padding-left:4px}.wrap{padding-inline:8px}section,.extension{padding:12px}.lab{padding:10px}}
+@media(max-width:550px){
+ header .grade,.track{display:none}header .cluster{gap:5px}
+ header .account{padding:6px}header .switch{padding-left:5px}
+}
+@media(max-width:375px){header .switch i{display:none}header .switch input{position:static;opacity:1;margin:0;width:14px;height:14px}}
+@media(max-width:354px){header .cluster{gap:3px}header .account{padding-inline:5px}}
 </style>
 </head>
 <body>
 <header>
-<div class="wrap">
- <div class="brand"><span class="grade">七年級生物</span><h1 class="brand-title">體溫的恆定</h1></div>
- <nav aria-label="單元目錄">
-  <button data-page="1" aria-current="step"><span class="long">1. 運動與</span>排熱</button>
-  <button data-page="2"><span class="long">2. </span>熱源</button>
-  <button data-page="3"><span class="long">3. </span>動物<span class="long">的體溫</span></button>
-  <button data-page="4"><span class="long">4. </span>食物<span class="long">帳本</span></button>
-  <button data-page="5"><span class="long">5. </span>練習</button>
-  <button data-page="6"><span class="long">延伸・</span>發燒</button>
- </nav>
-</div>
+  <div class="wrap row">
+    <div class="cluster"><span class="grade">七年級生物</span><h1>體溫的恆定 <span class="version">v0.1</span></h1></div>
+    <div class="cluster">
+      <div class="cluster mini"><span class="progressLabel">進度</span><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite">1/6</b></div>
+      <label class="switch"><input type="checkbox" id="teacherModeToggle"><i></i>全展開</label>
+      <button class="account" id="headerLoginBtn" disabled>Google 登入</button>
+      <button class="account" id="cloudSaveTop" hidden>雲端儲存</button>
+      <button class="account" id="headerLogoutBtn" hidden>登出</button>
+      <button id="saveTop" aria-label="下載作答紀錄" title="下載作答紀錄"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下載紀錄</span></button>
+    </div>
+  </div>
 </header>
-<main>
-<section id="s1">
- <div class="question">
-  <h2>汗流得多，散熱就快嗎？</h2>
-  <p>你連續兩天都跑了 800 公尺。跑速、氣溫、風速和流汗量相同，只有空氣的濕度不同。</p>
- </div>
- <div class="card">
-  <div data-pred="p1">
-   <span class="step">先預測</span><h3>哪一天，汗水帶走的熱比較多？</h3>
-   <div class="predict"><button>濕度 40%</button><button>一樣多</button><button>濕度 90%</button></div>
-  </div>
-  <div class="sep grid">
-   <fieldset id="run" disabled class="control-box">
-    <div><h4 class="control-label">運動強度</h4>
-     <div class="btn-group" id="intensity"><button aria-pressed="true">靜止</button><button>快走</button><button>跑步</button></div>
+<div class="wrap info">
+  <span id="session" role="status">可直接閱讀。登入後可儲存個人進度。</span>
+  <button id="retryCloud" hidden>重試</button><button id="resume" hidden></button>
+</div>
+<dialog id="chooseProgress" aria-labelledby="chooseTitle">
+  <h3 id="chooseTitle">這個帳號已有體溫紀錄</h3>
+  <p id="chooseText"></p>
+  <form method="dialog" class="cluster">
+    <button value="keep" autofocus>保留本頁作答</button>
+    <button value="load" class="primary">載入雲端進度</button>
+  </form>
+</dialog>
+<noscript>請開啟 JavaScript 才能操作模型。</noscript>
+<main class="wrap">
+<section id="sec1">
+  <div class="step"><b>1</b>熱量的收支</div>
+  <h2>棉被會讓石頭變暖嗎？</h2>
+  <p>室溫是 12°C。給一塊 12°C 的石頭和一個體溫 37°C 的人，各蓋一條一樣厚的棉被。</p>
+  <div class="lab">
+    <h3>1A｜一小時後，兩者的溫度會怎麼變？</h3>
+    <div class="choices" id="pBlanket"></div>
+    <div id="blanketLab" class="stack" hidden>
+      <figure class="plot" id="blanketFigure">
+        <figcaption>圖 1　室溫 12°C 下，<span>人體與石頭的溫度變化</span></figcaption>
+        <div id="blanketLegend">
+          <span><b class="hot" aria-hidden="true">●</b>人體（蓋棉被）</span>
+          <span><b class="blue" aria-hidden="true">■</b>石頭（蓋棉被）</span>
+          <span><b class="green" aria-hidden="true">▲</b>熱石頭（蓋棉被）</span>
+          <span><b style="color:#7053a1" aria-hidden="true">◆</b>熱石頭（未蓋棉被）</span>
+        </div>
+        <div id="blanketPlot"></div>
+        <p class="hint">兩塊熱石頭均從 37°C 開始。以上為教學模擬資料。</p>
+      </figure>
+      <p>棉被能減慢散熱。人體和蓋棉被的熱石頭都從 37°C 開始，為什麼只有人體能維持原來的溫度？</p>
+      <div id="cStone" class="choices"></div>
     </div>
-    <div><label class="control-label" for="rh">相對濕度 <output id="rhValue">40%</output></label>
-     <input type="range" value="40" min="30" max="95" step="5" id="rh">
-     <div class="btn-group" id="climates"><button>40% 較乾</button><button>90% 潮濕</button></div>
-    </div>
-    <p id="runHint" class="note" role="status">先選一項預測，再切換運動強度與濕度。</p>
-   </fieldset>
-   <div class="visual">
-    <div class="metrics" aria-live="polite">
-     <div>產熱速率<b class="hot" id="prod">80 W</b></div>
-     <div>散熱速率<b class="cool" id="loss">80 W</b></div>
-     <div>體溫趨勢<b id="trend">大致不變</b></div>
-    </div>
-    <svg role="img" id="s1-skin-svg" class="svg-responsive" viewBox="0 0 560 270" aria-label="皮膚切面散熱模擬圖">
-<rect x="0" y="0" width="560" height="85" fill="#f0f9ff" />
-<text x="12" y="26" font-size="19" fill="#475569" font-weight="600">外界空氣</text>
-<text id="s1-svg-env-txt" x="548" y="26" font-size="19" fill="#0284c7" font-weight="600" text-anchor="end">靜止</text>
-<rect x="0" y="85" width="560" height="32" fill="#ffe2ac" stroke="#d97706" stroke-width="1" />
-<text x="12" y="108" font-size="19" fill="#92400e" font-weight="600">表皮</text>
-<rect x="0" y="117" width="560" height="153" fill="#ffedd5" />
-<text x="12" y="145" font-size="19" fill="#9a3412" font-weight="600">真皮</text>
-<path d="M 150 85 L 150 170 c0 24 -34 12 -16 0 s35 10 17 17" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" />
-<text x="172" y="165" font-size="19" fill="#0369a1" font-weight="600">汗腺</text>
-<line id="s1-capillary-bg" x1="20" y1="210" x2="540" y2="210" stroke="#fca5a5" stroke-width="10" stroke-linecap="round" />
-<line id="s1-capillary-core" x1="20" y1="210" x2="540" y2="210" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
-<g id="s1-blood-cells"></g>
-<g id="s1-sweat-layer"></g>
-<text id="blood" x="280" y="256" font-size="20" text-anchor="middle" fill="#853322">皮膚血流量</text></svg>
-    <p class="note" style="margin-top:6px">模型用瓦特（W）表示每秒產生或散失的熱量。</p>
-   </div>
   </div>
-  <div id="runRecord" class="sep" hidden>
-   <h3>同樣在跑步，哪一天留在體內的熱比較多？</h3>
-   <table><thead><tr><th>相對濕度</th><th>產熱</th><th>散熱</th><th>相差</th></tr></thead>
-    <tbody><tr><td>40%</td><td id="pr40">—</td><td id="ls40">—</td><td id="net40">—</td></tr>
-    <tr><td>90%</td><td id="pr90">—</td><td id="ls90">—</td><td id="net90">—</td></tr></tbody>
-   </table>
-   <div class="predict" id="check1" hidden><button>濕度 40%</button><button>濕度 90%</button><button>一樣多</button></div>
-   <p class="status" id="msg1" role="status"></p>
-   <div class="learn" id="why1" hidden>
-    <p>汗水從皮膚表面<strong>蒸發</strong>時會帶走熱。空氣越潮濕，汗水越不容易蒸發。即使流一樣多的汗，散失的熱也可能比較少。</p>
-    <p>再切換「靜止」和「跑步」。身體熱起來時，皮膚的血管擴張，流到皮膚的血液增加，把更多熱帶到體表，臉也就紅了。</p>
-   </div>
+  <div id="frogStart" class="stack" style="margin-top:20px" hidden>
+    <p>人即使躺著，細胞仍會利用氧氣分解養分。<span class="term">細胞呼吸作用</span>釋放的能量，有一部分轉變成熱。</p>
+    <div class="lab">
+      <h3>青蛙的細胞也會產熱。牠蓋上棉被後，體溫會接近 37°C 嗎？</h3>
+      <p>房間仍是 12°C，青蛙原來的體溫接近室溫。</p>
+      <div class="choices" id="pFrog"></div>
+      <p id="frogResult" class="note" hidden>一小時後，青蛙和石頭的溫度都接近室溫，人的體溫仍約 37°C。青蛙產生的熱到哪裡去了？</p>
+    </div>
   </div>
- </div>
- <div class="turn"><span></span><button class="primary" data-page="2">熱從哪裡來？ →</button></div>
+  <div id="budgetStart" hidden>
+    <p style="margin-top:20px">身體會<span class="term">產熱</span>，也會向外<span class="term">散熱</span>。體溫怎麼變，取決於同一段時間內兩者相差多少。</p>
+    <div class="lab">
+      <h3>1B｜怎麼讓體溫維持在 37°C？</h3>
+      <p class="hint">先不考慮外界供熱和自動調節。產熱量與散熱量使用相同的相對單位。</p>
+      <div class="two">
+        <div class="box"><div class="row"><label for="heat">產熱量</label><output for="heat" id="heatVal" class="hot"></output></div><input type="range" id="heat" min="1" max="10" value="5" style="accent-color:#ea580c"></div>
+        <div class="box"><div class="row"><label for="loss">散熱量</label><output for="loss" id="lossVal" class="blue"></output></div><input type="range" id="loss" min="0" max="10" value="3"></div>
+      </div>
+      <div class="plot">
+        <div id="balance" aria-live="polite"><span id="net"></span><output id="trend" for="heat loss"></output></div>
+        <div id="budgetPlot"></div>
+      </div>
+      <div id="equalCheck" class="question" hidden>
+        <div class="conditions">
+          <span><b>甲</b>　產熱＝3，散熱＝3</span>
+          <span><b>乙</b>　產熱＝8，散熱＝8</span>
+        </div>
+        <h4>在相同時間內，哪一組會使體溫上升？</h4>
+        <div class="choices" id="cEqual"></div>
+      </div>
+      <div class="note" id="budgetDone" hidden>
+        <div class="calculations"><b>甲　3－3＝0</b><b>乙　8－8＝0</b></div>
+        <table aria-label="1B　同一段時間內的產熱、散熱與體溫變化">
+          <thead><tr><th scope="col">數量關係</th><th scope="col">體溫變化</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">產熱＞散熱</th><td>上升</td></tr>
+            <tr><th scope="row">產熱＝散熱</th><td>維持穩定</td></tr>
+            <tr><th scope="row">產熱＜散熱</th><td>下降</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="next" hidden><button class="primary" data-next="2">進入下一階段 →</button></div>
 </section>
-<section id="s2" hidden>
- <div class="question">
-  <h2>坐著不動，身體還會產熱嗎？</h2>
-  <p>房間裡只有 12°C。一個人和一塊在房裡放了一整天的石頭，各蓋一條一樣厚的棉被。</p>
- </div>
- <div class="card">
-  <div data-pred="p2">
-   <span class="step">先預測</span><h3>一小時後，兩者的溫度會怎麼變？</h3>
-   <div class="predict full"><button>棉被會發熱，兩者都升溫</button><button>石頭仍是 12°C，人體約 37°C</button><button>兩者都會慢慢降溫</button></div>
-  </div>
-  <div id="blanket" hidden>
-   <div class="grid sep">
-    <div class="control-box">
-     <h3>蓋棉被的一小時</h3>
-     <p>棉被沒有把石頭變暖。假如先把另一塊石頭加熱到 37°C，再蓋上棉被，它會一直維持在 37°C 嗎？</p>
-     <button class="primary" id="warmBtn" aria-pressed="false">加入 37°C 的石頭</button>
+<section id="sec2" hidden>
+  <div class="step"><b>2</b>運動與休息時的體溫變化</div>
+  <h2>只要繼續跑，體溫就會一直上升嗎？</h2>
+  <p>小安起跑時體溫是 37°C。他跑了 10 分鐘，再坐下休息 10 分鐘。跑步時，肌肉會產生更多熱。</p>
+  <div class="lab">
+    <h3>2A｜拖動藍點，畫出你預測的體溫變化。</h3>
+    <div class="plot">
+      <div class="legend"><span class="blue dash">你的預測</span><span class="green" id="refLegend" hidden>模擬結果</span></div>
+      <div id="predictPlot"></div>
     </div>
-    <div class="visual"><svg role="img" id="s2a-svg" class="svg-responsive" viewBox="0 0 540 210" aria-label="石頭與人體蓋棉被溫度曲線">
-<line x1="50" y1="20" x2="50" y2="170" stroke="#64748b" stroke-width="1.5" />
-<line x1="50" y1="170" x2="510" y2="170" stroke="#64748b" stroke-width="1.5" />
-<text x="48" y="34" font-size="19" fill="#475569" text-anchor="end">40°C</text>
-<line x1="50" y1="30" x2="510" y2="30" stroke="#e2e8f0" stroke-dasharray="3 3" />
-<text x="48" y="104" font-size="19" fill="#475569" text-anchor="end">20°C</text>
-<line x1="50" y1="100" x2="510" y2="100" stroke="#e2e8f0" stroke-dasharray="3 3" />
-<text x="48" y="174" font-size="19" fill="#475569" text-anchor="end">0°C</text>
-<text x="50" y="199" font-size="19" fill="#475569" text-anchor="middle">0 分</text>
-<text x="280" y="199" font-size="19" fill="#475569" text-anchor="middle">30 分</text>
-<text x="510" y="199" font-size="19" fill="#475569" text-anchor="middle">60 分</text>
-<polyline id="s2a-human-line" fill="none" stroke="#ea580c" stroke-width="3" points="50,40.5 510,40.5" />
-<polyline id="s2a-stone-line" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="6 4" points="50,128 510,128" />
-<text id="s2a-human-lbl" x="58" y="32" font-size="19" fill="#ea580c" font-weight="700">人體：37°C</text>
-<text id="s2a-stone-lbl" x="58" y="117" font-size="19" fill="#475569" font-weight="700">石頭：12°C</text>
-<g id="warm-rock" visibility="hidden"><path d="M50 40.5 Q250 77 510 92" stroke="#036b9f" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/><text x="480" y="68" font-size="19" fill="#036b9f" text-anchor="end">加熱過的石頭</text></g></svg></div>
-   </div>
-   <div class="learn" id="why2" hidden>
-    <p>兩者都會散熱，棉被只能讓散熱變慢。加熱過的石頭逐漸冷卻，人體卻能持續補回散失的熱。</p>
-    <p>即使坐著不動，心臟還在跳，細胞也一直在工作。細胞利用氧氣分解養分，釋放能量，其中一部分變成熱。這個過程稱為<strong>細胞呼吸作用</strong>。吸氣能補充氧氣，分解養分則發生在細胞裡。</p>
-   </div>
+    <details class="data" id="inputMode"><summary>直接輸入體溫（35～40°C）</summary><div class="fields" id="predInputs"></div></details>
+    <div class="cluster"><button class="primary" id="compare">比對曲線</button><button id="redraw">重畫</button><button id="original" hidden>看第一次預測</button></div>
+    <div id="predictionReview" class="stack" hidden>
+      <h4>第 5 分鐘和第 15 分鐘都是 37.4°C。接下來的體溫變化方向相同嗎？</h4>
+      <div class="choices" id="cCurve"></div>
+    </div>
   </div>
- </div>
- <div class="card">
-  <span class="step">試著調節體溫</span><h3>從炎熱的操場走進冷房，身體怎麼調節體溫？</h3>
-  <div class="grid spaced">
-   <div>
-    <table id="rules">
-     <thead><tr><th>身體反應</th><th class="hot">體溫偏高</th><th class="cool">體溫偏低</th></tr></thead>
-     <tbody></tbody>
-    </table>
-    <button id="testRules" class="primary spaced">測試我的設定</button>
-   </div>
-   <div class="visual">
-    <svg role="img" id="s2b-svg" class="svg-responsive" viewBox="0 0 540 210" aria-label="冷熱環境下的體溫測試曲線">
-<rect x="50" y="15" width="230" height="155" fill="#fff7ed" />
-<rect x="280" y="15" width="230" height="155" fill="#f0f9ff" />
-<text x="165" y="26" font-size="19" fill="#ea580c" font-weight="700" text-anchor="middle">操場 35°C</text>
-<text x="395" y="26" font-size="19" fill="#0284c7" font-weight="700" text-anchor="middle">冷房 10°C</text>
-<rect x="50" y="84" width="460" height="18" fill="#d1fae5" opacity="0.85" />
-
-<line x1="50" y1="15" x2="50" y2="170" stroke="#64748b" stroke-width="1.5" />
-<line x1="50" y1="170" x2="510" y2="170" stroke="#64748b" stroke-width="1.5" />
-<text x="49" y="45" font-size="19" fill="#475569" text-anchor="end">40°C</text>
-<text x="49" y="96" font-size="19" fill="#059669" font-weight="700" text-anchor="end">37°C</text>
-<text x="49" y="150" font-size="19" fill="#475569" text-anchor="end">34°C</text>
-<text x="50" y="198" font-size="19" fill="#475569" text-anchor="middle">0 分</text>
-<text x="280" y="198" font-size="19" fill="#475569" text-anchor="middle">30 分</text>
-<text x="510" y="198" font-size="19" fill="#475569" text-anchor="middle">60 分</text>
-<polyline id="s2b-curve" fill="none" stroke="#0f172a" stroke-width="3" points="50,93 510,93" opacity="0" />
-</svg>
-    <p class="note">綠帶是模型設定的體溫範圍（36.5～37.5°C）。曲線表示變化趨勢。</p>
-   </div>
+  <div id="wetStart" hidden>
+    <p style="margin-top:20px">停下來後，肌肉產生的熱減少了，皮膚卻還在流汗。</p>
+    <div class="lab">
+      <h3>2B｜流一樣多的汗，哪一天帶走的熱比較多？</h3>
+      <p>小安兩天的跑速、氣溫、風速和排汗量都相同，只有濕度不同。</p>
+      <div id="pWet" class="choices"></div>
+      <div id="wetLab" class="stack" hidden>
+        <table>
+          <caption>相同時間內，兩天都流出 10 份汗（模擬結果）</caption>
+          <thead><tr><th scope="col">汗水的去向</th><th scope="col">較乾燥<br>濕度 40%</th><th scope="col">較潮濕<br>濕度 90%</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">變成水蒸氣</th><td>8 份</td><td>3 份</td></tr>
+            <tr><th scope="row">留在皮膚上</th><td>2 份</td><td>7 份</td></tr>
+          </tbody>
+        </table>
+        <p>汗水從皮膚表面變成水蒸氣時，會帶走熱。</p>
+        <div class="question"><h4>如果產熱和其他散熱方式都相同，哪一天留在體內的熱比較多？</h4><div id="cWet" class="choices"></div></div>
+        <p class="note" id="wetDone" hidden>汗水變成水蒸氣的過程稱為<strong>蒸發</strong>。空氣越潮濕，汗水越不容易蒸發，帶走的熱也越少。</p>
+      </div>
+    </div>
   </div>
-  <p id="msg2" class="status" role="status"></p>
-  <div class="learn" id="whyRules" hidden>腦中的<strong>體溫調節中樞</strong>會協調這些反應。體溫偏高時，增加皮膚血流和排汗有助散熱。偏冷時，流到皮膚的血液減少，身體散失的熱也減少。冷到發抖時，肌肉反覆收縮，還能增加產熱。</div>
- </div>
- <div class="turn"><button data-page="1">← 運動與排熱</button><button data-page="3" class="primary">動物的體溫 →</button></div>
+  <div class="next" hidden><button class="primary" data-next="3">進入下一階段 →</button></div>
 </section>
 
-<section id="s3" hidden>
- <div class="question">
+<section id="sec3" hidden>
+  <div class="step"><b>3</b>體溫調節</div>
+  <h2>身體怎麼改變產熱和散熱？</h2>
+  <p>跑完步，臉常會泛紅，因為流到皮膚的血液增加了。</p>
+  <div class="lab">
+    <h3>3A｜當周圍比皮膚涼，皮膚血流增加會使哪一項增加？</h3>
+    <div id="pBody" class="choices"></div>
+    <div class="stack" id="bodyLab" hidden>
+      <div class="cluster" id="effects" role="group" aria-label="比較單一反應"><button>皮膚血流增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
+      <table>
+        <caption>每次只改變一項反應（相對單位）</caption>
+        <thead><tr><th scope="col">狀態</th><th scope="col">產熱</th><th scope="col">散熱</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">原來</th><td>5</td><td>5</td></tr>
+          <tr><th scope="row" id="reactionName"></th><td id="demoProd"></td><td id="demoLoss"></td></tr>
+        </tbody>
+      </table>
+      <p id="effectNote" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="lab" id="ruleLab" hidden>
+    <h3>3B｜怎麼調節，才能讓體溫維持在 36.5～37.5°C？</h3>
+    <p>小安先休息，再到操場跑步，最後進入冷房。在這個冷房裡，光靠減少散熱還不夠。</p>
+    <table id="rules"><thead><tr><th>如果體溫…</th><th class="hot">偏高</th><th class="blue">偏低</th></tr></thead><tbody></tbody></table>
+    <div class="cluster"><button class="primary" id="testRules">進行模擬</button><button id="resetRules">重設規則</button></div>
+    <p id="ruleMessage" role="status" class="feedback"></p>
+    <div id="ruleResult" class="stack" hidden>
+      <div class="plot">
+        <div class="legend"><span class="blue">你的設定</span><span class="dash" style="color:#64748b">沒有調節</span><b class="green">目標範圍</b></div>
+        <div id="rulePlot"></div>
+      </div>
+      <p id="trialLimit" class="hint" hidden>體溫超出模型範圍，模擬已停止。</p>
+      <p id="ruleTip" class="note" role="status"></p>
+    </div>
+    <p class="note" id="rulesDone" hidden>腦中的<strong>體溫調節中樞</strong>協調皮膚血流、排汗和肌肉活動，讓體溫維持在一定範圍內。這就是<strong>體溫的恆定</strong>。</p>
+  </div>
+  <div class="next" hidden><button class="primary" data-next="4">進入下一階段 →</button></div>
+</section>
+<section id="sec4" hidden>
+  <div class="step"><b>4</b>動物維持體溫的方法與代價</div>
   <h2>蜥蜴的體溫一定比沙鼠低嗎？</h2>
-  <p>清晨，岩石上的蜥蜴比沙鼠冷。到了中午，還會是這樣嗎？</p>
- </div>
- <div class="card">
-  <div data-pred="p3">
-   <span class="step">先預測</span><h3>中午，留在岩石上的蜥蜴會比沙鼠熱嗎？</h3>
-   <div class="predict"><button>會</button><button>不會</button><button>還無法判斷</button></div>
+  <div class="lab" id="animalsLab">
+    <h3>4A｜中午，蜥蜴留在岩石上或躲進洞穴，體溫相差幾度？</h3>
+    <figure class="plot">
+      <div class="legend"><b class="hot">▲ 岩石上的蜥蜴</b><b class="blue">■ 洞穴裡的蜥蜴</b><b class="green">● 沙鼠</b></div>
+      <div id="animalsPlot"></div>
+      <figcaption>兩條蜥蜴曲線代表不同地點的模擬結果。沙鼠始終在陰涼處。</figcaption>
+    </figure>
+    <p>蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
   </div>
-  <div id="animals" hidden>
-   <div class="grid sep">
-    <div class="control-box">
-     <div><label for="hour" class="control-label">時間 <output id="timeValue"></output></label>
-      <input type="range" min="0" max="23" value="7" step="1" id="hour">
-      <div id="times" class="btn-group"><button>清晨 7 時</button><button>中午 12 時</button><button>晚上 11 時</button></div>
-     </div>
-     <div><h4 class="control-label">蜥蜴停留的位置</h4>
-      <div id="places" class="btn-group"><button>岩石上</button><button>洞穴裡</button></div>
-     </div>
-     <p class="note" id="placeHint" role="status"></p>
-     <button id="erase">重做觀察</button>
-    </div>
-    <div class="visual">
-     <div class="metrics" aria-live="polite"><div>戶外氣溫<b id="outdoor"></b></div><div>蜥蜴體溫<b class="hot" id="lizard"></b></div><div>沙鼠體溫<b class="green" id="gerbil"></b></div></div>
-     <div class="plot-head"><b>體溫</b><span class="green">● 沙鼠</span><span class="hot">▲ 岩石上的蜥蜴</span><span class="cool">■ 洞裡的蜥蜴</span></div>
-     <svg role="img" id="s3-chart-svg" class="svg-responsive" viewBox="0 0 540 214" aria-label="環境溫度與體溫關係圖">
-<line x1="55" y1="15" x2="55" y2="155" stroke="#64748b" stroke-width="1.5" />
-<line x1="55" y1="155" x2="510" y2="155" stroke="#64748b" stroke-width="1.5" />
-<text x="48" y="22" font-size="19" fill="#475569" text-anchor="end">50°C</text>
-<text x="48" y="58" font-size="19" fill="#059669" font-weight="700" text-anchor="end">37°C</text>
-<line x1="55" y1="51.4" x2="510" y2="51.4" stroke="#d1fae5" stroke-width="1.5" stroke-dasharray="4 3" />
-<text x="48" y="105" font-size="19" fill="#475569" text-anchor="end">20°C</text>
-<text x="48" y="161" font-size="19" fill="#475569" text-anchor="end">0°C</text>
-<text x="55" y="181" font-size="19" fill="#475569" text-anchor="middle">0°C</text>
-<text x="237" y="181" font-size="19" fill="#475569" text-anchor="middle">20°C</text>
-<text x="419" y="181" font-size="19" fill="#475569" text-anchor="middle">40°C</text>
-<g id="s3-plot-points"></g>
-<text x="285" y="208" font-size="19" text-anchor="middle" fill="#475569">戶外氣溫</text></svg>
-     <p class="note">每個點代表動物在該處停留一段時間後的體溫。切換位置可比較相同時刻的兩種情況。</p>
-    </div>
-   </div>
-   <div id="noon" class="sep" hidden>
-    <p id="pair"></p>
-    <h3 class="spaced">哪一項能解釋你看到的結果？</h3>
-    <div id="check3" class="predict full"><button>蜥蜴完全不能調節體溫</button><button>蜥蜴能靠移動位置改變吸收與散失的熱</button></div>
-    <p id="msg3" class="status" role="status"></p>
-    <div class="learn" id="why3" hidden>
-     <p>沙鼠主要靠體內持續產熱來維持體溫，屬於<strong>內溫動物</strong>。蜥蜴也會產熱，但體溫主要受外界熱源影響，屬於<strong>外溫動物</strong>。</p>
-     <p>蜥蜴能曬太陽，也能躲進洞裡。外溫動物的體溫有時比內溫動物高，也能靠行為調節。分類的依據是熱主要從哪裡來。</p>
-    </div>
-   </div>
+  <div class="stack" style="margin-top:20px">
+    <p>要區分這兩種動物，得看牠們維持體溫的熱主要來自哪裡。沙鼠主要靠自身產熱，屬於<span class="term">內溫動物</span>。蜥蜴主要靠外界供熱，屬於<span class="term">外溫動物</span>。</p>
+    <h3>棉被下的青蛙，為什麼還是接近室溫？</h3>
+    <p>青蛙也是外溫動物。牠自己產生的熱很少，蓋著棉被仍會散熱。在這次模擬中，牠的體溫接近室溫時，產熱和散熱就已經相等。</p>
   </div>
- </div>
- <div class="turn"><button data-page="2">← 熱從哪裡來</button><button data-page="4" class="primary">食物帳本 →</button></div>
-</section>
-<section id="s4" hidden>
- <div class="question">
-  <h2>維持體溫，要多吃多少食物？</h2>
-  <p>一隻沙鼠和一隻蜥蜴都重 30 公克。一週內，牠們要從食物補回多少能量，才能維持原有的體重？</p>
- </div>
- <div class="card">
-  <div data-pred="p4">
-   <span class="step">先預測</span><h3>氣溫從 30°C 降到 15°C，誰需要的食物能量會比原來多？</h3>
-   <div class="predict"><button>只有沙鼠</button><button>只有蜥蜴</button><button>兩者都需要</button><button>兩者都不需要</button></div>
-  </div>
-  <div id="food" hidden>
-   <div class="sep grid">
-    <div class="control-box">
-     <div><h4 class="control-label">環境溫度</h4><div class="btn-group" id="temps"><button>5°C</button><button>15°C</button><button>30°C</button></div></div>
-     <div aria-live="polite">
-      <h4>一週需要的食物能量</h4>
-      <p class="note">兩條長條使用相同刻度，數字為相對值。</p>
-      <div class="row spaced"><b>沙鼠</b><output id="gVal"></output></div>
-      <div class="track"><span id="gBase"></span><span id="gHeat"></span></div>
-      <div class="row"><b>蜥蜴</b><output id="lVal"></output></div>
-      <div class="track"><span id="lBase"></span></div>
-      <div class="note"><span class="cool">■ 維持生命與活動</span>　<span class="hot">■ 額外產熱</span></div>
-     </div>
-     <p id="foodHint" class="note"></p>
+  <div class="lab" id="foodStart">
+    <h3>4B｜氣溫從 30°C 降到 15°C，誰需要比原來更多的食物能量？</h3>
+    <p>沙鼠和蜥蜴都重 30 公克，沒有陽光直射，體重維持不變。</p>
+    <div class="choices" id="pFood"></div>
+    <div id="foodLab" class="stack" hidden>
+      <div>
+        <table aria-describedby="foodNotes">
+          <caption>表 1　環境溫度降低對沙鼠與蜥蜴體溫及食物能量需求的影響</caption>
+          <thead><tr>
+            <th scope="col">動物</th>
+            <th scope="col">體溫變化<span>（°C）</span></th>
+            <th scope="col"><span>每週食物能量變化</span><span>（相對值）</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row">沙鼠</th><td>37.1 → 37.2</td><td>18 → 42</td></tr>
+            <tr><th scope="row">蜥蜴</th><td>31 → 17</td><td>6 → 3.5</td></tr>
+          </tbody>
+        </table>
+        <ol id="foodNotes" class="hint" aria-label="表註">
+          <li>降溫前（室溫 30°C）→ 降溫後（室溫 15°C）。</li>
+          <li>兩者體重均維持在 30 公克，無陽光直射。</li>
+          <li>食物能量為教學模擬相對值，兩者共用同一尺度。蜥蜴在 30°C 時每週所需的能量設為 6。</li>
+        </ol>
+      </div>
+      <div class="question"><h4>天冷時，沙鼠多消耗的養分用在哪裡？</h4><div class="choices" id="cFood"></div></div>
+      <p class="note" id="foodDone" hidden>天冷時，沙鼠的熱更容易散失。為了補回這些熱，細胞呼吸作用加快，消耗更多養分和氧氣。因此，耗氧量也能幫助我們推估產熱的變化。</p>
     </div>
-    <div class="visual"><svg role="img" id="s4-o2-svg" class="svg-responsive" viewBox="0 0 540 245" aria-label="環境溫度與耗氧量關係圖">
-<line x1="60" y1="20" x2="60" y2="185" stroke="#64748b" stroke-width="1.5" />
-<line x1="60" y1="185" x2="510" y2="185" stroke="#64748b" stroke-width="1.5" />
-<text x="110" y="210" font-size="19" fill="#475569" text-anchor="middle">5°C</text>
-<text x="250" y="210" font-size="19" fill="#475569" text-anchor="middle">15°C</text>
-<text x="460" y="210" font-size="19" fill="#475569" text-anchor="middle">30°C</text>
-<text x="285" y="238" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle">環境溫度</text>
-<text x="20" y="102" font-size="19" fill="#0f172a" font-weight="700" transform="rotate(-90 20 102)" text-anchor="middle">耗氧量</text>
-<line id="s4-ref-line" x1="250" y1="20" x2="250" y2="185" stroke="#94a3b8" stroke-dasharray="4 4" />
-<path d="M 110 38 L 250 95 L 460 135" fill="none" stroke="#ea580c" stroke-width="3.5" />
-<text x="118" y="34" font-size="19" fill="#ea580c" font-weight="700">沙鼠</text>
-<path d="M 110 176 L 250 164 L 460 142" fill="none" stroke="#0284c7" stroke-dasharray="8 5" stroke-width="3.5" />
-<text x="380" y="178" font-size="19" fill="#0284c7" font-weight="700">蜥蜴</text>
-<circle id="s4-dot-g" cx="250" cy="95" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
-<circle id="s4-dot-l" cx="250" cy="164" r="7" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
-</svg><p class="note">兩種動物都進行細胞呼吸。這裡用一週的耗氧量，推估牠們利用養分的多寡。</p></div>
-   </div>
-   <div class="sep" id="foodPair" hidden>
-    <p>從 30°C 降到 15°C，沙鼠的食物能量需求從 18 增至 42，蜥蜴則從 6 降至 3.5。</p>
-    <h3 class="spaced">沙鼠多消耗的養分用在哪裡？</h3>
-    <div class="predict full" id="check4"><button>天冷時身體散熱較快，需要補回更多熱</button><button>天冷時身體停止產熱，需要囤積食物</button></div>
-    <p id="msg4" class="status" role="status"></p>
-    <div class="learn" id="why4" hidden>
-     <p>天冷時，沙鼠必須增加產熱，才能維持接近原來的體溫。細胞利用更多養分，也消耗更多氧氣。這些能量最終要靠食物補回。</p>
-     <p>蜥蜴的體溫隨環境降低，活動減少。同體重相比，牠通常需要的食物能量較少。只看這些數字，能判斷牠幾天吃一次嗎？</p>
-     <details><summary>食量和進食次數有什麼不同？</summary>一週吃一大餐或分成幾小餐，都可能攝取相同的能量。還要知道每次吃多少、食物提供多少能量，才能比較進食次數。</details>
-    </div>
-   </div>
   </div>
- </div>
- <div class="turn"><button data-page="3">← 動物的體溫</button><button data-page="5" class="primary">換個情境 →</button></div>
+  <div class="next" hidden><button class="primary" data-next="5">進入模型遷移驗證 →</button></div>
 </section>
 
-<section id="s5" hidden>
- <div class="question"><h2>怎麼用證據解釋？</h2><p>先寫下推論，再對照參考解釋。文字題由你自己核對。</p></div>
- <div class="card">
-  <h3>1　天氣變冷，誰需要消耗更多氧氣？</h3>
-  <p>甲、乙兩種動物的體重相同，研究人員在不同氣溫下記錄牠們安靜時的體溫和耗氧量。</p>
-  <div class="charts"><svg class="svg-responsive" viewBox="0 0 320 180" style="background:#f8fafc; border:1px solid var(--border-light); border-radius:8px;">
-<text x="160" y="18" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">圖一　體溫</text>
-<line x1="45" y1="28" x2="45" y2="145" stroke="#64748b" stroke-width="1.5" />
-<line x1="45" y1="145" x2="295" y2="145" stroke="#64748b" stroke-width="1.5" />
-<text x="38" y="55" font-size="14" text-anchor="end" fill="#475569">37°C</text>
-<text x="38" y="145" font-size="14" text-anchor="end" fill="#475569">0°C</text>
-<text x="60" y="162" font-size="14" text-anchor="middle" fill="#475569">5°C</text>
-<text x="275" y="162" font-size="14" text-anchor="middle" fill="#475569">30°C</text>
-<line x1="60" y1="52" x2="275" y2="52" stroke="#ea580c" stroke-width="3" />
-<text x="258" y="44" font-size="14" fill="#ea580c" font-weight="700">甲</text>
-<line x1="60" y1="130" x2="275" y2="70" stroke="#0284c7" stroke-width="3" stroke-dasharray="5 3" />
-<text x="95" y="136" font-size="14" fill="#0284c7" font-weight="700">乙</text>
-<text x="169" y="163" text-anchor="middle" font-size="13" fill="#475569">環境溫度</text></svg>
-<svg class="svg-responsive" viewBox="0 0 320 180" style="background:#f8fafc; border:1px solid var(--border-light); border-radius:8px;">
-<text x="160" y="18" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">圖二　耗氧量</text>
-<line x1="45" y1="28" x2="45" y2="145" stroke="#64748b" stroke-width="1.5" />
-<line x1="45" y1="145" x2="295" y2="145" stroke="#64748b" stroke-width="1.5" />
-<text x="38" y="42" font-size="14" text-anchor="end" fill="#475569">高</text>
-<text x="38" y="145" font-size="14" text-anchor="end" fill="#475569">低</text>
-<text x="60" y="162" font-size="14" text-anchor="middle" fill="#475569">5°C</text>
-<text x="275" y="162" font-size="14" text-anchor="middle" fill="#475569">30°C</text>
-<path d="M 60 40 Q 150 75, 275 104" fill="none" stroke="#ea580c" stroke-width="3" />
-<text x="72" y="40" font-size="14" fill="#ea580c" font-weight="700">甲</text>
-<path d="M 60 136 Q 170 128, 275 122" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="5 3" />
-<text x="72" y="128" font-size="14" fill="#0284c7" font-weight="700">乙</text>
-<text x="169" y="163" text-anchor="middle" font-size="13" fill="#475569">環境溫度</text></svg></div>
-  <h4>綜合兩張圖，哪一種比較可能是內溫動物？</h4>
-  <div class="btn-group spaced" id="choose" style="max-width:330px"><button>動物甲</button><button>動物乙</button></div>
-  <label for="q1" class="spaced">從 30°C 降到 5°C，為什麼甲的耗氧量反而增加？請用圖一和圖二的資料說明。</label>
-  <textarea id="q1" rows="3" placeholder="圖一顯示⋯⋯，圖二顯示⋯⋯，我推測⋯⋯"></textarea>
-  <button class="primary" id="verify1">核對第 1 題</button>
-  <p class="status" id="score1" role="status"></p>
-  <div class="learn" id="ex1" hidden><strong>參考解釋</strong>　圖一中，甲的體溫維持在約 37°C。氣溫下降時，體溫和氣溫相差更大，熱更容易散失。圖二中，甲的耗氧量上升，支持牠加快細胞呼吸、增加產熱的推論。</div>
- </div>
- <div class="card">
-  <h3>2　防護衣裡全是汗，為什麼體溫還在上升？</h3>
-  <p>消防員在 35°C 的戶外搬運器材。他沒有靠近火源，卻覺得越來越熱。厚重的防護衣不易透氣，衣服裡的空氣很潮濕。</p>
-  <h4 class="spaced">身體為了增加散熱，會有哪些反應？</h4>
-  <div class="answer">
-   <label>皮膚血管　<select id="vessel"><option value="">請選擇</option><option>擴張</option><option>收縮</option></select></label>
-   <label>排汗量　<select id="sweat"><option value="">請選擇</option><option>減少</option><option>增加</option></select></label>
-  </div>
-  <label for="q2">即使出現了這些反應，為什麼體溫仍可能上升？</label>
-  <textarea id="q2" rows="3" placeholder="搬運器材時⋯⋯，防護衣內⋯⋯"></textarea>
-  <button class="primary" id="verify2">核對第 2 題</button>
-  <p class="status" id="score2" role="status"></p>
-  <div class="learn" id="ex2" hidden><strong>參考解釋</strong>　皮膚血管擴張，排汗量增加。衣服裡很潮濕，汗水不容易蒸發，能帶走的熱就少。搬運時肌肉持續產熱，產熱比散熱快，體溫便上升。</div>
- </div>
- <div class="turn"><button data-page="4">← 食物帳本</button><button data-page="6" class="primary">延伸・人體發燒 →</button></div>
-</section>
-<section id="s6" hidden>
- <div class="question">
-  <span class="step">延伸挑戰</span><h2>同樣量到 38.2°C，為什麼有時發抖，有時流汗？</h2>
-  <p>小安生病了。傍晚開始發燒時，他冷得發抖。半夜退燒時，他卻流了一身汗。兩次量到的體溫一樣。</p>
- </div>
- <div class="card">
-  <div data-pred="p6">
-   <span class="step">先預測</span><h3>只知道現在的體溫，能判斷身體接下來會增加產熱或散熱嗎？</h3>
-   <div class="predict"><button>可以，38.2°C 就該散熱</button><button>還要知道身體要維持的溫度</button></div>
-  </div>
-  <div id="fever" hidden>
-   <div class="grid sep">
-    <div class="control-box">
-     <h3>固定體溫，只改變調節目標</h3>
-     <div class="btn-group" id="targets"><button>發燒初期</button><button>退燒時</button></div>
-     <p class="note">這裡把腦中調節體溫的目標簡化成一個數字。</p>
+<section id="sec5" hidden>
+  <div class="step"><b>5</b>模型遷移驗證</div>
+  <h2>換一組資料，還能用相同的方式解釋嗎？</h2>
+  <p>每組提交後可看解析。紀錄會保留初答。</p>
+  <div id="quiz1" class="lab">
+    <h3>題組 1｜兩種陌生動物</h3>
+    <p>研究人員在不同環境溫度下，測量兩種體重相同、安靜休息的動物。兩者都沒有受到陽光直射。</p>
+    <div class="two pair-graphs">
+      <div class="plot"><h4>圖一　體溫（°C）</h4><div id="quizTemp"></div></div>
+      <div class="plot"><h4>圖二　耗氧量（相對單位）</h4><div id="quizOxy"></div></div>
     </div>
-    <div class="visual" aria-live="polite">
-     <div class="metrics">
-      <div>當下體溫<b>38.2°C</b></div>
-      <div>調節目標<b id="aim"></b></div>
-      <div>和目標相比<b id="gap"></b></div>
-     </div>
-     <p id="reaction"></p>
-    </div>
-   </div>
-   <div id="why6" class="learn" hidden>感染時，免疫系統傳出的訊號可能使腦中的<strong>體溫調節目標</strong>升高。體溫雖然已經上升，仍可能低於新目標。等目標降回來，同樣的體溫就會高於目標，身體轉而加強散熱。</div>
+    <div class="legend"><span class="blue">甲</span><span class="hot dash">乙</span></div>
+    <details class="data"><summary>查看兩張圖的數值表</summary>
+      <table><thead><tr><th>環境溫度</th><th>甲體溫</th><th>乙體溫</th><th>甲耗氧量</th><th>乙耗氧量</th></tr></thead><tbody id="quizData"></tbody></table>
+    </details>
+    <fieldset><legend>1A　哪一種動物較可能主要依靠自身產熱維持體溫？</legend><div class="options" id="q1a"></div></fieldset>
+    <fieldset><legend>1B　環境溫度降低時，甲的耗氧量增加，最合理的解釋為何？</legend><div class="options" id="q1b"></div></fieldset>
+    <button class="primary" id="verify1">提交題組 1</button><p id="score1" class="feedback" role="status"></p>
+    <div id="ex1" class="note" hidden>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C。圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲靠增加呼吸作用來補回散失的熱。</div>
   </div>
- </div>
- <div class="card" id="enzyme" hidden>
-  <h3>發燒時，體內的反應都會變快嗎？</h3>
-  <p>細胞內許多反應需要酵素幫忙。下表是兩種酵素在不同溫度下的模擬資料，其他條件相同。</p>
-  <table>
-   <caption class="note spaced">相同時間內生成的產物量（各以 37°C 時為 100）</caption>
-   <thead><tr><th>溫度</th><th>酵素甲</th><th>酵素乙</th></tr></thead>
-   <tbody><tr><td>35°C</td><td>84</td><td>92</td></tr><tr><td>37°C</td><td>100</td><td>100</td></tr><tr><td>39°C</td><td>109</td><td>95</td></tr></tbody>
-  </table>
-  <p class="spaced">研究發現，在發燒的溫度範圍內，某些免疫細胞較容易移動到需要防禦的部位。配合表格，哪個說法比較合理？</p>
-  <div id="check6" class="predict full"><button>體溫越高，所有酵素和免疫細胞的作用都越強</button><button>升溫可能有助於部分防禦反應，對不同酵素的影響也有差異</button></div>
-  <p class="status" id="msg6" role="status"></p>
-  <div class="learn" id="answer6" hidden>
-   <p>從 37°C 升到 39°C，甲的產物增加，乙卻減少。同樣時間內能促成多少反應，反映了<strong>酵素活性</strong>。不同酵素適合的溫度範圍可能不同。</p>
-   <p>免疫反應有許多步驟。觀察到某個步驟加快，還不能推論整體防禦能力一定更強。溫度過高也可能破壞蛋白質的構造，影響細胞運作。</p>
+  <div id="quiz2" class="lab">
+    <h3>題組 2｜兩位自行車選手</h3>
+    <p>兩位選手在室內以相同強度踩自行車。表中是每分鐘的資料，忽略其他熱量來源。</p>
+    <table><caption>熱量和汗量各用自己的相對單位</caption><thead><tr><th>測量項目</th><th>選手甲</th><th>選手乙</th></tr></thead>
+      <tbody><tr><th>產生的熱</th><td>100</td><td>100</td></tr><tr><th>汗水蒸發帶走的熱</th><td>60</td><td>30</td></tr><tr><th>其他方式散失的熱</th><td>40</td><td>40</td></tr><tr><th>排汗量</th><td>10</td><td>15</td></tr></tbody>
+    </table>
+    <fieldset><legend>2A　哪一位選手的體溫較可能持續上升？</legend><div class="options" id="q2a"></div></fieldset>
+    <fieldset><legend>2B　下列哪些推論合理？（複選）</legend><div class="options" id="q2b"></div></fieldset>
+    <button class="primary" id="verify2">提交題組 2</button><p id="score2" class="feedback" role="status"></p>
+    <div id="ex2" class="note" hidden>甲每分鐘散失 60＋40＝100 單位的熱，與產熱量相同。乙散失 30＋40＝70 單位，每分鐘留下 30 單位。乙流的汗比較多，從皮膚蒸發帶走的熱卻比較少。</div>
   </div>
- </div>
- <div class="turn"><button data-page="5">← 回到練習</button><button data-page="1">回到第一題 ↑</button></div>
+  <div class="next" hidden><button class="primary" data-next="6">整理學習紀錄 →</button></div>
 </section>
+
+<section id="sec6" hidden>
+  <div class="step"><b>6</b>學習回饋與存檔</div>
+  <h2>整理你的發現與下一個問題</h2>
+  <div class="lab">
+    <h3>1. 哪些發現和你原來想的不一樣？（可複選）</h3>
+    <div id="shifts" class="options"></div>
+  </div>
+  <div class="lab">
+    <h3>2. 你還想追問什麼？</h3>
+    <div class="cluster" id="starters"><button>為什麼發燒時體溫已經很高，卻還會發抖？</button><button>為什麼狗在天氣熱的時候會一直喘氣？</button><button>為什麼有些動物可以冬眠好幾個月？</button></div>
+    <textarea id="curiosity" rows="3" maxlength="3000" aria-label="我的下一個問題" placeholder="我還想知道……"></textarea>
+    <button id="copyAI">複製給 AI 討論的提問</button>
+    <p class="hint">只會複製提問文字，沒有傳送資料。</p>
+  </div>
+  <div class="lab">
+    <h3>3. 哪一段讓你卡住了？（可複選）</h3>
+    <div id="stuck" class="options"></div>
+    <textarea id="suggestion" rows="2" maxlength="1500" aria-label="給教材作者的建議" placeholder="如果可以改掉一個地方，你會想改哪裡？（選填）"></textarea>
+  </div>
+  <div class="lab">
+    <h3>4. 儲存學習與回饋紀錄</h3>
+    <p class="hint" id="privacyHint">按下雲端儲存才會上傳作答、預測曲線與回饋。請勿填寫姓名、信箱等個人資料。</p>
+    <p id="summary"></p>
+    <div class="cluster"><button id="cloudSaveBtn" class="primary" disabled>使用 Google 登入並儲存</button><button id="save">下載學習紀錄</button><button id="copyRecord">複製學習紀錄文字</button></div>
+    <p id="cloudResult" class="hint" role="status"></p>
+  </div>
+  <div id="manualCopy" hidden class="stack"><p>瀏覽器未允許直接複製，請複製下方已選取的文字。</p><textarea id="fallback" readonly aria-label="可手動複製的文字"></textarea></div>
+</section>
+
+<details id="extension" class="extension" hidden>
+  <summary>選讀｜同樣量到 38.2°C，為什麼有時發抖，有時流汗？</summary>
+  <p>小安開始發燒時冷得發抖，退燒時卻流了一身汗。兩次量到的體溫都是 38.2°C。</p>
+  <div class="lab">
+    <h3>只看體溫，能判斷身體接下來會增加產熱或散熱嗎？</h3>
+    <div class="choices" id="pFever"></div>
+    <div id="feverLab" class="stack" hidden>
+      <div class="cluster" id="phases"><button>發燒初期</button><button>退燒時</button></div>
+      <div class="metrics"><div>當下體溫<b>38.2°C</b></div><div>調節目標<b id="aim"></b></div><div>與目標相比<b id="gap"></b></div></div>
+      <p id="reaction"></p>
+      <p class="hint">模型用一個數字表示身體想維持的溫度。</p>
+      <p class="note" id="feverDone" hidden>感染時，免疫系統的訊號可能讓腦中的<strong>體溫調節目標</strong>升高。同樣的體溫，低於目標時可能發抖，高於目標時可能流汗。</p>
+    </div>
+  </div>
+  <div class="lab" id="enzyme" hidden>
+    <h3>發燒時，體內的反應都會變快嗎？</h3>
+    <p>細胞內許多反應需要酵素幫忙。下表是兩種酵素在不同溫度下的模擬資料，其他條件相同。</p>
+    <table><caption>相同時間內的產物量（各以 37°C 時為 100）</caption><thead><tr><th>溫度</th><th>酵素甲</th><th>酵素乙</th></tr></thead>
+    <tbody><tr><td>35°C</td><td>84</td><td>92</td></tr><tr><td>37°C</td><td>100</td><td>100</td></tr><tr><td>39°C</td><td>109</td><td>95</td></tr></tbody></table>
+    <p>研究發現，發燒時某些免疫細胞較容易移動到需要防禦的部位。配合表格，哪個推論比較合理？</p>
+    <div class="choices" id="cEnzyme"></div>
+    <p class="note" id="enzymeDone" hidden>相同時間內的產物量能反映<strong>酵素活性</strong>。升溫對不同酵素的影響可能不同。部分免疫反應加快，也不能推論整體防禦能力一定更強。</p>
+  </div>
+</details>
+<details class="details-end"><summary>關於教學模型與參考資料</summary>
+  <p>圖表與數值為教學模擬，不能用於診療。人體模型固定身體大小，忽略外界額外供熱。皮膚散熱模型假設空氣乾燥且比皮膚涼，濕度比較另依題目設定。動物能量比較忽略生長、繁殖與休眠。</p>
+  <p class="sources">
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6034117/" target="_blank" rel="noreferrer">體溫調節</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5079227/" target="_blank" rel="noreferrer">排汗與蒸發</a>
+    <a href="https://askabiologist.asu.edu/metabolism-temperature" target="_blank" rel="noreferrer">動物的耗能</a>
+    <a href="https://www.thebhs.org/publications/the-herpetological-journal/volume-21-number-1-january-2011/606-03-staying-warm-or-moist-operative-temperature-and-thermal-preferences-of-common-frogs-i-rana-temporaria-i-and-effects-on-locomotion/file" target="_blank" rel="noreferrer">青蛙的體溫與環境</a>
+    <a href="https://www.msdmanuals.com/professional/infectious-diseases/biology-of-infectious-disease/fever" target="_blank" rel="noreferrer">人體發燒</a>
+    <a href="https://openstax.org/books/biology-2e/pages/6-5-enzymes" target="_blank" rel="noreferrer">酵素活性</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4786079/" target="_blank" rel="noreferrer">發燒與免疫</a>
+  </p>
+</details>
 </main>
-<footer>
- <div class="row"><span>作答留在本頁，重新整理後會清除。</span><button id="save">下載作答紀錄</button></div>
- <details><summary>關於模型與參考資料</summary>
-  <p>本單元的圖表和數值是為了比較變因而設計的教學模型，並非人體或特定物種的實測資料，也不能當作診療依據。濕度實驗固定氣溫與風速，動物比較忽略生長、繁殖及蓄積能量的差異。食物能量使用相對單位。</p>
-  <a href="https://openstax.org/books/biology/pages/33-3-homeostasis" target="_blank" rel="noopener noreferrer">體溫調節</a>
-  <a href="https://pubmed.ncbi.nlm.nih.gov/15855393/" target="_blank" rel="noopener noreferrer">動物的耗能</a>
-  <a href="https://www.msdmanuals.com/professional/infectious-diseases/biology-of-infectious-disease/fever" target="_blank" rel="noopener noreferrer">人體發燒</a>
-  <a href="https://openstax.org/books/biology-2e/pages/6-5-enzymes" target="_blank" rel="noopener noreferrer">酵素活性</a>
-  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4786079/" target="_blank" rel="noopener noreferrer">發燒與免疫</a>
- </details>
-</footer>
+<div id="toast" role="status" hidden></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), put=(id,value)=>$(id).textContent=value;
-function show(id,yes=true){$(id).hidden=!yes}
-const pages=[...document.querySelectorAll('section')], tabs=[...document.querySelectorAll('nav button')];
-function done(id,yes=true){tabs[id-1].classList.toggle('done',yes)}
-function go(n){
- pages.forEach((p,i)=>p.hidden=i+1!==n);
- tabs.forEach((b,i)=>i+1===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
- const h=pages[n-1].querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0);
+const $ = id => document.getElementById(id);
+const put = (id, value) => { $(id).textContent = value; };
+const visible = (id, yes = true) => { $(id).hidden = !yes; };
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const blue = '#0284c7', green = '#07825f', orange = '#d35b13', slate = '#64748b';
+const reports = new Map();
+const attempts = {};
+const remember = (name, answer) => reports.set(name, answer);
+const list = id => [...$(id).querySelectorAll('button')];
+const mark = (id, selected) => list(id).forEach((b, i) => b.setAttribute('aria-pressed', i === selected));
+function group(id, handler) {
+  list(id).forEach((button, i) => button.onclick = () => handler(i));
 }
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(+b.dataset.page));
-const picks={}, guesses={};
-function group(id,fn){
- const buttons=[...$(id).querySelectorAll('button')];
- buttons.forEach((b,i)=>b.onclick=()=>{mark(id,i);fn(i,b.textContent)});
+function status(id, message, good = false) {
+  put(id, message);
+  $(id).classList.toggle('good', good);
 }
-function mark(id,i){
- $(id).querySelectorAll('button').forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);if(k===i)picks[id]=b.textContent});
+let toastTimer;
+function toast(message) {
+  put('toast', message);
+  visible('toast');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => visible('toast', false), 2800);
 }
-function predict(key,fn){
- const box=document.querySelector('[data-pred="'+key+'"]');
- box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-   guesses[key]=b.textContent;const result=document.createElement('p');result.className='guess';result.tabIndex=-1;
-   result.textContent='我的預測　'+b.textContent;box.querySelector('.predict').replaceWith(result);
-   box.querySelector('.step').hidden=true;fn();result.focus({preventScroll:true});
- });
-}
-function conclusion(n,answer,why,correct,retry){
- group('check'+n,i=>{
-  show(why,i===answer);put('msg'+n,i===answer?correct:retry);done(n,i===answer);
- });
-}
-function clearCheck(n,id){
- mark('check'+n,-1);delete picks['check'+n];put('msg'+n,'');show(id,false);done(n,false);
-}
-// 1　固定運動強度時，濕度只改變蒸發帶走的熱量。
-let strength=0;const runs=new Set();
-function run(){
- const rh=+$('rh').value;
- const prod=[80,220,420][strength],other=[80,100,120][strength];
- const ratio=Math.min(1,(110-rh)/70);
- const evaporated=Math.round([0,120,300][strength]*ratio),loss=other+evaporated;
- put('rhValue',rh+'%');mark('intensity',strength);mark('climates',[40,90].indexOf(rh));
- put('prod',prod+' W');put('loss',loss+' W');put('trend',loss===prod?'大致不變':'上升');
- $('trend').className=loss===prod?'green':'hot';
- $('s1-capillary-bg').setAttribute('stroke-width',[11,20,32][strength]);
- $('s1-capillary-core').setAttribute('stroke-width',[7,15,25][strength]);
- put('blood','皮膚血流量'+['較少','增加','更多'][strength]);
- put('s1-svg-env-txt',strength?'汗水蒸發帶走 '+evaporated+' W':'未明顯排汗');
- const count=[5,10,18][strength];let drops='';
- $('s1-blood-cells').innerHTML=Array.from({length:count},(_,i)=>`<circle cx="${43+i*470/(count-1)}" cy="${210+((i%3)-1)*strength*2.6}" r="3.4" fill="#ffe3dc"/>`).join('');
- for(let i=0;i<strength*4;i++){
-   const x=127+i*40;
-   drops+=i<Math.round(strength*4*ratio)?`<path d="M${x} 78 v-34 m-6 7 l6 -7 6 7" stroke="#0377a6" stroke-width="3.6" fill="none"/>`:`<ellipse cx="${x}" cy="79" rx="12" ry="6" fill="#229aca"/>`;
- }
- $('s1-sweat-layer').innerHTML=drops;
- if($('run').disabled)return;
- if(strength===2 && [40,90].includes(rh)){
-  runs.add(rh);show('runRecord');put('pr'+rh,prod+' W');put('ls'+rh,loss+' W');put('net'+rh,prod-loss+' W');
- }
- show('check1',runs.size===2);
- put('runHint',runs.size===2?'兩筆跑步資料都在下方。也可以改成快走或靜止，再看血流量的變化。':strength!==2?'切換到跑步，分別觀察濕度 40% 和 90% 的散熱。':runs.size?'保持跑步，把濕度調到 '+(runs.has(40)?90:40)+'%。':'跑步時，比較濕度 40% 和 90% 的散熱。');
-}
-predict('p1',()=>{$('run').disabled=false;strength=2;run()});
-group('intensity',i=>{strength=i;run()});group('climates',i=>{$('rh').value=[40,90][i];run()});$('rh').oninput=run;run();
-conclusion(1,1,'why1','濕度 90% 時，產熱和散熱相差 214 W。','看看最後一欄。每秒產生的熱減掉散失的熱，哪一次留下的比較多？');
 
-// 2　兩組規則分別控制偏熱與偏冷時的反應。
-let warmSeen=false,rulesOK=false;
-predict('p2',()=>show('blanket'));
-$('warmBtn').onclick=()=>{
- const on=$('warmBtn').getAttribute('aria-pressed')!=='true';
- $('warmBtn').setAttribute('aria-pressed',on);
- $('warm-rock').setAttribute('visibility',on?'visible':'hidden');
- put('warmBtn',on?'移除加熱過的石頭':'加入 37°C 的石頭');
- warmSeen=true;show('why2');done(2,rulesOK);
-};
-const rules=[['皮膚血管','擴張','收縮'],['排汗量','增加','減少'],['肌肉','發抖','不發抖']];
-const key=[[1,2],[1,2],[2,1]],tips=[['血管收縮會讓流到皮膚的血液減少。','血管擴張會使更多熱被帶到體表。'],['排汗減少，蒸發帶走的熱也減少。','排汗增加，汗水蒸發時會帶走熱。'],['發抖使肌肉反覆收縮，增加產熱。','在這個冷房裡，只減少散熱還不夠，肌肉還能怎麼補充熱？']];
-$('rules').tBodies[0].innerHTML=rules.map(([title,a,b],r)=>'<tr><th>'+title+'</th>'+['偏高','偏低'].map((t,c)=>`<td><select aria-label="體溫${t}時的${title}" id="r${r}${c}"><option value="">選擇</option><option>${a}</option><option>${b}</option></select></td>`).join('')+'</tr>').join('');
-$('rules').onchange=()=>{rulesOK=false;done(2,false);show('whyRules',false);put('msg2','');$('s2b-curve').setAttribute('opacity','0')};
-$('testRules').onclick=()=>{
- const delta=[0,0],comments=[];
- for(let row=0;row<3;row++)for(let col=0;col<2;col++){
-  const pick=$('r'+row+col);
-  if(!pick.selectedIndex){put('msg2','還有欄位未選。請補上'+pick.getAttribute('aria-label')+'。');pick.focus();return}
-  if(pick.selectedIndex!==key[row][col]){
-   delta[col]+=[.9,1.1,.9][row];comments.push((col?'偏冷時，':'偏熱時，')+tips[row][col]);
+// 全展開只影響可見性，不把預覽算成學生已完成的進度。
+let unlocked = 1, preview = false;
+const gates = new Set();
+const previewIDs = ('blanketLab frogStart frogResult budgetStart equalCheck budgetDone predictionReview wetStart wetLab wetDone ' +
+  'bodyLab ruleLab rulesDone foodLab foodDone feverLab feverDone enzyme enzymeDone').split(' ');
+function gate(id, yes = true) {
+  if (yes) gates.add(id);
+  else gates.delete(id);
+  visible(id, yes || preview);
+}
+function nextReady(section, yes = true) {
+  const next = $('sec' + section).querySelector('.next');
+  next.dataset.ready = String(yes);
+  next.hidden = !(yes || preview || section < unlocked);
+}
+function progress() {
+  const current = preview ? 6 : unlocked;
+  put('progressText', current + '/6');
+  $('progressBar').style.width = (100 * current / 6) + '%';
+  for (let i = 1; i <= 6; i++) {
+    visible('sec' + i, i <= current);
+    if (i < 6) {
+      const next = $('sec' + i).querySelector('.next');
+      next.hidden = !(preview || i < unlocked || next.dataset.ready === 'true');
+    }
   }
- }
- rulesOK=comments.length===0;
- const points=[];
- for(let i=0;i<=40;i++){
-   const p=i<=20?i/20:(i-20)/20;
-   const offset=i<=20?delta[0]*p+.34*Math.sin(Math.PI*p):delta[0]*(1-p)-delta[1]*p-.34*Math.sin(Math.PI*p);
-   points.push((50+11.5*i)+','+(93-18*offset).toFixed(1));
- }
- const line=$('s2b-curve');line.setAttribute('points',points.join(' '));line.setAttribute('opacity','1');
- line.setAttribute('stroke',rulesOK?'#08755c':'#bb4816');
- put('msg2',rulesOK?'兩段都維持在綠帶內。':comments[0]+'調整後再試一次。');
- show('whyRules',rulesOK);done(2,rulesOK&&warmSeen);
+  visible('extension', current === 6);
+}
+document.querySelectorAll('[data-next]').forEach(button => {
+  button.onclick = () => {
+    const n = +button.dataset.next;
+    if (!preview) unlocked = Math.max(n, unlocked);
+    progress();
+    $('sec' + n).scrollIntoView({block:'start'});
+    if (n === 6) summary();
+  };
+});
+$('teacherModeToggle').onchange = e => {
+  preview = e.target.checked;
+  progress();
+  for (const id of previewIDs) visible(id, preview || gates.has(id));
+  $('extension').open = preview;
+  drawPrediction();
+  if (preview) summary();
+  if (!preview && $('sec' + unlocked).getBoundingClientRect().bottom < 0)
+    $('sec' + unlocked).scrollIntoView();
 };
-// 3　同一時刻的岩石與洞穴各自保留，避免覆蓋前一筆。
-let hour=7,place=0;
-const observations=new Map();
-function animals(){
- const env=Math.round(25+14*Math.sin((hour-9)*Math.PI/12));
- const light=Math.max(0,Math.sin((hour-6)*Math.PI/12));
- const l=place?Math.round(22+(env-25)*.35):Math.round(env+light*6);
- const g=[37,37.2,36.9,37.1][hour%4];
- put('timeValue',String(hour).padStart(2,'0')+':00');mark('places',place);mark('times',[7,12,23].indexOf(hour));
- put('outdoor',env+'°C');put('lizard',l+'°C');put('gerbil',g.toFixed(1)+'°C');
- observations.set(hour+'-'+place,{env,l,g,place});
- const rock=observations.get('12-0'),cave=observations.get('12-1');
- put('placeHint',!rock?'選中午 12 時，觀察岩石上的蜥蜴。':!cave?'保持中午 12 時，把蜥蜴移到洞穴裡。':'兩筆中午的資料都已保留。再看看晚上哪裡比較暖。');
- if(rock&&cave){
-  show('noon');put('pair',`中午，沙鼠的體溫是 ${rock.g.toFixed(1)}°C。蜥蜴留在岩石上是 ${rock.l}°C，躲進洞裡一段時間後是 ${cave.l}°C。`);
- }
- let pts='';
- observations.forEach(({env,l,g,place})=>{
-  const x=55+env*9.1,y=155-l*2.8;
-  pts+=`<circle cx="${x}" cy="${155-g*2.8}" r="5.5" fill="#08755c"/>`;
-  pts+=place?`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#036da1"/>`:`<path d="M${x} ${y-7} l-7 13 h14 z" fill="#d95c10"/>`;
- });
- $('s3-plot-points').innerHTML=pts;
+function buttons(id, labels, act) {
+  const container = $(id);
+  for (const [i, label] of labels.entries()) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.letter = 'ABCD'[i];
+    b.onclick = () => {mark(id, i); act(i, label);};
+    container.append(b);
+  }
 }
-predict('p3',()=>{show('animals');animals()});
-$('hour').oninput=e=>{hour=+e.target.value;animals()};
-group('times',i=>{hour=[7,12,23][i];$('hour').value=hour;animals()});
-group('places',i=>{place=i;animals()});
-$('erase').onclick=()=>{hour=7;place=0;$('hour').value=7;observations.clear();show('noon',false);clearCheck(3,'why3');animals()};
-conclusion(3,1,'why3','同一時刻，蜥蜴所在的位置就能使牠的體溫不同。','如果完全不能調節，從岩石移到洞裡後，體溫有什麼變化？');
-// 4　長條與耗氧量圖讀取同一組溫度。
-const foodData=[[5,62,1.5,110,38,176],[15,34,3.5,250,95,164],[30,10,6,460,135,142]],seenFood=new Set();
-function meal(i){
- const [t,extra,l,x,yg,yl]=foodData[i];seenFood.add(t);mark('temps',i);
- put('gVal',8+extra+' 單位');put('lVal',l+' 單位');
- for(const [id,n] of [['gBase',8],['gHeat',extra],['lBase',l]])$(id).style.width=(n/70*100)+'%';
- for(const a of ['x1','x2'])$('s4-ref-line').setAttribute(a,x);
- for(const [id,y] of [['g',yg],['l',yl]]){
-   const dot=$('s4-dot-'+id);dot.setAttribute('cx',x);dot.setAttribute('cy',y);
- }
- put('foodHint',seenFood.has(15)?'觀察氣溫下降時，哪一條耗氧量曲線往上走。':'再選 15°C，比較兩種動物的能量需求。');
- show('foodPair',seenFood.has(15)&&seenFood.has(30));
+function predict(id, title, labels, then) {
+  buttons(id, labels, (i, label) => {
+    attempts[id] = [i];
+    remember(title + '（預測）', label);
+    for (const b of list(id)) b.disabled = true;
+    then(i);
+  });
 }
-predict('p4',()=>{show('food');meal(2)});group('temps',meal);
-conclusion(4,0,'why4','沙鼠的耗氧量也隨之增加。','如果沙鼠停止產熱，還能維持原來的體溫嗎？');
-// 5　只判斷選項，文字推論由學生自行核對。
-const checked=[false,false];
-function changed(n){checked[n-1]=false;put('score'+n,'');show('ex'+n,false);done(5,false)}
-group('choose',()=>changed(1));
-for(const id of ['vessel','sweat'])$(id).onchange=()=>changed(2);
-for(const n of [1,2]){
- $('q'+n).oninput=()=>changed(n);
- $('verify'+n).onclick=()=>{
-  const selected=n===1?picks.choose:$('vessel').value&&$('sweat').value;
-  if(!selected){put('score'+n,n===1?'先選甲或乙。':'先選出兩項身體反應。');return}
-  if(!$('q'+n).value.trim()){put('score'+n,'先寫下你的推論，再核對。');$('q'+n).focus();return}
-  const ok=n===1?picks.choose==='動物甲':$('vessel').value==='擴張'&&$('sweat').value==='增加';
-  put('score'+n,ok?'選項符合。請自行核對文字推論。':n===1?'再看圖一。氣溫下降時，哪一條線仍維持在約 37°C？':'再想想，哪些反應能把熱帶到皮膚、讓水分蒸發？');
-  checked[n-1]=ok;show('ex'+n,ok);done(5,checked.every(Boolean));
- };
+function check(id, title, labels, correct, retry, done) {
+  const msg = document.createElement('p');
+  msg.id = id + 'Msg';
+  msg.className = 'feedback';
+  msg.setAttribute('role', 'status');
+  $(id).after(msg);
+  buttons(id, labels, (i, label) => {
+    const ok = i === correct;
+    // 保留初答、曾經答對的選項和目前選項，續讀時不會把已通過的關卡鎖回去。
+    const history = attempts[id] ??= [i,null,i];
+    if (ok) history[1] = i;
+    history[2] = i;
+    if (!reports.has(title + '（初答）')) remember(title + '（初答）', label);
+    remember(title + '（判斷）', label);
+    status(msg.id, ok ? '' : retry, ok);
+    if (ok) done();
+  });
 }
-// 6　用相同的體溫測試不同的調節目標。
+
+// 圖表依容器寬度重繪。圖面、數值表和游標都取自同一組資料。
+const charts = new Map();
+const observer = new ResizeObserver(entries => {
+  for (const {target, contentRect} of entries) {
+    if (contentRect.width && charts.has(target)) render(target, charts.get(target));
+  }
+});
+function plot(id, config) {
+  const el = $(id);
+  if (!charts.has(el)) observer.observe(el);
+  charts.set(el, config);
+  if (el.clientWidth) render(el, config);
+}
+function render(el, c) {
+  const w = Math.max(200, el.clientWidth), h = c.height || (w < 480 ? 200 : 238);
+  const left = 33, right = w - (c.endValues ? 42 : 20);
+  const top = c.zones ? 37 : c.yLabel ? 31 : 23, bottom = h - (c.xLabel ? 45 : 28);
+  const x = n => left + (n - (c.start || 0)) / (c.end - (c.start || 0)) * (right - left);
+  const y = n => bottom - (clamp(n,c.min,c.max) - c.min) / (c.max - c.min) * (bottom - top);
+  const label = (a,b,t,align='middle',fill='#50647e') => `<text x="${a}" y="${b}" fill="${fill}" text-anchor="${align}">${t}</text>`;
+  const line = (a,b,d,e,stroke='#e1e8f0',dash='') => `<line x1="${a}" y1="${b}" x2="${d}" y2="${e}" stroke="${stroke}" stroke-dasharray="${dash}"/>`;
+  let s = '';
+  if (c.zones) for (const [from,to,title,color] of c.zones) {
+    s += `<rect x="${x(from)}" y="5" width="${x(to)-x(from)}" height="${bottom-5}" rx="4" fill="${color}"/>`;
+    s += label((x(from)+x(to))/2,21,title);
+  }
+  if (c.band) s += `<rect x="${left}" y="${y(37.5)}" width="${right-left}" height="${y(36.5)-y(37.5)}" fill="#bef3da" opacity=".64"/>`;
+  for (let i=0; i<=(c.steps || 4); i++) {
+    const v = c.min + (c.max-c.min)*i/(c.steps || 4);
+    s += line(left,y(v),right,y(v)) + label(left-6,y(v)+4,v,'end');
+  }
+  if (c.unit) s += label(left-7,13,c.unit,'end');
+  if (c.yLabel) s += label(4,15,c.yLabel,'start');
+  for (const tick of c.ticks) {
+    s += line(x(tick),top,x(tick),bottom,'#dbe5ee','3 4') + label(x(tick),bottom+17,tick);
+  }
+  if (c.xLabel) s += label((left+right)/2,h-5,c.xLabel);
+  for (const series of c.lines) {
+    const pts = series.values.map((v,i) => Array.isArray(v) ? v : [i,v]);
+    const color = series.color;
+    const points = pts.map(([t,v]) => x(t)+','+y(v)).join(' ');
+    s += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${series.width || 2.7}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${series.dash ? '6 5' : 'none'}"/>`;
+    pts.forEach(([t,v],i) => {
+      if (!(series.dots || (series.last && i === pts.length-1))) return;
+      const r = series.drag && i ? 6.3 : 3.8;
+      const glyph = series.shape === 'square' ? `<rect x="-4" y="-4" width="8" height="8"/>` :
+        series.shape === 'diamond' ? '<path d="M0-6 6 0 0 6-6 0Z"/>' :
+        series.shape === 'triangle' ? '<path d="M0-6 6 5H-6Z"/>' : `<circle r="${r}"/>`;
+      s += `<g transform="translate(${x(t)} ${y(v)})" fill="${color}" stroke="white" stroke-width="1.3">${glyph}</g>`;
+      if (c.endValues && t === c.end) s += label(right+9,y(v)+4,v,'start',color);
+      if (t === c.labelTime) {
+        const dy = series.labelAbove ? -12 : 18;
+        s += label(x(t),y(v)+dy,v+'°C','middle',color);
+      }
+    });
+  }
+  el.innerHTML = `<svg role="img" aria-label="${c.title}" style="display:block;width:100%" viewBox="0 0 ${w} ${h}" font-size="${w<360?11:12}" font-family="inherit">${s}</svg>`;
+  el.axes = {left, right, top, bottom};
+}
+const pairs = (values, xs) => values.map((v,i) => [xs[i],v]);
+const trendText = n => n > 0 ? '上升' : n < 0 ? '下降' : '大致穩定';
+function trend(id, n) {
+  put(id,trendText(n));
+  $(id).className = n > 0 ? 'hot' : n < 0 ? 'blue' : 'green';
+}
+
+// 1A 相同室溫和起始溫度下，兩塊熱石頭只改變隔熱條件。
+const blanketTimes = [0, 15, 30, 45, 60];
+const cooling = minutes => blanketTimes.map(t => [t, +(12 + 25 * Math.exp(-t / minutes)).toFixed(1)]);
+plot('blanketPlot',{
+  title:'室溫 12°C。一小時內，蓋棉被的人體維持在約 37°C，原本與室溫相同的石頭維持在 12°C。兩塊熱石頭都從 37°C 開始，蓋棉被的降到 27.5°C，未蓋的降到 19.2°C。',
+  min:10,max:40,steps:6,end:60,ticks:blanketTimes,yLabel:'溫度（°C）',xLabel:'時間（分鐘）',height:268,endValues:true,
+  lines:[
+    {values:blanketTimes.map(t=>[t,37]),color:'#c64e0b',dots:true},
+    {values:blanketTimes.map(t=>[t,12]),color:'#03699e',dots:true,shape:'square'},
+    {values:cooling(125),color:'#047857',dots:true,shape:'triangle'},
+    {values:cooling(48),color:'#7053a1',dots:true,shape:'diamond',dash:true}
+  ]
+});
+predict('pBlanket','蓋棉被一小時',['兩者都升溫。','石頭維持 12°C，人體仍接近 37°C。','兩者都降溫。'],()=>gate('blanketLab'));
+check('cStone','熱石頭與人體',['人體持續補回散失的熱。','人體完全沒有熱散失。','棉被只會對人體供熱。'],0,'比較兩塊熱石頭。蓋著棉被的那一塊，溫度還會下降嗎？',()=>gate('frogStart'));
+predict('pFrog','青蛙蓋棉被一小時後的體溫',['接近室溫（12°C）','接近人的體溫（37°C）','只知道青蛙會產熱，我還無法判斷。'],()=>{
+  gate('frogResult');
+  gate('budgetStart');
+});
+
+// 1B 固定起始體溫和比較時間，讓每種設定都能直接比較。
+const observed = new Set();
+function budget(record=false) {
+  const heat = +$('heat').value, loss = +$('loss').value;
+  const n = heat-loss;
+  put('heatVal',heat); put('lossVal',loss);
+  put('net',`產熱 ${heat} − 散熱 ${loss} ＝ ${n>0?'+':''}${n}`);
+  trend('trend',n);
+  const end = 8;
+  plot('budgetPlot',{
+    title:'從 37°C 開始，體溫'+trendText(n),min:35,max:39,end,ticks:[0,2,4,6,8],unit:'°C',xLabel:'時間（段）',height:190,
+    lines:[{values:[[0,37],[end,37+.022*n*end]],color:blue,dots:true}]
+  });
+  if (record) {
+    observed.add(trendText(n));
+    remember('收支模型已觀察',[...observed].join('、'));
+    if (n === 0) gate('equalCheck');
+  }
+}
+for (const id of ['heat','loss']) $(id).oninput = () => budget(true);
+check('cEqual','熱量相抵',['只有甲','只有乙','兩組都會','兩組都不會'],3,
+  '看下方兩個算式。哪一組的產熱比散熱多？',()=>nextReady(1));
+$('cEqual').addEventListener('click', e=>{
+  if (e.target.closest('button')) gate('budgetDone');
+});
+budget();
+
+// 2A 初次比對封存一份副本。重畫只修改目前畫面。
+const times = [0,5,10,15,20], reference = [37,37.4,37.6,37.4,37.1];
+let points = times.map(()=>37), firstPrediction = null, lastPrediction = null, compared = false, dragged = null;
+function drawPrediction() {
+  const lines = [{values:pairs(points,times),color:blue,dots:true,dash:true,drag:!compared}];
+  const showReference = compared || (preview && !firstPrediction);
+  if (showReference) lines.unshift({values:pairs(reference,times),color:green,dots:true});
+  visible('refLegend',showReference);
+  visible('compare',!compared);
+  visible('original',!!firstPrediction);
+  plot('predictPlot',{title:'運動與休息的體溫預測曲線，數值也可以在下方輸入',min:35,max:40,steps:5,end:20,ticks:times,unit:'°C',xLabel:'時間（分鐘）',
+    zones:[[0,10,'跑步','#fff5e9'],[10,20,'休息','#ecf8f4']],height:263,lines});
+}
+function predictionEdit() {
+  compared = false;
+  gate('predictionReview',false);
+}
+for (let i=1; i<=4; i++) {
+  const label = document.createElement('label');
+  const field = document.createElement('input');
+  label.textContent = times[i]+' 分（°C）';
+  Object.assign(field,{id:'point'+i,type:'number',min:'35',max:'40',step:'0.1',value:'37.0',inputMode:'decimal',required:true});
+  field.oninput = () => {
+    predictionEdit();
+    if (field.validity.valid) points[i] = +field.value;
+    drawPrediction();
+  };
+  label.append(field); $('predInputs').append(label);
+}
+function fillPoints() {
+  for (let i=1; i<=4; i++) $('point'+i).value = points[i].toFixed(1);
+  drawPrediction();
+}
+const predictionChart = $('predictPlot');
+function setPoint(e) {
+  const rect = predictionChart.getBoundingClientRect();
+  const {left,right,top,bottom} = predictionChart.axes;
+  if (dragged === null) {
+    const nearest = Math.round(4*(e.clientX-rect.left-left)/(right-left));
+    if (nearest < 1 || nearest > 4) return;
+    dragged = nearest;
+  }
+  predictionEdit();
+  points[dragged] = clamp(Math.round(10*(40-5*(e.clientY-rect.top-top)/(bottom-top)))/10,35,40);
+  $('point'+dragged).value = points[dragged].toFixed(1);
+  drawPrediction();
+}
+predictionChart.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  predictionChart.setPointerCapture(e.pointerId);
+  setPoint(e);
+};
+predictionChart.onpointermove = e => {if (e.isPrimary && dragged !== null) setPoint(e);};
+predictionChart.onlostpointercapture = () => {dragged = null;};
+$('compare').onclick = () => {
+  for (let i=1; i<=4; i++) {
+    const input = $('point'+i);
+    if (!input.validity.valid) {
+      $('inputMode').open = true;
+      input.reportValidity();
+      return;
+    }
+  }
+  firstPrediction ??= [...points];
+  lastPrediction = [...points];
+  compared = true;
+  remember('五點體溫初次預測（第 0、5、10、15、20 分鐘，°C）',firstPrediction.join('、'));
+  remember('最近一次比對的預測（°C）',points.join('、'));
+  $('inputMode').open = false;
+  gate('predictionReview'); fillPoints();
+};
+$('redraw').onclick = () => {points = times.map(()=>37); predictionEdit(); fillPoints();};
+$('original').onclick = () => {points = [...firstPrediction]; predictionEdit(); fillPoints();};
+check('cCurve','相同體溫的變化方向',['相同，兩次都繼續升高。','不同，第 5 分鐘後升高，第 15 分鐘後下降。','相同，兩次都保持不變。'],1,
+  '比較綠線在第 5 和第 15 分鐘之後的方向。',()=>gate('wetStart'));
+drawPrediction();
+
+// 2B 兩種濕度一起呈現，直接比較同量汗水的去向。
+predict('pWet','哪天汗水帶走較多熱',['濕度 40% 的那天','兩天一樣多','濕度 90% 的那天'],()=>gate('wetLab'));
+check('cWet','哪天體內留下較多熱',['濕度 40% 的那天','濕度 90% 的那天','兩天一樣多'],1,
+  '哪一天變成水蒸氣的汗比較少？',()=>{gate('wetDone'); nextReady(2);});
+
+// 3A 每次只比較一項反應和原來的狀態。
+const effects = [
+  [5,7,'皮膚血管擴張，更多血液把熱帶到體表。血管收縮時，流到皮膚的血液減少，散熱也減少。'],
+  [5,8,'空氣乾燥時，多排出的汗能蒸發，帶走更多熱。'],
+  [8,5,'發抖時，肌肉反覆收縮，產生更多熱。']
+];
+function effect(i) {
+  mark('effects',i);
+  const [prod, loss, note] = effects[i];
+  put('reactionName',list('effects')[i].textContent);
+  put('demoProd',prod); put('demoLoss',loss);
+  put('effectNote',note);
+}
+predict('pBody','皮膚血流增加',['產熱量','散熱量','兩者都不變'],()=>{
+  effect(0);
+  gate('bodyLab');
+  gate('ruleLab');
+});
+group('effects',effect);
+effect(0);
+
+// 3B 用同一個熱量收支式逐段積分。偏差越大，反應越強，最多到達該反應的上限。
+// 每段的 [產熱、散熱] 只描述環境和活動，調節方向一律取決於當時體溫。
+const reactions = [['皮膚血管','擴張','收縮'],['排汗量','增加','減少'],['肌肉','發抖','不發抖']];
+const selections = [];
+let firstRules = null, lastRules = null;
+const ruleCode = () => selections.flat().map(s=>s.value || '0').join('');
+reactions.forEach(([name,a,b],r)=>{
+  const tr = $('rules').tBodies[0].insertRow();
+  const th = document.createElement('th'); th.textContent=name; tr.append(th);
+  selections[r]=['偏高','偏低'].map(state=>{
+    const input = document.createElement('select');
+    input.setAttribute('aria-label','體溫'+state+'時的'+name);
+    input.append(new Option('選擇',''),new Option(a,1),new Option(b,2));
+    input.onchange=clearRun;
+    tr.insertCell().append(input);
+    return input;
+  });
+});
+function simulate(rules) {
+  let t=37;
+  const data=[];
+  for (let i=0; i<=60; i++) {
+    const phase = i<10 ? 0 : i<35 ? 1 : 2;
+    const [baseProd,baseLoss] = [[5,5],[10,6],[5,10]][phase];
+    const side=t>37 ? 0 : 1;
+    const strength = rules ? Math.min(1,Math.abs(t-37)/.5) : 0;
+    const [flow,sweat,shivering] = rules ? rules.map(row=>row[side]) : [];
+    const skinLoss = strength*(flow===1 ? 2 : -2);
+    const sweatLoss = strength*(sweat===1 ? 3 : -1);
+    const extra = strength*(shivering===1 ? 3 : 0);
+    const prod = baseProd + extra, loss = baseLoss + skinLoss + sweatLoss;
+    data.push({t,prod,loss,side,skinLoss,sweatLoss,extra});
+    if (t < 34 || t > 41) break;
+    t += .03*(prod-loss);
+  }
+  return data;
+}
+const noControl = simulate(null);
+function clearRun() {
+  visible('ruleResult',false); gate('rulesDone',false);
+  if (unlocked < 4) nextReady(3,false);
+  status('ruleMessage','');
+}
+function drawTrial(trial) {
+  const temps=trial.map(p=>p.t);
+  const low=Math.min(35,Math.floor(Math.min(...temps))), high=Math.max(41,Math.ceil(Math.max(...temps)));
+  plot('rulePlot',{title:'先安靜休息，再運動，最後進入寒冷環境的體溫曲線',min:low,max:high,steps:high-low,end:60,ticks:[0,10,20,35,45,60],unit:'°C',xLabel:'時間（分鐘）',band:true,height:256,
+    zones:[[0,10,'休息','#f1f5f9'],[10,35,'跑步','#fff6ec'],[35,60,'冷房','#edf6ff']],
+    lines:[{values:noControl.map(p=>p.t),color:slate,dash:true,width:2},{values:temps,color:blue}]});
+}
+$('resetRules').onclick = () => {selections.flat().forEach(s=>s.value=''); clearRun();};
+$('testRules').onclick = () => {
+  const missing=selections.flat().find(s=>!s.value);
+  if (missing) {
+    status('ruleMessage','還要設定'+missing.getAttribute('aria-label')+'反應。');
+    missing.focus(); return;
+  }
+  const rules=selections.map(row=>row.map(s=>+s.value));
+  firstRules ??= ruleCode();
+  lastRules = ruleCode();
+  const description=rules.map(([a,b],i)=>reactions[i][0]+'（偏高／偏低）'+reactions[i][a]+'／'+reactions[i][b]).join('，');
+  if (!reports.has('第一次調節規則')) remember('第一次調節規則',description);
+  remember('最近測試的規則',description);
+  const trial=simulate(rules);
+  const firstOutside=trial.findIndex(p=>Math.abs(p.t-37)>.50001);
+  const success=firstOutside<0;
+  visible('trialLimit',trial.length<61);
+  visible('ruleResult'); drawTrial(trial);
+  status('ruleMessage',success?'體溫全程維持在綠帶內。':
+    `第 ${firstOutside} 分鐘，體溫${trial[firstOutside].t>37?'高於':'低於'}綠帶。`,success);
+  visible('ruleTip',!success);
+  if (success) {
+    gate('rulesDone');
+    nextReady(3);
+  } else {
+    const {side,skinLoss,sweatLoss,extra}=trial[firstOutside];
+    const tip=!side ? (skinLoss<0 ? '偏熱時，皮膚血流減少，熱更難散出去。試著改變血管的狀態。' :
+      sweatLoss<0 ? '偏熱時，排汗減少，蒸發帶走的熱也變少。' : '偏熱時仍發抖，肌肉又多產生了熱。') :
+      (skinLoss>0 ? '偏冷時，更多血液流到皮膚，使散熱增加。' :
+       sweatLoss>0 ? '偏冷時，增加排汗會讓更多熱隨水分蒸發而散失。' :
+       !extra ? '已經減少散熱，體溫仍然下降。肌肉可以怎麼補回散失的熱？' : '比較產熱與散熱，找出還能減少的散熱。');
+    put('ruleTip',tip);
+  }
+  remember('調節模擬',success?'維持在綠帶內':'第 '+firstOutside+' 分鐘離開綠帶');
+};
+
+// 4A 同圖呈現兩個棲地與沙鼠的整日資料，讀圖不設操作門檻。
+const observationHours = [6,9,12,15,18,21];
+plot('animalsPlot',{
+  title:'清晨岩石上的蜥蜴體溫低於沙鼠。中午岩石上的蜥蜴 39°C，洞穴裡的蜥蜴 25°C，沙鼠 37°C。',
+  min:10,max:45,steps:7,unit:'°C',start:6,end:21,ticks:observationHours,labelTime:12,xLabel:'時間（時）',height:285,
+  lines:[
+    {values:pairs([17,29,39,41,33,25],observationHours),color:orange,dots:true,shape:'triangle',labelAbove:true},
+    {values:pairs([19,22,25,26,25,22],observationHours),color:blue,dots:true,shape:'square',dash:true},
+    {values:pairs([36.9,37.2,37,37.1,36.9,37.2],observationHours),color:green,dots:true}
+  ]
+});
+
+// 4B 同一張表比較降溫前後的體溫與能量需求。
+predict('pFood','氣溫降低後誰需要更多能量',['只有沙鼠','只有蜥蜴','兩者都需要','兩者都不需要'],()=>gate('foodLab'));
+check('cFood','沙鼠多消耗的養分',['增加產熱，補回散失的熱。','停止產熱，把養分存起來。'],0,
+  '如果停止產熱，沙鼠還能維持原來的體溫嗎？',()=>{gate('foodDone'); nextReady(4);});
+
+// 5 題組一的兩張圖和數值表共用資料。
+const quizData=[[10,38,12,85,8],[20,38,21,55,15],[30,38,31,30,26]];
+function dualPlots(rows) {
+  const ticks=rows.map(row=>row[0]);
+  for (const [name,col,max] of [['Temp',1,40],['Oxy',3,100]]) {
+    const series=(j,color,dash)=>({values:rows.map(row=>[row[0],row[j]]),color,dash,dots:true});
+    plot('quiz'+name,{title:col===1?'環境溫度與體溫':'環境溫度與耗氧量',min:0,max,start:ticks[0],end:ticks.at(-1),ticks,xLabel:'環境溫度（°C）',height:208,
+      lines:[series(col,blue,false),series(col+1,orange,true)]});
+  }
+}
+dualPlots(quizData);
+for (const row of quizData) {
+  const tr=$('quizData').insertRow();
+  row.forEach((n,i)=>tr.insertCell().textContent=n+(i<3?'°C':''));
+}
+function options(id, values, multi=false) {
+  for (const [i,value] of values.entries()) {
+    const label=document.createElement('label'), input=document.createElement('input');
+    label.className='option';
+    Object.assign(input,{type:multi?'checkbox':'radio',name:id,value:String(i)});
+    label.append(input,document.createTextNode(value));
+    $(id).append(label);
+  }
+}
+function selected(id) {return [...$(id).querySelectorAll('input:checked')];}
+function choiceCode(id) {return selected(id).map(el=>el.value).join(',');}
+function answers(id) {return selected(id).map(el=>el.parentNode.textContent.replace(/。$/,'')).join('、');}
+options('q1a',['甲','乙','兩者都是','無法依資料推論']);
+options('q1b',['需要吸收更多外界的熱。','需要增加呼吸作用來補回散失的熱。','體溫降低，使細胞消耗更多氧氣。','低溫使甲停止產熱。']);
+options('q2a',['甲','乙','兩者都會','兩者都不會']);
+options('q2b',['乙排出的汗比較多，因此散失的熱比較多。','甲產生的熱與散失的熱相等。','乙每分鐘有 30 單位的熱累積在體內。','只看排汗量，無法判斷實際散熱量。'],true);
+const firstQuiz={}, lastQuiz={}, submitted=new Set();
+const key={q1a:'0',q1b:'1',q2a:'1',q2b:'1,2,3'};
+for (const n of [1,2]) {
+  $('quiz'+n).onchange=()=>{
+    visible('ex'+n,false); status('score'+n,'');
+    submitted.delete(n); nextReady(5,false); summary();
+  };
+  $('verify'+n).onclick=()=>{
+    const ids=['q'+n+'a','q'+n+'b'];
+    const missing=ids.find(id=>!selected(id).length);
+    if (missing) {
+      status('score'+n,'請先完成 '+missing.slice(1).toUpperCase()+'。');
+      $(missing).querySelector('input').focus();
+      return;
+    }
+    for (const id of ids) {
+      const choice=choiceCode(id);
+      const result={answer:answers(id),choice,correct:choice===key[id]};
+      firstQuiz[id] ??= result;
+      lastQuiz[id]=result;
+    }
+    const correct=ids.every(id=>lastQuiz[id].correct);
+    const grades=ids.map(id=>id.slice(1).toUpperCase()+(lastQuiz[id].correct?' 正確':' 需要再想一想'));
+    status('score'+n,grades.join('　'),correct);
+    visible('ex'+n);
+    submitted.add(n); nextReady(5,submitted.size===2);
+    put('verify'+n,'重新提交題組 '+n);
+    summary();
+  };
+}
+function summary() {
+  const score=Object.values(firstQuiz).filter(item=>item.correct).length;
+  const count=Object.keys(firstQuiz).length;
+  put('summary',`已提交 ${count}／4 小題，第一次答對 ${score} 題。`);
+}
+
+// 6 只有學生主動儲存時，才把回饋寫入該帳號的個人紀錄。
+options('shifts',['棉被本身不會持續產生熱。','流很多汗，體溫仍可能上升。','青蛙的體溫接近室溫，細胞仍會產熱。','外溫動物的體溫可能比內溫動物高。','維持體溫需要消耗養分。','跟我原本想的差不多。'],true);
+options('stuck',['區塊一　熱量收支','區塊二　曲線與流汗','區塊三　調節規則','區塊四　動物與能量','區塊五　換個情境','都很順暢'],true);
+for (const id of ['shifts','stuck']) {
+  $(id).onchange=e=>{
+    const items=[...$(id).querySelectorAll('input')];
+    if (!e.target.checked) return;
+    if (e.target===items.at(-1)) items.slice(0,-1).forEach(el=>el.checked=false);
+    else items.at(-1).checked=false;
+  };
+}
+group('starters',i=>{
+  $('curiosity').value=list('starters')[i].textContent;
+  $('curiosity').focus();
+});
+function record() {
+  const out=['七年級生物｜體溫的恆定 v0.1','學習進度　'+unlocked+'/6','','【預測與觀察】'];
+  for (const [name,value] of reports) out.push(name+'　'+value);
+  summary();
+  out.push('','【模型遷移驗證】',$('summary').textContent);
+  for (const id of Object.keys(key)) {
+    const describe = item=>item.answer+'（'+(item.correct?'正確':'待修正')+'）';
+    out.push(id.slice(1).toUpperCase()+'　'+(firstQuiz[id] ? '初答　'+describe(firstQuiz[id])+'　最近提交　'+describe(lastQuiz[id]) : '未提交'));
+  }
+  out.push('','【學習回饋】','想法修正　'+(answers('shifts')||'未填'),'我的提問　'+($('curiosity').value.trim()||'未填'),
+    '卡住的地方　'+(answers('stuck')||'未填'),'給作者的建議　'+($('suggestion').value.trim()||'未填'));
+  return out.join('\r\n');
+}
+$('save').onclick=$('saveTop').onclick=()=>{
+  const blob=new Blob(['\uFEFF'+record()],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='體溫的恆定_學習紀錄.txt';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+};
+async function copy(text) {
+  visible('manualCopy',false);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('已複製到剪貼簿。');
+  } catch {
+    visible('manualCopy'); $('fallback').value=text; $('fallback').focus(); $('fallback').select();
+  }
+}
+$('copyRecord').onclick=()=>copy(record());
+$('copyAI').onclick=()=>{
+  const q=$('curiosity').value.trim();
+  if (!q) {toast('先選擇或寫下想追問的問題。'); $('curiosity').focus(); return;}
+  copy('我是臺灣七年級學生，剛學過體溫的恆定。我想問「'+q+'」\n請先問我一個能說出原本想法的問題，再依我的回答，用產熱、吸熱與散熱的關係引導我推論。');
+};
+
+// 選讀不影響六區進度或遷移題成績。
 const phases=new Set();
-function fever(i){
- phases.add(i);mark('targets',i);put('aim',i?'37.0°C':'39.0°C');
- put('gap',i?'高 1.2°C':'低 0.8°C');$('gap').className=i?'hot':'cool';
- put('reaction',i?'身體增加散熱。皮膚血管擴張，小安開始流汗。':'身體減少散熱，也可能增加產熱。皮膚血管收縮，小安覺得冷，開始發抖。');
- show('why6',phases.size===2);show('enzyme',phases.size===2);
+function fever(i,recordPhase=true) {
+  if (recordPhase) phases.add(i);
+  mark('phases',i);
+  put('aim',i?'37.0°C':'39.0°C');
+  put('gap',i?'高 1.2°C':'低 0.8°C');
+  $('gap').className=i?'hot':'blue';
+  put('reaction',i?'身體增加散熱，皮膚血管擴張，小安開始流汗。':'身體減少散熱，也可能增加產熱。皮膚血管收縮，小安覺得冷，開始發抖。');
+  if (phases.size===2) {gate('feverDone'); gate('enzyme');remember('選讀','已比較發燒初期和退燒時的反應');}
 }
-predict('p6',()=>{show('fever');fever(0)});group('targets',fever);
-conclusion(6,1,'answer6','兩種酵素的數據變化方向不同。','比較 37°C 和 39°C 這兩列。乙的產物量也增加了嗎？');
-// 學生可自行帶走純文字檔。本頁沒有帳號、網路傳輸或跨裝置識別。
-$('save').onclick=()=>{
- const lines=['體溫的恆定　作答紀錄',''];
- const qs=['運動與排熱','熱從哪裡來','動物的體溫','食物帳本','情境練習','人體發燒'];
- for(const n of [1,2,3,4,5,6]){
-   lines.push(n+'　'+qs[n-1]);
-   if(n!==5)lines.push('預測　'+(guesses['p'+n]||'未作答'));
-   if(n===1)for(const h of runs)lines.push('跑步　濕度 '+h+'%　產熱 '+$('pr'+h).textContent+'　散熱 '+$('ls'+h).textContent);
-   if(n===2)rules.forEach(([t],r)=>lines.push(t+'　偏熱時'+($('r'+r+'0').value||'未選')+'　偏冷時'+($('r'+r+'1').value||'未選')));
-   if(n===3)observations.forEach((d,k)=>lines.push(k.split('-')[0]+' 時　'+(d.place?'洞內':'岩石')+'　蜥蜴 '+d.l+'°C　沙鼠 '+d.g+'°C'));
-   if(n===5)lines.push('內溫動物　'+(picks.choose||'未選'),'推論　'+($('q1').value||'未填'),'防護衣　血管'+($('vessel').value||'未選')+'　排汗'+($('sweat').value||'未選'),'推論　'+($('q2').value||'未填'));
-   if([1,3,4,6].includes(n))lines.push('觀察後的判斷　'+(picks['check'+n]||'未作答'));
-   lines.push('');
- }
- const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='體溫的恆定_作答紀錄.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
-};
+predict('pFever','選讀・相同體溫的反應',['可以，38.2°C 就會增加散熱。','還要知道身體想維持的溫度。'],()=>{gate('feverLab');fever(0);});
+group('phases',i=>fever(i));
+check('cEnzyme','選讀・酵素和免疫反應',['體溫越高，所有酵素和免疫細胞的作用都越強。','升溫可能有助於部分防禦反應，對不同酵素的影響也有差異。'],1,
+  '比較 37°C 和 39°C 兩列。乙的產物量也增加了嗎？',()=>gate('enzymeDone'));
+fever(0,false);
+progress();
+
+// 只存學生的選擇與輸入。曲線、解答、判分與進度門檻由本頁重新計算。
+const quizIds=Object.keys(key);
+const activeIndex=id=>list(id).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+function collectLesson() {
+  return {
+    section:unlocked, attempts:structuredClone(attempts),
+    budget:{heat:+$('heat').value,loss:+$('loss').value,observed:[...observed]},
+    curve:{first:firstPrediction,last:lastPrediction,current:[...points],compared},
+    rules:{effect:activeIndex('effects'),first:firstRules,last:lastRules,current:ruleCode(),tested:!$('ruleResult').hidden},
+    quiz:{first:quizIds.map(id=>firstQuiz[id]?.choice||''),last:quizIds.map(id=>lastQuiz[id]?.choice||''),
+      current:quizIds.map(choiceCode),submitted:[...submitted]},
+    feedback:{shifts:choiceCode('shifts'),stuck:choiceCode('stuck'),curiosity:$('curiosity').value,suggestion:$('suggestion').value},
+    extension:{phases:[...phases],active:activeIndex('phases')}
+  };
+}
+function restoreLesson(data) {
+  const {budget:balance,curve,rules,quiz,feedback,extension}=data;
+  const replay=(...ids)=>{
+    for(const id of ids) {
+      const history=data.attempts[id] || [];
+      for (const index of history) if (Number.isInteger(index)) list(id)[index]?.click();
+    }
+  };
+  const selectValues=(id,code)=>{
+    const values=code.split(',');
+    for (const el of $(id).querySelectorAll('input')) el.checked=values.includes(el.value);
+  };
+  replay('pBlanket','cStone','pFrog');
+  $('heat').value=balance.heat;
+  $('loss').value=balance.loss;
+  for(const trend of balance.observed) observed.add(trend);
+  budget(observed.size>0);
+  if(observed.has('大致穩定')) gate('equalCheck');
+  replay('cEqual');
+
+  for (const line of [curve.first,curve.last]) {
+    if (!line) continue;
+    points=[...line]; fillPoints(); $('compare').click();
+  }
+  points=[...curve.current];
+  if (!curve.compared) predictionEdit();
+  fillPoints();
+  replay('cCurve','pWet','cWet','pBody');
+  effect(rules.effect);
+  const setRules=code=>selections.flat().forEach((s,i)=>s.value=code[i]==='0'?'':code[i]);
+  for (const code of [rules.first,rules.last]) {
+    if (!code) continue;
+    setRules(code); $('testRules').click();
+  }
+  setRules(rules.current);
+  if (!rules.tested) clearRun();
+  replay('pFood','cFood');
+
+  // 已提交的初答、最近提交和還沒提交的改答是三份不同的資料。
+  for (const n of [1,2]) {
+    const offset=2*(n-1);
+    const fill=values=>[offset,offset+1].forEach(i=>selectValues(quizIds[i],values[i]));
+    for (const values of [quiz.first,quiz.last]) {
+      if (values[offset] && values[offset+1]) {fill(values); $('verify'+n).click();}
+    }
+    fill(quiz.current);
+    if (!quiz.submitted.includes(n)) $('quiz'+n).onchange();
+  }
+  for (const id of ['shifts','stuck']) selectValues(id,feedback[id]);
+  for (const id of ['curiosity','suggestion']) $(id).value=feedback[id];
+  replay('pFever');
+  for (const i of extension.phases) fever(i);
+  fever(extension.active,false);
+  replay('cEnzyme');
+  unlocked=data.section;
+  progress(); summary();
+}
+
+if (location.protocol==='file:') {
+  visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
+  put('session','本機檔案可下載作答紀錄。請從網站開啟，才能使用 Google 登入。');
+  put('privacyHint','作答只留在本頁。請勿填寫姓名、信箱等個人資料。');
+} else {
+  const initial=JSON.stringify(collectLesson());
+  import('./student.js').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
+    put('session','暫時無法連線至登入服務。仍可作答或下載紀錄。');
+    visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
+    visible('retryCloud');
+    $('retryCloud').onclick=()=>{
+      if (JSON.stringify(collectLesson())===initial || confirm('重新連線會清除本頁作答。已下載紀錄，確定要重新整理嗎？')) location.reload();
+    };
+  });
+}
 </script>
 </body>
 </html>
