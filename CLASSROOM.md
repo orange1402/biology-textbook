@@ -1,6 +1,6 @@
 # 生物互動教科書｜班級專屬連結
 
-學生使用 [血糖的恆定](https://orange1402.github.io/biology-textbook/glucose/)，教師使用 [教師專區](https://orange1402.github.io/biology-textbook/glucose/teacher.html)。兩頁沿用同一個 Firebase 專案與 Google 登入。
+學生使用 [血糖的恆定](https://orange1402.github.io/biology-textbook/glucose/) 與 [體溫的恆定](https://orange1402.github.io/biology-textbook/temperature/)，教師可使用 [血糖教師專區](https://orange1402.github.io/biology-textbook/glucose/teacher.html) 與 [體溫教師專區](https://orange1402.github.io/biology-textbook/temperature/teacher.html)。所有頁面沿用同一個 Firebase 專案、Google 登入與當學年度的班級座號綁定。
 
 ## 專案擁有者首次設定
 
@@ -10,11 +10,13 @@
 4. 在「班級設定」新增學校。先選學校，再填入合作教師實際登入用的 Google 信箱並指派。移除授權不會刪除資料。每位教師可在自己的學校建立授課班級，同班代管請由管理者處理。
 5. 先用測試帳號驗證同校非任課教師、外校教師和自學者各自的範圍，再將連結交給學生。
 
-## 體溫單元個人存檔
+## 體溫單元與教師專區
 
-體溫頁使用同一個 Google 登入。即使帳號已加入血糖班級，體溫作答仍只存入本人的 `7a-temperature` 紀錄。頁首可中途存檔，第六區也可儲存。離線開啟 HTML 可下載或複製紀錄，登入則須透過網站開啟。
+體溫頁使用同一個 Google 登入與當學年度的班級座號綁定。未綁定班級時，作答存入本人的 `7a-temperature` 個人紀錄；已加入班級時，提交兩組驗證題後可儲存為班級作答，並支援預覽與沿用先前的體溫自學紀錄（自學原件同樣保留不刪除）。離線開啟 HTML 可下載或複製紀錄，登入則須透過網站開啟。
 
-已啟用血糖的專案，請將 `firestore.rules` 的體溫驗證函式與 `unit_records` 存取規則合併至現有正式規則，保留原本的管理者 UID 和其他授權。發布規則後再上傳體溫頁及同目錄的 `student.js`。若只更新網頁，Google 仍可登入，但原有規則會拒絕寫入體溫紀錄。
+教師可在 [體溫教師專區](https://orange1402.github.io/biology-textbook/temperature/teacher.html) 查看各班的初答答對率（1A、1B、2A、2B）、排汗與散熱回答組合、3B 調節規則首次模擬通過率、個別作答、學生提問投影、教材回饋及全班 20 分鐘體溫預測曲線。
+
+已啟用舊版規則的專案，請將最新的 `firestore.rules`（含體溫班級作答與 `temperatureSummary` 校內統計規則）合併至現有正式規則，保留原本的管理者 UID 和其他授權。發布規則後再開放學生使用體溫班級模式；若尚未發布新規則，個人自學仍可運作，班級寫入會被 Firestore 拒絕並顯示提示。
 
 ## 第一次進班
 
@@ -43,7 +45,7 @@
 
 ## 維護與測試
 
-班級與權限邏輯在 shared/cloud.js，血糖的作答分析在 glucose/views.js。不同單元應使用不同的 unit 識別碼、作答驗證規則、摘要與教師頁。更新前先用模擬器驗證。
+班級與權限邏輯在 shared/cloud.js，血糖的作答分析在 glucose/views.js，體溫的作答分析在 temperature/views.js。不同單元應使用不同的 unit 識別碼、作答驗證規則、摘要與教師頁。更新前先用模擬器驗證。
 
 在專案根目錄使用 Node.js 22 以上、Java 21 和 Firebase CLI。測試僅連到本機的 demo-bio 模擬專案，會清空其測試資料。
 

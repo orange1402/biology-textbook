@@ -64,7 +64,25 @@ header .account{font-size:12px;padding:6px 9px;white-space:nowrap}
 #cloudSaveTop{color:var(--deep);border-color:#bae6fd}
 .account:disabled,#cloudSaveBtn:disabled{opacity:.65}
 .info{font-size:13px;color:var(--muted);margin-top:12px}
+.info-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.info-bar .teacher-link{margin-left:auto;color:var(--deep);font-weight:600;white-space:nowrap}
 .info button{font-size:inherit;color:var(--deep);padding:2px 8px;margin-left:5px}
+.class-card{margin-top:12px;background:white;border:1px solid #bae6fd;border-radius:14px;padding:18px;color:var(--ink);font-size:14px}
+.class-card h2{font-size:17px;margin:0 0 8px}
+.class-card p+p{margin-top:8px}
+.class-card .cluster{margin-top:12px}
+.class-card .link-btn{border:none;background:none;padding:4px 6px;color:var(--muted);text-decoration:underline;font-weight:500}
+.class-card .link-btn:hover{background:none;color:var(--deep)}
+#enroll,#reusePanel,#reuseStatus,#sec5{scroll-margin-top:84px}
+#reusePanel{border-left:4px solid #036b9f}
+#reusePanel details{margin-top:10px}
+#reusePreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto;margin-top:8px;padding:10px;border-radius:9px;background:var(--paper);border:1px solid var(--line);font-size:13px}
+#textOption{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:14px}
+#showReuse{margin-top:10px;border:none;background:none;padding:2px 0;color:var(--deep);text-decoration:underline;font-weight:600}
+#reuseStatus:not(:empty){margin-top:10px;padding:10px 12px;border-radius:10px;background:#e9f7f3;color:#076553;font-size:13px}
+#reuseStatus[data-error="true"]{color:#974109;background:#fff3df}
+#joinNotice{color:#974109;font-weight:600;margin-top:8px}
+#joinNotice:empty{display:none}
 #cloudResult:empty{display:none}
 dialog{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:min(440px,92vw);color:var(--ink)}
 dialog::backdrop{background:#0f172a55}
@@ -189,8 +207,40 @@ details.data{font-size:13px}
   </div>
 </header>
 <div class="wrap info">
-  <span id="session" role="status">可直接閱讀。登入後可儲存個人進度。</span>
-  <button id="retryCloud" hidden>重試</button><button id="resume" hidden></button>
+  <div class="info-bar">
+    <span id="session" role="status">可直接閱讀。登入後可儲存個人進度。</span>
+    <button id="retryCloud" hidden>重試</button><button id="resume" hidden></button>
+    <a class="teacher-link" href="./teacher.html">教師專區</a>
+  </div>
+  <section id="enroll" class="class-card" hidden>
+    <h2>加入學校課程</h2>
+    <p id="course" style="font-weight:600"></p>
+    <p>學校、學年度與班級已由老師設定。確認後，本學年度的所有單元共用此座號，需由授課老師解除綁定。</p>
+    <p>儲存後，授課老師與管理者可按座號查看回答和回饋。同校教師可看統計。綁定後可自行選擇是否沿用這個單元的自學紀錄。</p>
+    <div class="cluster">
+      <label>座號 <select id="seat"></select></label>
+      <button id="join" type="button" class="primary">確認綁定</button>
+      <button id="dismiss" type="button" class="link-btn">暫不加入</button>
+    </div>
+    <p id="joinNotice" role="alert"></p>
+  </section>
+  <section id="reusePanel" class="class-card" hidden aria-labelledby="reuseTitle">
+    <h2 id="reuseTitle">找到先前的自學紀錄</h2>
+    <p id="reuseMeta" class="hint"></p>
+    <p id="reuseInfo"></p>
+    <details id="reuseDetails">
+      <summary>預覽自學內容</summary>
+      <p id="reusePreview"></p>
+    </details>
+    <label id="textOption"><input type="checkbox" id="includeText"><span>一併帶入我的提問與文字建議</span></label>
+    <p class="hint" style="margin-top:8px">繳交後，授課老師與管理者可按座號查看。原本的自學紀錄會保留。</p>
+    <div class="cluster">
+      <button id="reuse" type="button" class="primary">沿用先前紀錄並繳交</button>
+      <button id="fresh" type="button" class="link-btn">重新作答</button>
+    </div>
+  </section>
+  <button id="showReuse" type="button" hidden>查看先前的自學紀錄</button>
+  <p id="reuseStatus" role="status"></p>
 </div>
 <dialog id="chooseProgress" aria-labelledby="chooseTitle">
   <h3 id="chooseTitle">這個帳號已有體溫紀錄</h3>
@@ -1208,7 +1258,7 @@ if (location.protocol==='file:') {
   put('privacyHint','作答只留在本頁。請勿填寫姓名、信箱等個人資料。');
 } else if (!new URLSearchParams(location.search).has('read')) {
   const initial=JSON.stringify(collectLesson());
-  import('./student.js?v=0.1.2').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
+  import('./student.js?v=0.2.0').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
     put('session','暫時無法連線至登入服務。仍可作答或下載紀錄。');
     visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
     visible('retryCloud');

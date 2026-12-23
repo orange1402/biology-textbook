@@ -14,10 +14,11 @@ export const login=()=>{}, logout=()=>{}
 cloud=cloud.replace('export async function ready(){',"export async function ready(){if(uid==='setupOwner')return false;")
 const bundled=esbuild.buildSync({stdin:{contents:cloud,resolveDir:__dirname},bundle:true,format:'esm',write:false}).outputFiles[0].contents
 const home='http://127.0.0.1:8123/glucose/'
+const tempHome='http://127.0.0.1:8123/temperature/'
 const serve=require('http').createServer((req,res)=>{
  const key=new URL(req.url,home).pathname
  let file=path.resolve(html,'.'+key)
- if(file.endsWith('/glucose'))file+='/index.html'
+ if(file.endsWith('/glucose')||file.endsWith('/temperature'))file+='/index.html'
  if(!file.startsWith(html+'/') || !fs.existsSync(file) || !fs.statSync(file).isFile()){res.writeHead(404);return res.end('no')}
  res.writeHead(200,{'Content-Type':({'.css':'text/css','.js':'text/javascript','.html':'text/html'})[path.extname(file)]||'text/plain'})
  res.end(key==='/shared/cloud.js'?bundled:fs.readFileSync(file))
@@ -219,6 +220,52 @@ async function run(){
  assert.equal(copied.work.verification_answers.q1.value,'B')
  assert(!('name' in copied.work || 'email' in copied.work || 'uid' in copied.work))
  console.log('LEGACY / OMIT PRIVATE TEXT OK')
+
+ // 體溫單元：先自學後加入班級，並驗證體溫教師專區統計、曲線與提問隔離。
+ const tempTeacher=await page('principal','../temperature/teacher.html')
+ await tempTeacher.locator('#school option[value="dc"]').waitFor({state:'attached'})
+ await tempTeacher.selectOption('#school','dc')
+ await tempTeacher.waitForFunction(()=>!document.querySelector('#workspace').inert)
+ await tempTeacher.selectOption('#room',await tempTeacher.locator('#room option',{hasText:'710 班'}).getAttribute('value'))
+ await tempTeacher.click('#share')
+ const tempLink=await tempTeacher.inputValue('#link')
+ const tempQr=PNG.sync.read(Buffer.from((await tempTeacher.locator('#download').getAttribute('href')).split(',')[1],'base64'))
+ assert.equal(jsQR(new Uint8ClampedArray(tempQr.data),tempQr.width,tempQr.height).data,tempLink)
+ await tempTeacher.click('#closeQR')
+
+ const tempStudent=await page('demoTemp','../temperature/',390)
+ await checkText(tempStudent,'#session','自主學習')
+ await tempStudent.locator('#teacherModeToggle').evaluate(el=>el.click())
+ await tempStudent.click('#compare')
+ await tempStudent.check('[name=q1a][value="0"]');await tempStudent.check('[name=q1b][value="1"]');await tempStudent.click('#verify1')
+ await tempStudent.check('[name=q2a][value="1"]')
+ for(const v of ['1','2','3'])await tempStudent.check(`[name=q2b][value="${v}"]`)
+ await tempStudent.click('#verify2')
+ await tempStudent.fill('#curiosity','體溫自學問題')
+ await tempStudent.click('#cloudSaveBtn')
+ await checkText(tempStudent,'#cloudResult','已儲存個人紀錄')
+
+ await tempStudent.goto(tempLink)
+ await tempStudent.waitForSelector('#join')
+ await tempStudent.selectOption('#seat','06')
+ await tempStudent.click('#join')
+ await checkText(tempStudent,'#reusePanel','710 班 06 號')
+ await tempStudent.click('#reuse')
+ await checkText(tempStudent,'#reuseStatus','已繳交至 710 班 06 號')
+
+ p=tempTeacher
+ await tempTeacher.click('#refresh')
+ await checkText(tempTeacher,'#content','100%')
+ await tempTeacher.click('[data-view=graph]');await tempTeacher.waitForSelector('#content svg')
+ await tempTeacher.click('[data-view=questions]');await checkText(tempTeacher,'#content','體溫自學問題')
+ const tempColleague=await page('colleague','../temperature/teacher.html',390)
+ await checkText(tempColleague,'#content','710')
+ assert(!(await tempColleague.innerText('#content')).includes('體溫自學問題'))
+ p=tempTeacher
+ await tempTeacher.click('[data-view=private]');await tempTeacher.click('#content button')
+ await tempTeacher.waitForSelector('[data-view=summary].chosen')
+ console.log('TEMPERATURE CLASSROOM / TEACHER PORTAL OK')
+
  assert.deepEqual(errors,[])
  console.log('PERSONAL ISOLATION OK')
 }

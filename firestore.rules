@@ -47,7 +47,7 @@ service cloud.firestore {
         && d.curiosity_question is string && d.curiosity_question.size()<=3000
         && (d.prediction == null || (d.prediction is list && d.prediction.size()==5));
     }
-    // 體溫只開放個人存檔。依上次讀到的版次遞增，避免舊分頁覆蓋較新的紀錄。
+    // 體溫紀錄（個人與班級共用格式）。依上次讀到的版次遞增，避免舊分頁覆蓋較新的紀錄。
     function temperatureRecord(d,revision) {
       let b=d.budget;
       let c=d.curve;
@@ -139,24 +139,40 @@ service cloud.firestore {
           function requestSeat() { return request.resource.data.seat; }
           allow get: if (google() && me()==u) || teaches(s,c);
           allow list: if teaches(s,c);
-          allow create,update: if google() && me()==u && unit=='7a-blood-sugar'
+          allow create: if google() && me()==u
             && request.resource.data.keys().hasOnly(['seat','work'])
-            && currentYear(get(room(s,c)).data.year) && student() && record(request.resource.data.work);
+            && currentYear(get(room(s,c)).data.year) && student()
+            && ((unit=='7a-blood-sugar' && record(request.resource.data.work))
+              || (unit=='7a-temperature' && temperatureRecord(request.resource.data.work,1)));
+          allow update: if google() && me()==u
+            && request.resource.data.keys().hasOnly(['seat','work'])
+            && currentYear(get(room(s,c)).data.year) && student()
+            && ((unit=='7a-blood-sugar' && record(request.resource.data.work))
+              || (unit=='7a-temperature' && temperatureRecord(request.resource.data.work,resource.data.work.revision+1)));
         }
       }
       // 摘要與作答分開，禁止將座號、帳號、原文放進同校共享資料。
       match /stats/{key} {
         function count(x,total) { return x is int && x>=0 && x<=total; }
-        function summary(d) {
-          return d.keys().hasOnly(['year','group','unit','total','saved','q1','a','b','both','updated'])
-            && d.unit=='7a-blood-sugar' && key==d.unit+'_'+d.group && d.updated==request.time
+        function summaryBase(d) {
+          return key==d.unit+'_'+d.group && d.updated==request.time
             && d.year==get(room(s,d.group)).data.year
             && d.total==get(room(s,d.group)).data.seats.size()
-            && count(d.saved,d.total) && count(d.both,d.saved)
+            && count(d.saved,d.total) && count(d.both,d.saved);
+        }
+        function summary(d) {
+          return d.keys().hasOnly(['year','group','unit','total','saved','q1','a','b','both','updated'])
+            && d.unit=='7a-blood-sugar' && summaryBase(d)
             && count(d.q1,d.both) && count(d.a,d.both) && count(d.b,d.both);
         }
+        function temperatureSummary(d) {
+          return d.keys().hasOnly(['year','group','unit','total','saved','q1a','q1b','q2a','q2b','both','updated'])
+            && d.unit=='7a-temperature' && summaryBase(d)
+            && count(d.q1a,d.both) && count(d.q1b,d.both) && count(d.q2a,d.both) && count(d.q2b,d.both);
+        }
         allow read: if faculty(s);
-        allow create,update: if teaches(s,request.resource.data.group) && summary(request.resource.data);
+        allow create,update: if teaches(s,request.resource.data.group)
+          && (summary(request.resource.data) || temperatureSummary(request.resource.data));
         allow delete: if teaches(s,resource.data.group);
       }
     }
