@@ -33,6 +33,140 @@
       width: 100%;
       touch-action: none;
     }
+    section[id^="sec"] {
+      scroll-margin-top: 5.5rem;
+    }
+    .toggle-track {
+      height: 18px;
+    }
+    .toggle-track::after {
+      top: 2px;
+      left: 2px;
+    }
+    #saveTop {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #saveTop:hover {
+      background: #f8fafc;
+      border-color: #7dd3fc;
+    }
+    @media (max-width: 680px) {
+      #saveTop span {
+        display: none;
+      }
+    }
+    #sectionNav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    #sectionNav button {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #dce5ef;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    #sectionNav button:hover {
+      border-color: #7dd3fc;
+      background: #f0f9ff;
+      color: #03699e;
+    }
+    #sectionNav button[aria-current="true"] {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #03699e;
+    }
+    #s2InputMode summary, #s5DataDetails summary, .details-end summary {
+      cursor: pointer;
+      color: #03699e;
+      font-weight: 600;
+    }
+    #s2Inputs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    #s2Inputs label {
+      display: grid;
+      gap: 4px;
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+    }
+    #s2Inputs input {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: center;
+      font-size: 14px;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 640px) {
+      #s2Inputs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table th, .data-table td {
+      padding: 7px 6px;
+      border: 1px solid #dce5ef;
+    }
+    .data-table th {
+      background: #eff5fa;
+      color: #334155;
+      font-weight: 600;
+    }
+    .details-end {
+      margin-top: 20px;
+      color: #52657d;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .details-end p {
+      margin-top: 10px;
+    }
+    .details-end .sources a {
+      display: inline-block;
+      margin-right: 12px;
+      color: #03699e;
+      text-decoration: underline;
+    }
     [hidden]{display:none!important}button:disabled{opacity:.55;cursor:wait}
     #reusePanel,#reuseStatus,#sec5{scroll-margin-top:7rem}
     #reusePanel{border-left:4px solid #036b9f}
@@ -69,11 +203,11 @@
         <!-- 教師測試模式：全展開 -->
         <label class="inline-flex items-center gap-1.5 cursor-pointer select-none pl-2 border-l border-slate-200">
           <input type="checkbox" id="teacherModeToggle" class="sr-only peer" />
-          <div class="relative w-8 h-4.5 bg-slate-200 rounded-full peer peer-checked:bg-sciBlue transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+          <div class="toggle-track relative w-8 bg-slate-200 rounded-full peer peer-checked:bg-sciBlue transition-colors after:content-[''] after:absolute after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
           <span class="text-xs font-medium text-slate-600 whitespace-nowrap">全展開</span>
         </label>
 
-        <!-- Google 登入狀態 -->
+        <!-- Google 登入狀態與下載 -->
         <div class="pl-2 border-l border-slate-200 flex items-center gap-2">
           <button id="headerLoginBtn" disabled type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -89,6 +223,11 @@
             <span id="headerUserName" class="text-xs font-semibold text-slate-700 "></span>
             <button id="headerLogoutBtn" type="button" class="text-xs text-slate-500 hover:text-sciRed font-medium transition whitespace-nowrap">登出</button>
           </div>
+
+          <button id="saveTop" type="button" aria-label="下載作答紀錄" title="下載作答紀錄">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            <span>下載紀錄</span>
+          </button>
         </div>
       </div>
     </div>
@@ -137,6 +276,15 @@
 
   <!-- 主要內容區 -->
   <main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-7 pb-24">
+
+    <nav id="sectionNav" aria-label="單元區塊導覽" hidden>
+      <button type="button" data-jump="sec1">1 進出量</button>
+      <button type="button" data-jump="sec2">2 曲線預測</button>
+      <button type="button" data-jump="sec3">3 調節規則</button>
+      <button type="button" data-jump="sec4">4 動態微調</button>
+      <button type="button" data-jump="sec5">5 模型驗證</button>
+      <button type="button" data-jump="sec6">6 回饋存檔</button>
+    </nav>
 
     <!-- =================================================================== -->
     <!-- 區塊一：從進出量看血液中的葡萄糖 -->
@@ -228,7 +376,7 @@
         </div>
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas1" height="210"></canvas>
+          <canvas id="canvas1" height="210" role="img" aria-label="基本進出量血糖濃度隨時間變化模擬圖"></canvas>
         </div>
         <p class="text-xs text-slate-500 mt-2">
           操作說明：先維持「進食進入量 = 0」觀察曲線變化，再調整滑桿觀察進入量與移出量對濃度的影響。綠色區帶為正常範圍。
@@ -281,16 +429,26 @@
         </p>
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas2" height="250"></canvas>
+          <canvas id="canvas2" height="250" role="img" aria-label="進食前至睡眠 8 小時的血糖預測與真實數據曲線圖，數值亦可在下方直接輸入"></canvas>
         </div>
+
+        <details id="s2InputMode" class="mt-3 text-xs text-slate-600">
+          <summary>直接輸入各時間點血糖值（0～200 相對值）</summary>
+          <div id="s2Inputs"></div>
+        </details>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
           <button id="s2CompareBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-700 transition shadow-sm">
             比對真實數據
           </button>
-          <button id="s2ResetBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
-            重畫預測
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="s2OriginalBtn" type="button" hidden class="px-3 py-2 rounded-xl bg-white border border-sky-300 text-sky-700 text-xs font-semibold hover:bg-sky-50 transition">
+              看第一次預測
+            </button>
+            <button id="s2ResetBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
+              重畫預測
+            </button>
+          </div>
         </div>
       </div>
 
@@ -389,7 +547,7 @@
         </div>
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas3" height="220"></canvas>
+          <canvas id="canvas3" height="220" role="img" aria-label="日常血糖條件規則模擬曲線圖"></canvas>
         </div>
 
         <!-- 3B：突發緊急狀況（獨立互動圖表，無「模擬緊急狀況」按鈕） -->
@@ -403,7 +561,7 @@
           </p>
 
           <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-            <canvas id="canvas3b" height="220"></canvas>
+            <canvas id="canvas3b" height="220" role="img" aria-label="突發緊急狀況下的血糖變化模擬曲線圖"></canvas>
           </div>
 
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-sm">
@@ -481,7 +639,7 @@
         </div>
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas4" height="210"></canvas>
+          <canvas id="canvas4" height="210" role="img" aria-label="縱軸放大觀察平穩區段血糖上下微調曲線圖"></canvas>
         </div>
 
         <!-- 兩張激素狀態卡（純亮框切換，無額外文字標籤） -->
@@ -576,8 +734,34 @@
         </p>
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas5" height="210"></canvas>
+          <canvas id="canvas5" height="210" role="img" aria-label="甲與乙進食後 4 小時血糖濃度變化比較曲線圖"></canvas>
         </div>
+
+        <details id="s5DataDetails" class="text-xs text-slate-600">
+          <summary>查看甲、乙兩人血糖數值表（教學模擬相對值）</summary>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">時間</th>
+                <th scope="col">進食</th>
+                <th scope="col">1小時</th>
+                <th scope="col">2小時</th>
+                <th scope="col">3小時</th>
+                <th scope="col">4小時</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">甲（正常）</th>
+                <td>90</td><td>140</td><td>108</td><td>94</td><td>90</td>
+              </tr>
+              <tr>
+                <th scope="row">乙</th>
+                <td>115</td><td>205</td><td>218</td><td>202</td><td>185</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
 
         <div class="space-y-2 text-sm">
           <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-sciBlue">
@@ -756,9 +940,14 @@
           </span>
         </div>
 
+        <p id="glucoseQuizSummary" class="text-xs sm:text-sm font-medium text-slate-700"></p>
+
         <div class="flex flex-wrap items-center gap-3">
           <button id="cloudSaveBtn" disabled type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sciBlue text-white text-sm font-semibold hover:bg-sky-700 transition shadow-sm">
             <span id="cloudSaveBtnText">儲存學習紀錄至雲端（Firestore）</span>
+          </button>
+          <button id="downloadRecordBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+            下載學習紀錄
           </button>
           <button id="copyRecordFallbackBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
             免登入備用：複製本次學習紀錄文字
@@ -769,6 +958,18 @@
         <div id="saveResultBox" class="hidden rounded-xl bg-white border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1"></div>
       </div>
     </section>
+
+    <details class="details-end">
+      <summary>關於教學模型與參考資料</summary>
+      <p>本頁圖表與數值皆為教學模擬相對值，不能用於醫療診斷或用藥判斷。模型將血糖變化簡化為進食吸收、細胞呼吸消耗與肝醣轉換，未計入長時間斷食的糖質新生、腎臟排糖、不同食物升糖速度差異與個別體質因素。</p>
+      <p class="sources">
+        <a href="https://openstax.org/books/biology-2e/pages/33-3-homeostasis" target="_blank" rel="noreferrer">恆定與負回饋（OpenStax）</a>
+        <a href="https://openstax.org/books/biology-2e/pages/37-3-regulation-of-body-processes" target="_blank" rel="noreferrer">激素與血糖調節（OpenStax）</a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK560599/" target="_blank" rel="noreferrer">葡萄糖代謝與恆定</a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK526017/" target="_blank" rel="noreferrer">胰島素的代謝作用</a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK537082/" target="_blank" rel="noreferrer">升糖素與血糖維持</a>
+      </p>
+    </details>
 
   </main>
 
@@ -819,11 +1020,62 @@
         q1: { answered: false, value: null, correct: false },
         q2: { answered: false, q2a: null, q2b: [], correct: false }
       };
+      const firstQuizAttempt = { q1: null, q2: null };
+
+      function updateGlucoseSummary() {
+        const summaryEl = document.getElementById('glucoseQuizSummary');
+        if (!summaryEl) return;
+        const count = Number(!!firstQuizAttempt.q1) + Number(!!firstQuizAttempt.q2);
+        const firstCorrect = Number(!!firstQuizAttempt.q1?.correct) + Number(!!firstQuizAttempt.q2?.correct);
+        summaryEl.textContent = `已提交 ${count}／2 題組，第一次答對 ${firstCorrect} 組。`;
+      }
+
+      const sectionNav = document.getElementById('sectionNav');
+      const sectionNavBtns = sectionNav ? Array.from(sectionNav.querySelectorAll('button[data-jump]')) : [];
+      let activeNavId = 'sec1';
+
+      function setActiveSectionNav(id) {
+        activeNavId = id;
+        sectionNavBtns.forEach(btn => {
+          btn.setAttribute('aria-current', String(btn.dataset.jump === id));
+        });
+      }
+
+      function updateSectionNav() {
+        if (!sectionNav) return;
+        const visibleCount = teacherMode ? 6 : maxUnlockedSection;
+        sectionNav.hidden = visibleCount < 2;
+        sectionNavBtns.forEach((btn, idx) => {
+          btn.hidden = idx + 1 > visibleCount;
+        });
+        setActiveSectionNav(activeNavId);
+      }
+
+      sectionNavBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.jump);
+          if (!target || target.classList.contains('hidden-section')) return;
+          setActiveSectionNav(btn.dataset.jump);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const navObserver = new IntersectionObserver(entries => {
+          const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) setActiveSectionNav(visible[0].target.id);
+        }, { rootMargin: '-88px 0px -65% 0px', threshold: 0 });
+        for (let i = 1; i <= 6; i++) {
+          const sec = document.getElementById(`sec${i}`);
+          if (sec) navObserver.observe(sec);
+        }
+      }
 
       function updateProgressUI() {
         const current = teacherMode ? 6 : maxUnlockedSection;
         document.getElementById('progressText').textContent = `${current}/6`;
         document.getElementById('progressBar').style.width = `${(current / 6) * 100}%`;
+        updateSectionNav();
       }
 
       window.unlockSection = function (secNum) {
@@ -1089,6 +1341,40 @@
         });
       }
 
+      const s2InputsWrap = document.getElementById('s2Inputs');
+      const s2OriginalBtn = document.getElementById('s2OriginalBtn');
+      const s2InputEls = s2Labels.map((lbl, idx) => {
+        const wrap = document.createElement('label');
+        wrap.textContent = lbl;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.max = '200';
+        input.step = '1';
+        input.inputMode = 'numeric';
+        input.value = String(s2State.userPoints[idx]);
+        input.setAttribute('aria-label', `${lbl} 預測血糖相對值`);
+        input.addEventListener('input', () => {
+          const n = Number(input.value);
+          if (!Number.isFinite(n)) return;
+          s2State.userPoints[idx] = Math.max(0, Math.min(200, Math.round(n)));
+          drawCanvas2();
+        });
+        input.addEventListener('change', () => {
+          input.value = String(s2State.userPoints[idx]);
+        });
+        wrap.append(input);
+        s2InputsWrap.append(wrap);
+        return input;
+      });
+
+      function syncS2Inputs() {
+        s2InputEls.forEach((el, idx) => {
+          el.value = String(s2State.userPoints[idx]);
+        });
+        if (s2OriginalBtn) s2OriginalBtn.hidden = !firstPrediction;
+      }
+
       function handleS2Pointer(e, isStart) {
         const c = document.getElementById('canvas2');
         const rect = c.getBoundingClientRect();
@@ -1119,6 +1405,7 @@
           const clampedY = Math.max(padT, Math.min(padT + plotH, y));
           const val = ((padT + plotH - clampedY) / plotH) * 200;
           s2State.userPoints[s2State.draggingIdx] = Math.round(val);
+          syncS2Inputs();
           drawCanvas2();
         }
       }
@@ -1136,12 +1423,20 @@
         s2State.showReal = true;
         document.getElementById('s2RealLegend').classList.remove('hidden');
         document.getElementById('s2PostContent').classList.remove('hidden');
+        syncS2Inputs();
         drawCanvas2();
       });
       document.getElementById('s2ResetBtn').addEventListener('click', () => {
         s2State.userPoints = [95, 95, 95, 95, 95];
         s2State.showReal = false;
         document.getElementById('s2RealLegend').classList.add('hidden');
+        syncS2Inputs();
+        drawCanvas2();
+      });
+      s2OriginalBtn.addEventListener('click', () => {
+        if (!firstPrediction) return;
+        s2State.userPoints = [...firstPrediction];
+        syncS2Inputs();
         drawCanvas2();
       });
 
@@ -1561,6 +1856,8 @@
         }
         const isCorrect = sel.value === 'B';
         quizState.q1 = { answered: true, value: sel.value, correct: isCorrect };
+        firstQuizAttempt.q1 ??= { ...quizState.q1 };
+        updateGlucoseSummary();
         if (isCorrect) {
           fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
           fb.innerHTML = '<strong class="text-sciGreen">判斷正確。</strong> 乙在進食後血糖大幅上升，代表小腸吸收（進入量）正常；但後續 3 小時仍降不下來，表示「移出血液」的路徑受阻（胰島素分泌不足或作用失效，無法有效促使血糖轉變成肝醣與細胞利用）。';
@@ -1587,6 +1884,8 @@
         const okB = q2b.length === 2 && q2b.includes('glucagon') && q2b.includes('adrenaline');
         const isCorrect = okA && okB;
         quizState.q2 = { answered: true, q2a: q2a.value, q2b, correct: isCorrect };
+        firstQuizAttempt.q2 ??= { answered: true, q2a: q2a.value, q2b: [...q2b], correct: isCorrect };
+        updateGlucoseSummary();
 
         if (isCorrect) {
           fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
@@ -1647,16 +1946,20 @@
           window.editedFeedback.clear();
           quizState.q1 = { answered:false, value:null, correct:false };
           quizState.q2 = { answered:false, q2a:null, q2b:[], correct:false };
+          firstQuizAttempt.q1 = null;
+          firstQuizAttempt.q2 = null;
           document.querySelectorAll('#sec5 input').forEach(el=>{el.checked=false;});
           for (const id of ['q1Feedback','q2Feedback','s5UnlockWrap']) {
             document.getElementById(id).classList.add('hidden');
           }
           firstPrediction = null;
           document.getElementById('s2ResetBtn').click();
+          updateGlucoseSummary();
         }
         if(Array.isArray(data.prediction) && data.prediction.length===5 && data.prediction.every(Number.isFinite)){
           firstPrediction=[...data.prediction];
           s2State.userPoints=[...firstPrediction];
+          syncS2Inputs();
           drawCanvas2();
         }
         const prev=data.verification_answers || {};
@@ -1709,20 +2012,45 @@
         }
       };
 
-      document.getElementById('copyRecordFallbackBtn').addEventListener('click', () => {
+      function buildGlucoseRecordText() {
         const rec = window.collectLearningRecord();
-        const q1Txt = rec.verification_answers.q1.answered ? (rec.verification_answers.q1.correct ? '答對' : `選 ${rec.verification_answers.q1.value}`) : '未作答';
-        const q2Txt = rec.verification_answers.q2.answered ? (rec.verification_answers.q2.correct ? '答對' : '未全對') : '未作答';
-        const summary = [
+        const fmtQ1 = item => item && item.answered ? (item.correct ? '答對（選 B）' : `選 ${item.value}`) : '未作答';
+        const fmtQ2 = item => item && item.answered ? (item.correct ? '答對' : '未全對') : '未作答';
+        const firstCount = Number(!!firstQuizAttempt.q1) + Number(!!firstQuizAttempt.q2);
+        const firstScore = Number(!!firstQuizAttempt.q1?.correct) + Number(!!firstQuizAttempt.q2?.correct);
+        const lines = [
           `【七年級生物｜血糖的恆定 學習紀錄】`,
           `時間：${new Date().toLocaleString('zh-TW')}`,
-          `模型驗證：題組 1（${q1Txt}）、題組 2（${q2Txt}）`,
+          `學習進度：${teacherMode ? 6 : maxUnlockedSection}/6`,
+          `首次曲線預測（進食前／飯後1h／飯後3h／睡眠4h／睡眠8h）：${rec.prediction ? rec.prediction.join('、') : '未比對'}`,
+          `模型驗證摘要：已提交 ${firstCount}／2 題組，第一次答對 ${firstScore} 組`,
+          `題組 1：初答 ${fmtQ1(firstQuizAttempt.q1)}｜最近提交 ${fmtQ1(rec.verification_answers.q1)}`,
+          `題組 2：初答 ${fmtQ2(firstQuizAttempt.q2)}｜最近提交 ${fmtQ2(rec.verification_answers.q2)}`,
           `想法修正：${rec.reflection_shifts.length ? rec.reflection_shifts.join('；') : '未勾選'}`,
           `下一個問題：${rec.curiosity_question || '無'}`,
           `操作除錯：${rec.ux_feedback.stuck_sections.length ? rec.ux_feedback.stuck_sections.join('、') : '未勾選'}${rec.ux_feedback.suggestion ? '｜建議：' + rec.ux_feedback.suggestion : ''}`
-        ].join('\n');
+        ];
+        return lines.join('\r\n');
+      }
 
-        window.copyTextToClipboard(summary);
+      function downloadGlucoseRecord() {
+        const blob = new Blob(['\uFEFF' + buildGlucoseRecordText()], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '血糖的恆定_學習紀錄.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        window.showToast('已下載學習紀錄檔案');
+      }
+
+      document.getElementById('downloadRecordBtn').addEventListener('click', downloadGlucoseRecord);
+      document.getElementById('saveTop').addEventListener('click', downloadGlucoseRecord);
+
+      document.getElementById('copyRecordFallbackBtn').addEventListener('click', () => {
+        window.copyTextToClipboard(buildGlucoseRecordText());
         window.showToast('已複製本次學習紀錄文字');
       });
 
@@ -1775,6 +2103,9 @@
       window.onload = function () {
         updateS1Metrics();
         updateS3Emergency(false);
+        updateGlucoseSummary();
+        updateProgressUI();
+        syncS2Inputs();
         resizeAllCanvases();
         animate();
       };

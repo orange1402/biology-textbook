@@ -17,9 +17,10 @@
   style.textContent = `
     html{scroll-behavior:auto}
     body>header,body>header+div,main>:not(.reading-section),main .next,
-    #s5UnlockWrap,button[onclick^="unlockSection"],
+    #sectionNav,#s5UnlockWrap,button[onclick^="unlockSection"],
     #sec6>:not(#extraQuestions){display:none!important}
     main>.reading-section{margin-top:0!important}
+    mark.reading-hit{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:4px}
     #readingBar{position:sticky;top:0;z-index:50;border-bottom:1px solid #dae5ed;background:white;color:#243e56;font-size:14px;line-height:1.55}
     #readingBar>div{display:flex;align-items:center;gap:18px;margin:auto;max-width:896px;padding:10px 16px}
     #readingBar a{font-weight:600;text-decoration:none;color:#036ca6;white-space:nowrap}
@@ -47,16 +48,54 @@
   const toggle = $('teacherModeToggle')
   toggle.checked = true
   toggle.dispatchEvent(new Event('change'))
-  if (section === 'sec3' && $('effects') && ['肌肉收縮','發抖','肌肉'].includes(word)) {
-    $('effects').querySelectorAll('button')[2].click()
+  if (section === 'sec3' && $('effects')) {
+    if (['排汗','排汗量'].includes(word)) $('effects').querySelectorAll('button')[1].click()
+    else if (['肌肉收縮','發抖','肌肉'].includes(word)) $('effects').querySelectorAll('button')[2].click()
   }
   if (section === 'extension' && ['退燒','血管擴張'].includes(word)) {
     $('phases').querySelectorAll('button')[1].click()
   }
+
+  function highlightWord(root, term) {
+    if (!term) return []
+    const skip = new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','SVG','CANVAS','MARK'])
+    const nodes = []
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement
+      if (!parent || skip.has(parent.tagName)) continue
+      if (parent.closest('[hidden],.hidden,.hidden-section')) continue
+      if (node.nodeValue && node.nodeValue.includes(term)) nodes.push(node)
+    }
+    const hits = []
+    for (const node of nodes) {
+      const parts = node.nodeValue.split(term)
+      if (parts.length < 2) continue
+      const frag = document.createDocumentFragment()
+      parts.forEach((part, idx) => {
+        if (part) frag.append(document.createTextNode(part))
+        if (idx < parts.length - 1) {
+          const mark = document.createElement('mark')
+          mark.className = 'reading-hit'
+          mark.textContent = term
+          frag.append(mark)
+          hits.push(mark)
+        }
+      })
+      node.replaceWith(frag)
+    }
+    return hits
+  }
+
+  const hits = highlightWord(target, word)
   const anchor = $(params.get('at'))
-  if (anchor && target.contains(anchor)) {
+  const scrollTarget = (anchor && target.contains(anchor)) ? anchor : hits[0]
+  if (scrollTarget) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      window.scrollBy(0, anchor.getBoundingClientRect().top - bar.offsetHeight - 12)
+      const rect = scrollTarget.getBoundingClientRect()
+      if (rect.width || rect.height) {
+        window.scrollBy(0, rect.top - bar.offsetHeight - 16)
+      }
     }))
   }
 })()
