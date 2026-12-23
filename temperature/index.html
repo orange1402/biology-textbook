@@ -42,8 +42,13 @@ header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdro
 .row,.actions{justify-content:space-between}
 header .wrap{min-height:56px;padding-block:9px}
 header .cluster{gap:11px}
-.grade,.step b{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;line-height:1.6}
-.grade{border:1px solid var(--line);background:#f1f5f9;border-radius:6px;padding:1px 8px;color:#334155}
+.home-link,.step b{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;line-height:1.6}
+.home-link{border:1px solid var(--line);background:#f1f5f9;border-radius:6px;padding:1px 8px;color:var(--deep);text-decoration:none;white-space:nowrap}
+.home-link:hover{background:#e8f4fc;border-color:#7dc6eb}
+#sectionNav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;margin-bottom:20px;background:white;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 2px #0f172a0a}
+#sectionNav button{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:#475569;font-size:12px;font-weight:600;white-space:nowrap}
+#sectionNav button:hover{border-color:#7dc6eb;background:var(--ice);color:var(--deep)}
+#sectionNav button[aria-current="true"]{background:#e0f2fe;border-color:var(--blue);color:var(--deep)}
 .version,.mini,header .small,.switch{font-size:12px;color:var(--muted);font-weight:500}
 .version{color:#7b8ca3}
 .track{background:#e2e8f0;border-radius:12px;overflow:hidden;width:96px;height:8px}
@@ -159,10 +164,10 @@ details.data{font-size:13px}
  .fields{grid-template-columns:1fr 1fr}.legend{font-size:12px;gap:5px 10px}
  .info{font-size:12px}.switch{padding-left:7px}.mini{gap:5px}
 }
-@media(max-width:354px){.grade{display:none}.track{display:none}html{scroll-padding-top:90px}}
-@media(max-width:380px){.track{width:32px}.grade{padding-inline:4px}header .cluster{gap:4px}.switch{padding-left:4px}.wrap{padding-inline:8px}section,.extension{padding:12px}.lab{padding:10px}}
+@media(max-width:354px){.track{display:none}html{scroll-padding-top:90px}}
+@media(max-width:380px){.track{width:32px}.home-link{padding-inline:5px}header .cluster{gap:4px}.switch{padding-left:4px}.wrap{padding-inline:8px}section,.extension{padding:12px}.lab{padding:10px}}
 @media(max-width:550px){
- header .grade,.track{display:none}header .cluster{gap:5px}
+ .track{display:none}header .cluster{gap:5px}
  header .account{padding:6px}header .switch{padding-left:5px}
 }
 @media(max-width:375px){header .switch i{display:none}header .switch input{position:static;opacity:1;margin:0;width:14px;height:14px}}
@@ -172,7 +177,7 @@ details.data{font-size:13px}
 <body>
 <header>
   <div class="wrap row">
-    <div class="cluster"><span class="grade">七年級生物</span><h1>體溫的恆定 <span class="version">v0.1</span></h1></div>
+    <div class="cluster"><a class="home-link" href="../index.html">← 首頁</a><h1>體溫的恆定 <span class="version">v0.1</span></h1></div>
     <div class="cluster">
       <div class="cluster mini"><span class="progressLabel">進度</span><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite">1/6</b></div>
       <label class="switch"><input type="checkbox" id="teacherModeToggle"><i></i>全展開</label>
@@ -184,7 +189,6 @@ details.data{font-size:13px}
   </div>
 </header>
 <div class="wrap info">
-  <a href="../index.html" style="color:var(--deep);margin-right:8px;white-space:nowrap">← 首頁</a>
   <span id="session" role="status">可直接閱讀。登入後可儲存個人進度。</span>
   <button id="retryCloud" hidden>重試</button><button id="resume" hidden></button>
 </div>
@@ -198,6 +202,15 @@ details.data{font-size:13px}
 </dialog>
 <noscript>請開啟 JavaScript 才能操作模型。</noscript>
 <main class="wrap">
+<nav id="sectionNav" aria-label="單元區塊導覽" hidden>
+  <button type="button" data-jump="sec1">1 熱量收支</button>
+  <button type="button" data-jump="sec2">2 運動與流汗</button>
+  <button type="button" data-jump="sec3">3 體溫調節</button>
+  <button type="button" data-jump="sec4">4 動物與代價</button>
+  <button type="button" data-jump="sec5">5 模型驗證</button>
+  <button type="button" data-jump="sec6">6 回饋存檔</button>
+  <button type="button" data-jump="extension">選讀</button>
+</nav>
 <section id="sec1">
   <div class="step"><b>1</b>熱量的收支</div>
   <h2>棉被會讓石頭變暖嗎？</h2>
@@ -536,6 +549,41 @@ function nextReady(section, yes = true) {
   next.dataset.ready = String(yes);
   next.hidden = !(yes || preview || section < unlocked);
 }
+const sectionNav = $('sectionNav');
+const sectionNavBtns = sectionNav ? [...sectionNav.querySelectorAll('button[data-jump]')] : [];
+let activeNavId = 'sec1';
+function setActiveSectionNav(id) {
+  activeNavId = id;
+  for (const btn of sectionNavBtns) btn.setAttribute('aria-current', String(btn.dataset.jump === id));
+}
+function updateSectionNav(current) {
+  if (!sectionNav) return;
+  sectionNav.hidden = current < 2;
+  sectionNavBtns.forEach(btn => {
+    const id = btn.dataset.jump;
+    btn.hidden = id === 'extension' ? current < 6 : Number(id.slice(3)) > current;
+  });
+  setActiveSectionNav(activeNavId);
+}
+for (const btn of sectionNavBtns) {
+  btn.onclick = () => {
+    const id = btn.dataset.jump;
+    const target = $(id);
+    if (!target || target.hidden) return;
+    if (id === 'extension') target.open = true;
+    setActiveSectionNav(id);
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+}
+if ('IntersectionObserver' in window) {
+  const navObserver = new IntersectionObserver(entries => {
+    const seen = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (seen.length) setActiveSectionNav(seen[0].target.id);
+  }, {rootMargin:'-80px 0px -65% 0px', threshold:0});
+  for (const id of ['sec1','sec2','sec3','sec4','sec5','sec6','extension']) {
+    if ($(id)) navObserver.observe($(id));
+  }
+}
 function progress() {
   const current = preview ? 6 : unlocked;
   put('progressText', current + '/6');
@@ -548,6 +596,7 @@ function progress() {
     }
   }
   visible('extension', current === 6);
+  updateSectionNav(current);
 }
 document.querySelectorAll('[data-next]').forEach(button => {
   button.onclick = () => {
@@ -607,16 +656,36 @@ function check(id, title, labels, correct, retry, done) {
 
 // 圖表依容器寬度重繪。圖面、數值表和游標都取自同一組資料。
 const charts = new Map();
+const chartWidths = new WeakMap();
+const pendingRender = new Set();
+let renderScheduled = false;
+function flushCharts() {
+  renderScheduled = false;
+  for (const el of pendingRender) {
+    if (el.clientWidth && charts.has(el)) render(el, charts.get(el));
+  }
+  pendingRender.clear();
+}
 const observer = new ResizeObserver(entries => {
   for (const {target, contentRect} of entries) {
-    if (contentRect.width && charts.has(target)) render(target, charts.get(target));
+    const width = Math.round(contentRect.width);
+    if (!width || !charts.has(target) || chartWidths.get(target) === width) continue;
+    chartWidths.set(target, width);
+    pendingRender.add(target);
+  }
+  if (pendingRender.size && !renderScheduled) {
+    renderScheduled = true;
+    requestAnimationFrame(flushCharts);
   }
 });
 function plot(id, config) {
   const el = $(id);
   if (!charts.has(el)) observer.observe(el);
   charts.set(el, config);
-  if (el.clientWidth) render(el, config);
+  if (el.clientWidth) {
+    chartWidths.set(el, Math.round(el.clientWidth));
+    render(el, config);
+  }
 }
 function render(el, c) {
   const w = Math.max(200, el.clientWidth), h = c.height || (w < 480 ? 200 : 238);
