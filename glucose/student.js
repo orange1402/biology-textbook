@@ -3,6 +3,8 @@ import {watch,login,logout,read,write,now,year,ready,memberPath,invitePath,answe
 const $=id=>document.getElementById(id)
 const unit='7a-blood-sugar'
 const token=new URLSearchParams(location.hash.slice(1)).get('join')
+let freshStart=!token && new URLSearchParams(location.search).has('start')
+let confirmReplace=false
 const session=s=>$('session').textContent=s
 let current=null, target=null, roster=null, invitation=null, saveAfterLogin=false
 let requested=false
@@ -170,8 +172,9 @@ async function start(user){
     const work=roster?snapshot?.work:snapshot
     if(user!==current)return
     classSaved=!!(roster && snapshot)
-    if(work)window.applyLoadedRecord(work)
-    session(label+(roster?'　已鎖定，若有誤請通知老師。':'　紀錄僅供自己查看。'))
+    confirmReplace=!!work && freshStart
+    if(work && !freshStart)window.applyLoadedRecord(work)
+    session(label+(confirmReplace?'　從頭學習中，原紀錄仍保留。':roster?'　已鎖定，若有誤請通知老師。':'　紀錄僅供自己查看。'))
     $('cloudStatusBadge').textContent=label
     $('cloudSaveBtnText').textContent=roster?'儲存本次班級作答':'儲存個人學習紀錄'
     if(roster && !classSaved){
@@ -223,7 +226,13 @@ async function save(){
     if(roster && !complete(work)){
       notice('請先各按一次「提交題組 1」與「提交題組 2」，再儲存班級作答。');return
     }
+    if(confirmReplace && !confirm('要用本頁作答取代原有的血糖紀錄嗎？'))return
     await storeWork(work)
+    if(freshStart){
+      freshStart=confirmReplace=false
+      cleanURL()
+      session($('cloudStatusBadge').textContent+'　已儲存本次作答。')
+    }
     const message=(roster?'已儲存班級作答':'已儲存個人紀錄')+'　'+new Date().toLocaleTimeString('zh-TW')
     if(roster)status(message)
     notice(message);window.showToast(message)

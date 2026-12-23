@@ -1,45 +1,36 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>七年級生物互動教科書</title>
-<meta name="description" content="從睡醒和跑步的經驗出發，預測血糖變化、比較不同濕度的散熱，探討人體如何維持血糖與體溫的恆定。">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f9fc;color:#102f46;font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-main{max-width:920px;margin:auto;padding:clamp(32px,8vh,96px) 22px}
-h1,h2,p{margin:0}h1{font-size:clamp(24px,4.4vw,36px);line-height:1.45;letter-spacing:.025em}
-h1::before{content:"";display:inline-block;background:#0284c7;width:6px;height:1em;vertical-align:-.1em;border-radius:2px;margin-right:.48em}
-article{margin:30px 0 20px;border:1px solid #d7e3ef;border-radius:20px;overflow:hidden;background:white;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 12px 34px #10385608}
-section{padding:clamp(24px,4vw,38px);display:flex;flex-direction:column;align-items:flex-start}section+section{border-left:1px solid #d7e3ef}small{color:#036894;font-size:14px;font-weight:bold}
-h2{font-size:clamp(28px,5vw,40px);line-height:1.4;margin:8px 0 16px}
-p{color:#39546a;flex:1}a{display:inline-flex;align-items:center;gap:32px;background:#036da7;color:#fff;border-radius:10px;font-weight:bold;text-decoration:none;padding:10px 21px;margin-top:26px}
-a:hover{background:#075786}a:focus-visible{outline:3px solid #be5519;outline-offset:4px}
-section:last-child{background:#f5fbff}
-section:last-child a{background:#07667c}section:last-child a:hover{background:#055167}
-.note{font-size:14px;color:#51687b;margin-top:14px}
-@media(max-width:630px){article{display:flex;flex-direction:column;margin-top:22px}section+section{border-left:0;border-top:1px solid #d7e3ef}section{padding:22px}main{padding:36px 17px}a{margin-top:19px}h2{margin:5px 0 10px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>七年級生物互動教科書</title>
+  <meta name="description" content="從睡眠中的血糖，到棉被下的體溫，動手預測、比較資料，找出身體維持穩定的方法。">
+  <link rel="stylesheet" href="./shared/library.css">
+  <script defer src="./shared/catalog.js"></script>
+  <script defer src="./shared/library.js"></script>
 </head>
-<body>
-<main>
-<h1>七年級生物互動教科書</h1>
-<article>
-<section>
-<small>人體的恆定與調節　／　v0.4.1</small>
-<h2>血糖的恆定</h2>
-<p>睡了一整晚，沒吃東西，細胞還在用葡萄糖。那麼，早上醒來時，血液裡的葡萄糖是從哪裡來的？</p>
-<a href="./glucose/">進入血糖單元 <span aria-hidden="true">→</span></a>
-<div class="note">可直接閱讀，Google 登入後可儲存作答。</div>
-</section>
-<section>
-<small>人體的恆定與調節　／　v1.4</small>
-<h2>體溫的恆定</h2>
-<p>兩天都跑了 800 公尺，流的汗也一樣多。空氣比較潮濕的那一天，汗水帶走的熱會一樣多嗎？</p>
-<a href="./temperature/">進入體溫單元 <span aria-hidden="true">→</span></a>
-<div class="note">可直接閱讀，Google 登入後可儲存個人進度。</div>
-</section>
-</article>
-</main>
-</body></html>
+<body data-page="home">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./index.html">七年級生物互動教科書</a>
+      <nav aria-label="主選單">
+        <a href="./index.html" aria-current="page">學習單元</a>
+        <a href="./glossary.html">科學詞彙索引</a>
+      </nav>
+      <div id="account"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>學習單元</h1>
+      <label class="search"><input id="search" type="search" aria-label="搜尋單元或科學詞彙" placeholder="搜尋單元或科學詞彙" maxlength="60" autocomplete="off"></label>
+    </div>
+    <p id="notice" role="status"></p>
+    <aside id="recent" aria-label="繼續上次的學習" hidden></aside>
+    <div id="lessons"></div>
+    <section id="matches" hidden aria-label="科學詞彙搜尋結果"></section>
+    <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a></noscript>
+  </main>
+</body>
+</html>

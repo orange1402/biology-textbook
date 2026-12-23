@@ -24,6 +24,7 @@ function compatible(d) {
 }
 
 export function connect(collect, restore, initial, toast) {
+  const mode = new URLSearchParams(location.search)
   let user = null, revision = 0, baseline = initial, busy = true, ready = false
   let saveOnLogin = false, confirmReplace = false
   const dirty = () => JSON.stringify(collect()) !== baseline
@@ -72,7 +73,15 @@ export function connect(collect, restore, initial, toast) {
       if (data && !compatible(data)) throw Error('雲端紀錄格式不相容，已暫停儲存。')
       revision = data?.revision || 0
       confirmReplace = false
-      if (data && dirty()) {
+      if (data && mode.has('start')) {
+        confirmReplace = true
+        session('從頭學習中，原紀錄仍保留。')
+        $('resume').textContent = '回到存檔'
+        $('resume').hidden = false
+        $('resume').onclick = () => {
+          if (!dirty() || confirm('回到存檔會清除本頁尚未儲存的作答。確定要繼續嗎？')) location.href = './index.html?resume=1'
+        }
+      } else if (data && dirty()) {
         if (await choose(data) === 'load') {
           location.reload()
           return
@@ -93,13 +102,17 @@ export function connect(collect, restore, initial, toast) {
         $('resume').hidden = data.section === 1
         $('resume').onclick = () => $('sec' + data.section).scrollIntoView({block:'start'})
         $('cloudResult').textContent = '已載入上次的個人紀錄。'
+        if (mode.has('resume') && data.section > 1) {
+          // 前面區段的圖表在展開後才依寬度繪製，等高度確定再定位。
+          requestAnimationFrame(() => requestAnimationFrame(() => $('resume').click()))
+        }
       } else {
         session('已登入。按「雲端儲存」可保留個人進度。')
         $('cloudResult').textContent = ''
       }
       ready = true
       controls(false)
-      if (requested && !data) await save()
+      if (requested && (!data || mode.has('start'))) await save()
     } catch (e) {
       ready = false
       session('個人紀錄讀取失敗，已暫停雲端儲存。')
@@ -136,6 +149,10 @@ export function connect(collect, restore, initial, toast) {
       await write(path, {...work,unit_id:unit,version,revision:revision+1,savedAt:now()})
       revision++
       confirmReplace = false
+      if (mode.has('start')) {
+        mode.delete('start')
+        history.replaceState(null, '', location.pathname)
+      }
       baseline = JSON.stringify(work)
       $('resume').hidden = true
       const message = dirty() ? '已儲存，但剛才的新變更仍需再存一次。' :

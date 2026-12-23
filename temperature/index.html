@@ -184,6 +184,7 @@ details.data{font-size:13px}
   </div>
 </header>
 <div class="wrap info">
+  <a href="../index.html" style="color:var(--deep);margin-right:8px;white-space:nowrap">← 首頁</a>
   <span id="session" role="status">可直接閱讀。登入後可儲存個人進度。</span>
   <button id="retryCloud" hidden>重試</button><button id="resume" hidden></button>
 </div>
@@ -1136,9 +1137,9 @@ if (location.protocol==='file:') {
   visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
   put('session','本機檔案可下載作答紀錄。請從網站開啟，才能使用 Google 登入。');
   put('privacyHint','作答只留在本頁。請勿填寫姓名、信箱等個人資料。');
-} else {
+} else if (!new URLSearchParams(location.search).has('read')) {
   const initial=JSON.stringify(collectLesson());
-  import('./student.js').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
+  import('./student.js?v=0.1.1').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
     put('session','暫時無法連線至登入服務。仍可作答或下載紀錄。');
     visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
     visible('retryCloud');
@@ -1148,5 +1149,6 @@ if (location.protocol==='file:') {
   });
 }
 </script>
+<script src="../shared/reading.js"></script>
 </body>
 </html>
