@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <title>七年級生物互動教科書</title>
   <meta name="description" content="從睡眠中的血糖，到棉被下的體溫，動手預測、比較資料，找出身體維持穩定的方法。">
-  <link rel="stylesheet" href="./shared/library.css">
-  <script defer src="./shared/catalog.js"></script>
-  <script defer src="./shared/library.js"></script>
+  <link rel="stylesheet" href="./shared/library.css?v=2">
+  <script defer src="./shared/catalog.js?v=2"></script>
+  <script defer src="./shared/library.js?v=2"></script>
 </head>
 <body data-page="home">
   <header>
@@ -27,9 +27,19 @@
       <label class="search"><input id="search" type="search" aria-label="搜尋單元或科學詞彙" placeholder="搜尋單元或科學詞彙" maxlength="60" autocomplete="off"></label>
     </div>
     <p id="notice" role="status"></p>
-    <aside id="recent" aria-label="繼續上次的學習" hidden></aside>
     <div id="lessons"></div>
     <section id="matches" hidden aria-label="科學詞彙搜尋結果"></section>
+    <section id="constellation" aria-labelledby="skyTitle" hidden>
+      <h2 id="skyTitle">知識星空圖</h2>
+      <div id="sky" role="group" aria-label="選擇單元或比較兩個單元"></div>
+      <div class="sky-panel">
+        <div id="skyDetail" aria-live="polite" aria-atomic="true"></div>
+        <details id="concepts">
+          <summary>相關概念</summary>
+          <div class="connections"></div>
+        </details>
+      </div>
+    </section>
     <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a></noscript>
   </main>
 </body>

@@ -1668,7 +1668,7 @@
           mark('q2a',[prev.q2.q2a]); mark('q2b',prev.q2.q2b); document.getElementById('q2Submit').click();
         }
         const complete = quizState.q1.answered && quizState.q2.answered;
-        const resume = !replaceDraft && new URLSearchParams(location.search).has('resume');
+        const resume = !replaceDraft && new URLSearchParams(location.search).get('resume');
         const destination = complete ? 6 : (replaceDraft || quizState.q1.answered || quizState.q2.answered) ? 5 : firstPrediction ? 2 : 1;
         if(complete || replaceDraft || resume) {
           maxUnlockedSection=replaceDraft ? destination : Math.max(maxUnlockedSection, destination);
@@ -1677,7 +1677,7 @@
           }
           updateProgressUI(); resizeAllCanvases();
           if(resume && destination > 1) {
-            const section = document.getElementById('sec'+destination);
+            const section = document.getElementById('sec'+(complete && resume === 'review' ? 5 : destination));
             const top = section.getBoundingClientRect().top - document.querySelector('header').offsetHeight - 12;
             window.scrollBy({top,behavior:'instant'});
           }

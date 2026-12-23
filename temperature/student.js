@@ -102,9 +102,15 @@ export function connect(collect, restore, initial, toast) {
         $('resume').hidden = data.section === 1
         $('resume').onclick = () => $('sec' + data.section).scrollIntoView({block:'start'})
         $('cloudResult').textContent = '已載入上次的個人紀錄。'
-        if (mode.has('resume') && data.section > 1) {
+        const review = mode.get('resume') === 'review' && [1,2].every(n => data.quiz.submitted.includes(n))
+        if (review && data.section < 5 && !$('teacherModeToggle').checked) {
+          // 全展開時提交的題組仍能回顧，保留原本的解鎖區段。
+          $('teacherModeToggle').click()
+        }
+        if (mode.has('resume') && (review || data.section > 1)) {
           // 前面區段的圖表在展開後才依寬度繪製，等高度確定再定位。
-          requestAnimationFrame(() => requestAnimationFrame(() => $('resume').click()))
+          const section = review ? 5 : data.section
+          requestAnimationFrame(() => requestAnimationFrame(() => $('sec' + section).scrollIntoView({block:'start'})))
         }
       } else {
         session('已登入。按「雲端儲存」可保留個人進度。')

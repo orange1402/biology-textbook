@@ -1,5 +1,5 @@
 (() => {
-  const {units, terms, related} = biologyCatalog
+  const {units, terms, comparison} = biologyCatalog
   const home = document.body.dataset.page === 'home'
   const $ = id => document.getElementById(id)
   const el = (tag, cls, text) => {
@@ -17,36 +17,108 @@
   const glossary = word => './glossary.html#q=' + encodeURIComponent(word)
   const normalize = s => s.normalize('NFKC').replace(/\s/g, '').toLowerCase()
   const search = $('search')
-  const params = new URLSearchParams(location.hash.slice(1))
-  search.value = (params.get('q') || '').slice(0, 60)
   const initials = [...new Set(terms.map(t => t.initial))]
-  let initial = !home && !search.value && initials.includes(params.get('initial')) ? params.get('initial') : ''
+  let initial = ''
+  function loadSearch() {
+    const params = new URLSearchParams(location.hash.slice(1))
+    search.value = (params.get('q') || '').slice(0, 60)
+    initial = !home && !search.value && initials.includes(params.get('initial')) ? params.get('initial') : ''
+    render()
+  }
 
-  function unitCard(key, index) {
+  const cards = new Map()
+  let selected = null
+  function unitCard(key) {
     const unit = units[key]
     const card = el('article', 'lesson ' + key)
-    const num = el('span', 'number', String(index + 1).padStart(2,'0'))
-    num.setAttribute('aria-hidden','true')
     const topic = el('div', 'topic')
-    topic.append(el('h2', '', unit.title), el('p', '', unit.question))
+    const badge = el('span', 'status')
+    badge.setAttribute('role','status')
+    topic.append(el('h2', '', unit.title), badge)
+    const footer = el('div', 'lesson-footer')
+    const info = el('div', 'position')
     const enter = link(lesson(key), '進入學習', 'primary arrow')
-    enter.setAttribute('aria-label', '進入學習，' + unit.title)
-    const detail = el('details', 'related')
-    detail.append(el('summary', '', '相關概念'))
-    const links = el('div', 'connections')
-    const neighbours = new Set()
-    for (const [name, question] of related) {
-      const term = terms.find(t => t.name === name)
-      if (!term?.uses.some(use => use.unit === key)) continue
-      for (const use of term.uses) if (use.unit !== key) neighbours.add(use.unit)
+    footer.append(info, enter)
+    card.append(topic, el('p', 'question', unit.question), footer)
+    cards.set(key, {card, badge, info, enter, words: normalize(unit.title + unit.question)})
+    $('lessons').append(card)
+  }
+
+  function setProgress(key, progress) {
+    const item = cards.get(key)
+    const {state, label, detail, action, query = '', time} = progress
+    item.progress = progress
+    item.card.dataset.state = state
+    item.badge.textContent = label
+    item.info.textContent = detail
+    if (Number.isFinite(time)) {
+      item.info.append(el('small', 'saved', '上次儲存 ' + new Date(time).toLocaleDateString('zh-TW')))
+    }
+    item.enter.href = lesson(key) + query
+    item.enter.textContent = action
+    item.enter.setAttribute('aria-label', action + '，' + units[key].title)
+    if (key === selected) showDetail()
+  }
+
+  function showDetail() {
+    const box = $('skyDetail')
+    const text = el('div')
+    box.replaceChildren(text)
+    $('concepts').hidden = !!selected
+    if (!selected) {
+      text.append(el('div', 'sky-label', '跨單元問題'), el('p', '', comparison.question))
+      return
+    }
+    const {enter,progress} = cards.get(selected)
+    const {label,detail,section,action} = progress
+    const unit = units[selected]
+    text.append(el('div', 'sky-label', [unit.title,label,detail].join(' · ')),
+      el('p','', unit.prompts[section] || unit.question))
+    const go = link(enter.href, action, 'sky-action arrow')
+    go.setAttribute('aria-label', enter.getAttribute('aria-label'))
+    box.append(go)
+  }
+
+  function selectStar(key) {
+    selected = key
+    for (const [id, item] of cards) {
+      item.card.classList.toggle('selected', id === key)
+    }
+    for (const button of $('sky').children) {
+      button.setAttribute('aria-pressed', String(button.value === (key || '')))
+    }
+    showDetail()
+  }
+
+  function buildSky() {
+    const sky = $('sky')
+    const star = key => {
+      const button = el('button', 'star ' + key)
+      button.value = key
+      button.setAttribute('aria-controls','skyDetail')
+      const light = el('span', 'glow')
+      light.setAttribute('aria-hidden','true')
+      button.append(light, el('span','star-title',units[key].title))
+      button.onclick = () => selectStar(key)
+      return button
+    }
+    const compare = el('button', 'compare')
+    compare.append(el('span','','比較'))
+    compare.setAttribute('aria-label','比較兩個單元，查看共同概念')
+    compare.setAttribute('aria-controls','skyDetail concepts')
+    compare.onclick = () => {
+      const open = !!selected || !$('concepts').open
+      selectStar(null)
+      $('concepts').open = open
+    }
+    const [left,right] = comparison.pair
+    sky.append(star(left),compare,star(right))
+    for (const [name, question] of comparison.related) {
       const a = link(glossary(name), '', 'connection arrow')
       a.append(el('strong', '', name), el('span', '', question))
-      links.append(a)
+      $('concepts').querySelector('.connections').append(a)
     }
-    for (const other of neighbours) links.append(link(lesson(other), '相關單元　' + units[other].title, 'sibling arrow'))
-    detail.append(links)
-    card.append(num, topic, enter, detail)
-    return card
+    selectStar(null)
   }
 
   function termRow(term, open) {
@@ -87,13 +159,14 @@
     return row
   }
 
-  const cards = []
+  const guest = {state:'guest', label:'自由閱讀', detail:'從第 1 區開始', action:'開始學習', section:1}
+  const unavailable = {state:'unavailable', label:'紀錄暫時無法讀取', detail:'可直接閱讀', action:'進入學習'}
   if (home) {
-    Object.keys(units).forEach((key, i) => {
-      const card = unitCard(key, i)
-      cards.push([card, normalize(units[key].title + units[key].question)])
-      $('lessons').append(card)
-    })
+    for (const key of Object.keys(units)) {
+      unitCard(key)
+      setProgress(key,guest)
+    }
+    buildSky()
   } else {
     for (const value of ['', ...initials]) {
       const button = el('button', '', value || '全部')
@@ -112,19 +185,19 @@
     const filter = q ? 'q=' + encodeURIComponent(search.value.trim()) : initial ? 'initial=' + encodeURIComponent(initial) : ''
     history.replaceState(null, '', location.pathname + location.search + (filter ? '#' + filter : ''))
     let visibleUnits = 0
-    for (const [card, words] of cards) {
+    for (const {card, words} of cards.values()) {
       card.hidden = !words.includes(q)
       if (!card.hidden) visibleUnits++
     }
-    if (home) $('recent').hidden = !!q || !$('recent').childElementCount
+    if (home) $('constellation').hidden = !!q
     else for (const b of $('initials').children) b.setAttribute('aria-pressed', String(b.value === initial))
     const out = $('matches')
     out.replaceChildren()
     out.hidden = home && !q
     if (out.hidden) return
     const found = terms.filter(t => (!initial || t.initial === initial) &&
-      (!q || t.initial === q || [t.name, t.alias].some(word => word && normalize(word).includes(q))))
-    const exact = t => [t.name, t.alias].some(word => word && normalize(word) === q)
+      (!q || t.initial === q || t.searchWords.some(word => normalize(word).includes(q))))
+    const exact = t => t.searchWords.some(word => normalize(word) === q)
     if (q) found.sort((a, b) => Number(exact(b)) - Number(exact(a)))
     if (q || initial) {
       const status = el('p', 'count')
@@ -152,27 +225,45 @@
     }
   }
   search.oninput = () => { initial = ''; render() }
-  render()
+  window.addEventListener('hashchange', loadSearch)
+  loadSearch()
 
-  // 和血糖學生頁選用相同的學年度、班級與個人紀錄。首頁不建立或更新存檔。
-  async function latestRecord(api, uid, key) {
+  // 只讀取已儲存的進度。提交題組和答對題目分開判斷。
+  async function readProgress(api, uid, key) {
     const unit = units[key]
-    let data, source = '個人紀錄'
+    let data, roster
     if (key === 'glucose' && await api.ready()) {
-      const roster = await api.read(api.memberPath(api.year(), uid))
-      if (roster) {
-        data = (await api.read(api.answers(roster.school, roster.group, unit.id) + '/' + uid))?.work
-        source = data ? '班級紀錄' : '可沿用的自學紀錄'
-      }
+      roster = await api.read(api.memberPath(api.year(), uid))
+      if (roster) data = (await api.read(api.answers(roster.school, roster.group, unit.id) + '/' + uid))?.work
     }
+    const personalOnly = roster && !data
     data ??= await api.read(api.selfPath(uid, unit.id))
-    if (!data || (data.unit_id && data.unit_id !== unit.id)) return
+    if (!data) return {...guest, state:'empty', label:'尚無紀錄'}
+    if (data.unit_id && data.unit_id !== unit.id) return unavailable
     const time = data.savedAt?.toMillis?.() ?? Date.parse(data.updated_at)
-    if (!Number.isFinite(time)) return
-    if (key === 'temperature' && Number.isInteger(data.section) && data.section >= 1 && data.section <= 6) {
-      source = '第 ' + data.section + ' 區'
+    if (personalOnly) {
+      return {state:'offer', label:'有自學紀錄', detail:'尚未提交班級作答', action:'查看紀錄', time}
     }
-    return {key, source, time}
+    let count, section, detail
+    if (key === 'temperature') {
+      if (!Number.isInteger(data.section) || data.section < 1 || data.section > 6 ||
+          !Array.isArray(data.quiz?.submitted)) return unavailable
+      count = [1,2].filter(n => data.quiz.submitted.includes(n)).length
+      section = data.section
+      detail = '上次存到第 ' + section + ' 區'
+    } else {
+      const answers = data.verification_answers
+      count = [answers?.q1, answers?.q2].filter(q => q?.answered === true).length
+      const predicted = Array.isArray(data.prediction) && data.prediction.length === 5 && data.prediction.every(Number.isFinite)
+      section = count ? 5 : predicted ? 2 : 1
+      detail = predicted ? '已儲存預測曲線' : '已儲存個人紀錄'
+    }
+    if (count === 2) {
+      return {state:'submitted', label:'題組已提交', detail:roster ? '第 5 區 · 班級作答' : '第 5 區 · 驗證題組',
+        action:'回顧作答', section:5, query:'?resume=review', time}
+    }
+    if (count === 1) detail = '已提交 1／2 組題目'
+    return {state:'working', label:'進行中', detail, action:'繼續學習', section, query:'?resume=1', time}
   }
   async function account() {
     const api = await import('./cloud.js?v=0.4.1')
@@ -192,21 +283,13 @@
         catch (e) { $('notice').textContent = api.explain(e); button.disabled = false }
       }
       if (!home) return
-      const recent = $('recent')
-      recent.hidden = true
-      recent.replaceChildren()
-      if (!user) return
-      const records = await Promise.allSettled(Object.keys(units).map(key => latestRecord(api, user.uid, key)))
-      if (token !== generation) return
-      if (records.some(r => r.status === 'rejected')) $('notice').textContent = '部分學習紀錄暫時無法讀取，仍可進入單元。'
-      const latest = records.map(r => r.value).filter(Boolean).sort((a,b) => b.time - a.time)[0]
-      if (!latest) return
-      const {key, source, time} = latest
-      const info = el('div')
-      info.append(el('span', 'last', '最近儲存　' + new Date(time).toLocaleDateString('zh-TW')),
-        el('strong', '', units[key].title + ' · ' + source))
-      recent.append(info, link(lesson(key) + '?resume=1', '繼續學習', 'arrow'))
-      recent.hidden = !!normalize(search.value)
+      for (const key of cards.keys()) {
+        setProgress(key, user ? {state:'loading', label:'讀取中', detail:'正在讀取紀錄', action:'進入學習'} : guest)
+        if (!user) continue
+        readProgress(api, user.uid, key).catch(() => unavailable).then(progress => {
+          if (token === generation) setProgress(key, progress)
+        })
+      }
     })
     window.addEventListener('pageshow', e => { if (e.persisted) location.reload() })
   }

@@ -113,7 +113,7 @@ td select{width:100%;max-width:155px;padding:7px 5px}
 .fields label{font-size:13px;display:grid;gap:4px;text-align:center}
 .fields input{min-width:0;width:100%;font-size:16px;border:1px solid #cbd5e1;border-radius:7px;padding:7px 4px;background:white;text-align:center}
 #balance{font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
-#balance output{margin-left:1em}
+#balance output{display:inline-block;margin-left:1em}
 #blanketFigure figcaption,#foodLab caption{font-size:15px;font-weight:700;color:var(--ink);text-align:left;line-height:1.55;padding-bottom:10px;text-wrap:pretty}
 #blanketFigure{padding:14px}
 #blanketLegend{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;gap:4px 22px;font-size:13px}
@@ -217,27 +217,27 @@ details.data{font-size:13px}
         <div id="blanketPlot"></div>
         <p class="hint">兩塊熱石頭均從 37°C 開始。以上為教學模擬資料。</p>
       </figure>
-      <p>棉被能減慢散熱。人體和蓋棉被的熱石頭都從 37°C 開始，為什麼只有人體能維持原來的溫度？</p>
+      <p>蓋上棉被後，石頭散失熱量的速度變慢了。人體和蓋棉被的熱石頭都從 37°C 開始，為什麼只有人體能維持原來的溫度？</p>
       <div id="cStone" class="choices"></div>
     </div>
   </div>
   <div id="frogStart" class="stack" style="margin-top:20px" hidden>
     <p>人即使躺著，細胞仍會利用氧氣分解養分。<span class="term">細胞呼吸作用</span>釋放的能量，有一部分轉變成熱。</p>
     <div class="lab">
-      <h3>青蛙的細胞也會產熱。牠蓋上棉被後，體溫會接近 37°C 嗎？</h3>
+      <h3>青蛙的細胞也會產生熱量。牠蓋上棉被後，體溫會接近 37°C 嗎？</h3>
       <p>房間仍是 12°C，青蛙原來的體溫接近室溫。</p>
       <div class="choices" id="pFrog"></div>
-      <p id="frogResult" class="note" hidden>一小時後，青蛙和石頭的溫度都接近室溫，人的體溫仍約 37°C。青蛙產生的熱到哪裡去了？</p>
+      <p id="frogResult" class="note" hidden>一小時後，青蛙和石頭的溫度都接近室溫，人的體溫仍約 37°C。青蛙產生的熱量到哪裡去了？</p>
     </div>
   </div>
   <div id="budgetStart" hidden>
-    <p style="margin-top:20px">身體會<span class="term">產熱</span>，也會向外<span class="term">散熱</span>。體溫怎麼變，取決於同一段時間內兩者相差多少。</p>
+    <p style="margin-top:20px">身體會產生熱量，也會向外散失熱量。要判斷體溫怎麼變，得比較同一段時間內這兩個量。</p>
     <div class="lab">
       <h3>1B｜怎麼讓體溫維持在 37°C？</h3>
-      <p class="hint">先不考慮外界供熱和自動調節。產熱量與散熱量使用相同的相對單位。</p>
+      <p class="hint">先不考慮外界供熱和自動調節。產生的熱量與散失的熱量使用相同的相對單位。</p>
       <div class="two">
-        <div class="box"><div class="row"><label for="heat">產熱量</label><output for="heat" id="heatVal" class="hot"></output></div><input type="range" id="heat" min="1" max="10" value="5" style="accent-color:#ea580c"></div>
-        <div class="box"><div class="row"><label for="loss">散熱量</label><output for="loss" id="lossVal" class="blue"></output></div><input type="range" id="loss" min="0" max="10" value="3"></div>
+        <div class="box"><div class="row"><label for="heat">產生的熱量</label><output for="heat" id="heatVal" class="hot"></output></div><input type="range" id="heat" min="1" max="10" value="5" style="accent-color:#ea580c"></div>
+        <div class="box"><div class="row"><label for="loss">散失的熱量</label><output for="loss" id="lossVal" class="blue"></output></div><input type="range" id="loss" min="0" max="10" value="3"></div>
       </div>
       <div class="plot">
         <div id="balance" aria-live="polite"><span id="net"></span><output id="trend" for="heat loss"></output></div>
@@ -245,20 +245,20 @@ details.data{font-size:13px}
       </div>
       <div id="equalCheck" class="question" hidden>
         <div class="conditions">
-          <span><b>甲</b>　產熱＝3，散熱＝3</span>
-          <span><b>乙</b>　產熱＝8，散熱＝8</span>
+          <span><b>甲</b>　產生的熱量＝3，散失的熱量＝3</span>
+          <span><b>乙</b>　產生的熱量＝8，散失的熱量＝8</span>
         </div>
         <h4>在相同時間內，哪一組會使體溫上升？</h4>
         <div class="choices" id="cEqual"></div>
       </div>
       <div class="note" id="budgetDone" hidden>
         <div class="calculations"><b>甲　3－3＝0</b><b>乙　8－8＝0</b></div>
-        <table aria-label="1B　同一段時間內的產熱、散熱與體溫變化">
+        <table aria-label="1B　同一段時間內產生的熱量、散失的熱量與體溫變化">
           <thead><tr><th scope="col">數量關係</th><th scope="col">體溫變化</th></tr></thead>
           <tbody>
-            <tr><th scope="row">產熱＞散熱</th><td>上升</td></tr>
-            <tr><th scope="row">產熱＝散熱</th><td>維持穩定</td></tr>
-            <tr><th scope="row">產熱＜散熱</th><td>下降</td></tr>
+            <tr><th scope="row">產生的熱量＞散失的熱量</th><td>上升</td></tr>
+            <tr><th scope="row">產生的熱量＝散失的熱量</th><td>維持穩定</td></tr>
+            <tr><th scope="row">產生的熱量＜散失的熱量</th><td>下降</td></tr>
           </tbody>
         </table>
       </div>
@@ -269,7 +269,7 @@ details.data{font-size:13px}
 <section id="sec2" hidden>
   <div class="step"><b>2</b>運動與休息時的體溫變化</div>
   <h2>只要繼續跑，體溫就會一直上升嗎？</h2>
-  <p>小安起跑時體溫是 37°C。他跑了 10 分鐘，再坐下休息 10 分鐘。跑步時，肌肉會產生更多熱。</p>
+  <p>小安起跑時體溫是 37°C。他跑了 10 分鐘，再坐下休息 10 分鐘。跑步時，肌肉會產生更多熱量。</p>
   <div class="lab">
     <h3>2A｜拖動藍點，畫出你預測的體溫變化。</h3>
     <div class="plot">
@@ -284,7 +284,7 @@ details.data{font-size:13px}
     </div>
   </div>
   <div id="wetStart" hidden>
-    <p style="margin-top:20px">停下來後，肌肉產生的熱減少了，皮膚卻還在流汗。</p>
+    <p style="margin-top:20px">停下來後，肌肉產生的熱量減少了，皮膚卻還在流汗。</p>
     <div class="lab">
       <h3>2B｜流一樣多的汗，哪一天帶走的熱比較多？</h3>
       <p>小安兩天的跑速、氣溫、風速和排汗量都相同，只有濕度不同。</p>
@@ -299,7 +299,7 @@ details.data{font-size:13px}
           </tbody>
         </table>
         <p>汗水從皮膚表面變成水蒸氣時，會帶走熱。</p>
-        <div class="question"><h4>如果產熱和其他散熱方式都相同，哪一天留在體內的熱比較多？</h4><div id="cWet" class="choices"></div></div>
+        <div class="question"><h4>如果兩天身體產生的熱量相同，透過其他方式散失的熱量也相同，哪一天留在體內的熱量比較多？</h4><div id="cWet" class="choices"></div></div>
         <p class="note" id="wetDone" hidden>汗水變成水蒸氣的過程稱為<strong>蒸發</strong>。空氣越潮濕，汗水越不容易蒸發，帶走的熱也越少。</p>
       </div>
     </div>
@@ -309,16 +309,16 @@ details.data{font-size:13px}
 
 <section id="sec3" hidden>
   <div class="step"><b>3</b>體溫調節</div>
-  <h2>身體怎麼改變產熱和散熱？</h2>
-  <p>跑完步，臉常會泛紅，因為流到皮膚的血液增加了。</p>
+  <h2>身體怎麼調節產生和散失的熱量？</h2>
+  <p>跑完步，臉常會泛紅，因為同一段時間內流到皮膚的血液變多了。</p>
   <div class="lab">
-    <h3>3A｜當周圍比皮膚涼，皮膚血流增加會使哪一項增加？</h3>
+    <h3>3A｜當周圍比皮膚涼，皮膚的血流量增加時，哪一項也會增加？</h3>
     <div id="pBody" class="choices"></div>
     <div class="stack" id="bodyLab" hidden>
-      <div class="cluster" id="effects" role="group" aria-label="比較單一反應"><button>皮膚血流增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
+      <div class="cluster" id="effects" role="group" aria-label="比較單一反應"><button>皮膚的血流量增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
       <table>
         <caption>每次只改變一項反應（相對單位）</caption>
-        <thead><tr><th scope="col">狀態</th><th scope="col">產熱</th><th scope="col">散熱</th></tr></thead>
+        <thead><tr><th scope="col">狀態</th><th scope="col">產生的熱量</th><th scope="col">散失的熱量</th></tr></thead>
         <tbody>
           <tr><th scope="row">原來</th><td>5</td><td>5</td></tr>
           <tr><th scope="row" id="reactionName"></th><td id="demoProd"></td><td id="demoLoss"></td></tr>
@@ -329,7 +329,7 @@ details.data{font-size:13px}
   </div>
   <div class="lab" id="ruleLab" hidden>
     <h3>3B｜怎麼調節，才能讓體溫維持在 36.5～37.5°C？</h3>
-    <p>小安先休息，再到操場跑步，最後進入冷房。在這個冷房裡，光靠減少散熱還不夠。</p>
+    <p>小安先休息，再到操場跑步，最後進入冷房。在這個冷房裡，光靠減少散失的熱量還不夠。</p>
     <table id="rules"><thead><tr><th>如果體溫…</th><th class="hot">偏高</th><th class="blue">偏低</th></tr></thead><tbody></tbody></table>
     <div class="cluster"><button class="primary" id="testRules">進行模擬</button><button id="resetRules">重設規則</button></div>
     <p id="ruleMessage" role="status" class="feedback"></p>
@@ -341,7 +341,7 @@ details.data{font-size:13px}
       <p id="trialLimit" class="hint" hidden>體溫超出模型範圍，模擬已停止。</p>
       <p id="ruleTip" class="note" role="status"></p>
     </div>
-    <p class="note" id="rulesDone" hidden>腦中的<strong>體溫調節中樞</strong>協調皮膚血流、排汗和肌肉活動，讓體溫維持在一定範圍內。這就是<strong>體溫的恆定</strong>。</p>
+    <p class="note" id="rulesDone" hidden>腦中的<strong>體溫調節中樞</strong>協調皮膚的血流量、排汗和肌肉活動，讓體溫維持在一定範圍內。這就是<strong>體溫的恆定</strong>。</p>
   </div>
   <div class="next" hidden><button class="primary" data-next="4">進入下一階段 →</button></div>
 </section>
@@ -358,9 +358,9 @@ details.data{font-size:13px}
     <p>蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
   </div>
   <div class="stack" style="margin-top:20px">
-    <p>要區分這兩種動物，得看牠們維持體溫的熱主要來自哪裡。沙鼠主要靠自身產熱，屬於<span class="term">內溫動物</span>。蜥蜴主要靠外界供熱，屬於<span class="term">外溫動物</span>。</p>
+    <p>要區分這兩種動物，得看牠們維持體溫的熱主要來自哪裡。沙鼠主要靠自己產生熱量，屬於<span class="term">內溫動物</span>。蜥蜴主要靠外界供熱，屬於<span class="term">外溫動物</span>。</p>
     <h3>棉被下的青蛙，為什麼還是接近室溫？</h3>
-    <p>青蛙也是外溫動物。牠自己產生的熱很少，蓋著棉被仍會散熱。在這次模擬中，牠的體溫接近室溫時，產熱和散熱就已經相等。</p>
+    <p>青蛙也是外溫動物。牠自己產生的熱量很少，蓋著棉被仍會散失熱量。在這次模擬中，牠的體溫接近室溫時，同一段時間內產生的熱量和散失的熱量就已經相等。</p>
   </div>
   <div class="lab" id="foodStart">
     <h3>4B｜氣溫從 30°C 降到 15°C，誰需要比原來更多的食物能量？</h3>
@@ -387,7 +387,7 @@ details.data{font-size:13px}
         </ol>
       </div>
       <div class="question"><h4>天冷時，沙鼠多消耗的養分用在哪裡？</h4><div class="choices" id="cFood"></div></div>
-      <p class="note" id="foodDone" hidden>天冷時，沙鼠的熱更容易散失。為了補回這些熱，細胞呼吸作用加快，消耗更多養分和氧氣。因此，耗氧量也能幫助我們推估產熱的變化。</p>
+      <p class="note" id="foodDone" hidden>天冷時，沙鼠更容易散失熱量。為了補回這些熱量，細胞呼吸作用加快，消耗更多養分和氧氣。因此，我們也能從耗氧量推估沙鼠產生的熱量如何變化。</p>
     </div>
   </div>
   <div class="next" hidden><button class="primary" data-next="5">進入模型遷移驗證 →</button></div>
@@ -408,7 +408,7 @@ details.data{font-size:13px}
     <details class="data"><summary>查看兩張圖的數值表</summary>
       <table><thead><tr><th>環境溫度</th><th>甲體溫</th><th>乙體溫</th><th>甲耗氧量</th><th>乙耗氧量</th></tr></thead><tbody id="quizData"></tbody></table>
     </details>
-    <fieldset><legend>1A　哪一種動物較可能主要依靠自身產熱維持體溫？</legend><div class="options" id="q1a"></div></fieldset>
+    <fieldset><legend>1A　哪一種動物較可能主要靠自己產生的熱量維持體溫？</legend><div class="options" id="q1a"></div></fieldset>
     <fieldset><legend>1B　環境溫度降低時，甲的耗氧量增加，最合理的解釋為何？</legend><div class="options" id="q1b"></div></fieldset>
     <button class="primary" id="verify1">提交題組 1</button><p id="score1" class="feedback" role="status"></p>
     <div id="ex1" class="note" hidden>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C。圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲靠增加呼吸作用來補回散失的熱。</div>
@@ -417,12 +417,12 @@ details.data{font-size:13px}
     <h3>題組 2｜兩位自行車選手</h3>
     <p>兩位選手在室內以相同強度踩自行車。表中是每分鐘的資料，忽略其他熱量來源。</p>
     <table><caption>熱量和汗量各用自己的相對單位</caption><thead><tr><th>測量項目</th><th>選手甲</th><th>選手乙</th></tr></thead>
-      <tbody><tr><th>產生的熱</th><td>100</td><td>100</td></tr><tr><th>汗水蒸發帶走的熱</th><td>60</td><td>30</td></tr><tr><th>其他方式散失的熱</th><td>40</td><td>40</td></tr><tr><th>排汗量</th><td>10</td><td>15</td></tr></tbody>
+      <tbody><tr><th>產生的熱量</th><td>100</td><td>100</td></tr><tr><th>汗水蒸發帶走的熱量</th><td>60</td><td>30</td></tr><tr><th>其他方式散失的熱量</th><td>40</td><td>40</td></tr><tr><th>排汗量</th><td>10</td><td>15</td></tr></tbody>
     </table>
     <fieldset><legend>2A　哪一位選手的體溫較可能持續上升？</legend><div class="options" id="q2a"></div></fieldset>
     <fieldset><legend>2B　下列哪些推論合理？（複選）</legend><div class="options" id="q2b"></div></fieldset>
     <button class="primary" id="verify2">提交題組 2</button><p id="score2" class="feedback" role="status"></p>
-    <div id="ex2" class="note" hidden>甲每分鐘散失 60＋40＝100 單位的熱，與產熱量相同。乙散失 30＋40＝70 單位，每分鐘留下 30 單位。乙流的汗比較多，從皮膚蒸發帶走的熱卻比較少。</div>
+    <div id="ex2" class="note" hidden>甲每分鐘散失 60＋40＝100 單位的熱，與甲每分鐘產生的熱量相同。乙散失 30＋40＝70 單位，每分鐘留下 30 單位。乙流的汗比較多，從皮膚蒸發帶走的熱卻比較少。</div>
   </div>
   <div class="next" hidden><button class="primary" data-next="6">整理學習紀錄 →</button></div>
 </section>
@@ -460,7 +460,7 @@ details.data{font-size:13px}
   <summary>選讀｜同樣量到 38.2°C，為什麼有時發抖，有時流汗？</summary>
   <p>小安開始發燒時冷得發抖，退燒時卻流了一身汗。兩次量到的體溫都是 38.2°C。</p>
   <div class="lab">
-    <h3>只看體溫，能判斷身體接下來會增加產熱或散熱嗎？</h3>
+    <h3>只看體溫，能判斷身體接下來會產生更多熱量，還是散失更多熱量嗎？</h3>
     <div class="choices" id="pFever"></div>
     <div id="feverLab" class="stack" hidden>
       <div class="cluster" id="phases"><button>發燒初期</button><button>退燒時</button></div>
@@ -481,7 +481,7 @@ details.data{font-size:13px}
   </div>
 </details>
 <details class="details-end"><summary>關於教學模型與參考資料</summary>
-  <p>圖表與數值為教學模擬，不能用於診療。人體模型固定身體大小，忽略外界額外供熱。皮膚散熱模型假設空氣乾燥且比皮膚涼，濕度比較另依題目設定。動物能量比較忽略生長、繁殖與休眠。</p>
+  <p>圖表與數值為教學模擬，不能用於診療。人體模型固定身體大小，忽略外界額外供熱。模擬身體經由皮膚散失熱量時，假設空氣乾燥且比皮膚涼，濕度比較另依題目設定。動物能量比較忽略生長、繁殖與休眠。</p>
   <p class="sources">
     <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6034117/" target="_blank" rel="noreferrer">體溫調節</a>
     <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5079227/" target="_blank" rel="noreferrer">排汗與蒸發</a>
@@ -685,8 +685,8 @@ plot('blanketPlot',{
   ]
 });
 predict('pBlanket','蓋棉被一小時',['兩者都升溫。','石頭維持 12°C，人體仍接近 37°C。','兩者都降溫。'],()=>gate('blanketLab'));
-check('cStone','熱石頭與人體',['人體持續補回散失的熱。','人體完全沒有熱散失。','棉被只會對人體供熱。'],0,'比較兩塊熱石頭。蓋著棉被的那一塊，溫度還會下降嗎？',()=>gate('frogStart'));
-predict('pFrog','青蛙蓋棉被一小時後的體溫',['接近室溫（12°C）','接近人的體溫（37°C）','只知道青蛙會產熱，我還無法判斷。'],()=>{
+check('cStone','熱石頭與人體',['人體持續補回散失的熱量。','人體完全沒有熱散失。','棉被只會對人體供熱。'],0,'比較兩塊熱石頭。蓋著棉被的那一塊，溫度還會下降嗎？',()=>gate('frogStart'));
+predict('pFrog','青蛙蓋棉被一小時後的體溫',['接近室溫（12°C）','接近人的體溫（37°C）','只知道青蛙會產生熱量，我還無法判斷。'],()=>{
   gate('frogResult');
   gate('budgetStart');
 });
@@ -697,7 +697,7 @@ function budget(record=false) {
   const heat = +$('heat').value, loss = +$('loss').value;
   const n = heat-loss;
   put('heatVal',heat); put('lossVal',loss);
-  put('net',`產熱 ${heat} − 散熱 ${loss} ＝ ${n>0?'+':''}${n}`);
+  put('net',`產生的熱量 ${heat} − 散失的熱量 ${loss} ＝ ${n>0?'+':''}${n}`);
   trend('trend',n);
   const end = 8;
   plot('budgetPlot',{
@@ -712,7 +712,7 @@ function budget(record=false) {
 }
 for (const id of ['heat','loss']) $(id).oninput = () => budget(true);
 check('cEqual','熱量相抵',['只有甲','只有乙','兩組都會','兩組都不會'],3,
-  '看下方兩個算式。哪一組的產熱比散熱多？',()=>nextReady(1));
+  '看下方兩個算式。哪一組產生的熱量比散失的熱量多？',()=>nextReady(1));
 $('cEqual').addEventListener('click', e=>{
   if (e.target.closest('button')) gate('budgetDone');
 });
@@ -802,9 +802,9 @@ check('cWet','哪天體內留下較多熱',['濕度 40% 的那天','濕度 90% �
 
 // 3A 每次只比較一項反應和原來的狀態。
 const effects = [
-  [5,7,'皮膚血管擴張，更多血液把熱帶到體表。血管收縮時，流到皮膚的血液減少，散熱也減少。'],
+  [5,7,'皮膚血管擴張時，皮膚的血流量增加，血液把更多熱帶到體表。血管收縮時，皮膚的血流量減少，身體散失的熱量也減少。'],
   [5,8,'空氣乾燥時，多排出的汗能蒸發，帶走更多熱。'],
-  [8,5,'發抖時，肌肉反覆收縮，產生更多熱。']
+  [8,5,'發抖時，肌肉反覆收縮，產生更多熱量。']
 ];
 function effect(i) {
   mark('effects',i);
@@ -813,7 +813,7 @@ function effect(i) {
   put('demoProd',prod); put('demoLoss',loss);
   put('effectNote',note);
 }
-predict('pBody','皮膚血流增加',['產熱量','散熱量','兩者都不變'],()=>{
+predict('pBody','皮膚的血流量增加',['產生的熱量','散失的熱量','兩者都不變'],()=>{
   effect(0);
   gate('bodyLab');
   gate('ruleLab');
@@ -822,7 +822,7 @@ group('effects',effect);
 effect(0);
 
 // 3B 用同一個熱量收支式逐段積分。偏差越大，反應越強，最多到達該反應的上限。
-// 每段的 [產熱、散熱] 只描述環境和活動，調節方向一律取決於當時體溫。
+// 每段的 [產生的熱量、散失的熱量] 只描述環境和活動，調節方向一律取決於當時體溫。
 const reactions = [['皮膚血管','擴張','收縮'],['排汗量','增加','減少'],['肌肉','發抖','不發抖']];
 const selections = [];
 let firstRules = null, lastRules = null;
@@ -897,11 +897,11 @@ $('testRules').onclick = () => {
     nextReady(3);
   } else {
     const {side,skinLoss,sweatLoss,extra}=trial[firstOutside];
-    const tip=!side ? (skinLoss<0 ? '偏熱時，皮膚血流減少，熱更難散出去。試著改變血管的狀態。' :
-      sweatLoss<0 ? '偏熱時，排汗減少，蒸發帶走的熱也變少。' : '偏熱時仍發抖，肌肉又多產生了熱。') :
-      (skinLoss>0 ? '偏冷時，更多血液流到皮膚，使散熱增加。' :
+    const tip=!side ? (skinLoss<0 ? '偏熱時，皮膚的血流量減少，熱更難散出去。試著改變血管的狀態。' :
+      sweatLoss<0 ? '偏熱時，排汗減少，蒸發帶走的熱也變少。' : '偏熱時仍在發抖，肌肉會產生更多熱量。') :
+      (skinLoss>0 ? '偏冷時，皮膚的血流量增加，身體會散失更多熱量。' :
        sweatLoss>0 ? '偏冷時，增加排汗會讓更多熱隨水分蒸發而散失。' :
-       !extra ? '已經減少散熱，體溫仍然下降。肌肉可以怎麼補回散失的熱？' : '比較產熱與散熱，找出還能減少的散熱。');
+       !extra ? '散失的熱量已經減少，體溫仍然下降。肌肉可以怎麼補回這些熱量？' : '比較產生的熱量與散失的熱量。還能怎麼讓身體少散失一些熱量？');
     put('ruleTip',tip);
   }
   remember('調節模擬',success?'維持在綠帶內':'第 '+firstOutside+' 分鐘離開綠帶');
@@ -921,8 +921,8 @@ plot('animalsPlot',{
 
 // 4B 同一張表比較降溫前後的體溫與能量需求。
 predict('pFood','氣溫降低後誰需要更多能量',['只有沙鼠','只有蜥蜴','兩者都需要','兩者都不需要'],()=>gate('foodLab'));
-check('cFood','沙鼠多消耗的養分',['增加產熱，補回散失的熱。','停止產熱，把養分存起來。'],0,
-  '如果停止產熱，沙鼠還能維持原來的體溫嗎？',()=>{gate('foodDone'); nextReady(4);});
+check('cFood','沙鼠多消耗的養分',['產生更多熱量，補回散失的熱量。','停止產生熱量，把養分存起來。'],0,
+  '如果停止產生熱量，沙鼠還能維持原來的體溫嗎？',()=>{gate('foodDone'); nextReady(4);});
 
 // 5 題組一的兩張圖和數值表共用資料。
 const quizData=[[10,38,12,85,8],[20,38,21,55,15],[30,38,31,30,26]];
@@ -952,9 +952,9 @@ function selected(id) {return [...$(id).querySelectorAll('input:checked')];}
 function choiceCode(id) {return selected(id).map(el=>el.value).join(',');}
 function answers(id) {return selected(id).map(el=>el.parentNode.textContent.replace(/。$/,'')).join('、');}
 options('q1a',['甲','乙','兩者都是','無法依資料推論']);
-options('q1b',['需要吸收更多外界的熱。','需要增加呼吸作用來補回散失的熱。','體溫降低，使細胞消耗更多氧氣。','低溫使甲停止產熱。']);
+options('q1b',['需要吸收更多外界的熱。','需要增加呼吸作用來補回散失的熱。','體溫降低，使細胞消耗更多氧氣。','低溫使甲停止產生熱量。']);
 options('q2a',['甲','乙','兩者都會','兩者都不會']);
-options('q2b',['乙排出的汗比較多，因此散失的熱比較多。','甲產生的熱與散失的熱相等。','乙每分鐘有 30 單位的熱累積在體內。','只看排汗量，無法判斷實際散熱量。'],true);
+options('q2b',['乙排出的汗比較多，因此散失的熱量也比較多。','甲產生的熱量與散失的熱量相等。','乙每分鐘有 30 單位的熱累積在體內。','只看排汗量，無法判斷身體實際散失的熱量。'],true);
 const firstQuiz={}, lastQuiz={}, submitted=new Set();
 const key={q1a:'0',q1b:'1',q2a:'1',q2b:'1,2,3'};
 for (const n of [1,2]) {
@@ -992,7 +992,7 @@ function summary() {
 }
 
 // 6 只有學生主動儲存時，才把回饋寫入該帳號的個人紀錄。
-options('shifts',['棉被本身不會持續產生熱。','流很多汗，體溫仍可能上升。','青蛙的體溫接近室溫，細胞仍會產熱。','外溫動物的體溫可能比內溫動物高。','維持體溫需要消耗養分。','跟我原本想的差不多。'],true);
+options('shifts',['棉被本身不會持續產生熱量。','流很多汗，體溫仍可能上升。','青蛙的體溫接近室溫，細胞仍會產生熱量。','外溫動物的體溫可能比內溫動物高。','維持體溫需要消耗養分。','跟我原本想的差不多。'],true);
 options('stuck',['區塊一　熱量收支','區塊二　曲線與流汗','區塊三　調節規則','區塊四　動物與能量','區塊五　換個情境','都很順暢'],true);
 for (const id of ['shifts','stuck']) {
   $(id).onchange=e=>{
@@ -1039,7 +1039,7 @@ $('copyRecord').onclick=()=>copy(record());
 $('copyAI').onclick=()=>{
   const q=$('curiosity').value.trim();
   if (!q) {toast('先選擇或寫下想追問的問題。'); $('curiosity').focus(); return;}
-  copy('我是臺灣七年級學生，剛學過體溫的恆定。我想問「'+q+'」\n請先問我一個能說出原本想法的問題，再依我的回答，用產熱、吸熱與散熱的關係引導我推論。');
+  copy('我是臺灣七年級學生，剛學過體溫的恆定。我想問「'+q+'」\n請先問我一個能說出原本想法的問題，再依我的回答，引導我比較身體產生的熱量、從外界吸收的熱量和向外散失的熱量。');
 };
 
 // 選讀不影響六區進度或遷移題成績。
@@ -1050,10 +1050,10 @@ function fever(i,recordPhase=true) {
   put('aim',i?'37.0°C':'39.0°C');
   put('gap',i?'高 1.2°C':'低 0.8°C');
   $('gap').className=i?'hot':'blue';
-  put('reaction',i?'身體增加散熱，皮膚血管擴張，小安開始流汗。':'身體減少散熱，也可能增加產熱。皮膚血管收縮，小安覺得冷，開始發抖。');
+  put('reaction',i?'皮膚血管擴張，小安開始流汗，身體散失更多熱量。':'皮膚血管收縮，身體散失的熱量減少。小安覺得冷，開始發抖，肌肉產生更多熱量。');
   if (phases.size===2) {gate('feverDone'); gate('enzyme');remember('選讀','已比較發燒初期和退燒時的反應');}
 }
-predict('pFever','選讀・相同體溫的反應',['可以，38.2°C 就會增加散熱。','還要知道身體想維持的溫度。'],()=>{gate('feverLab');fever(0);});
+predict('pFever','選讀・相同體溫的反應',['可以，38.2°C 時身體就會散失更多熱量。','還要知道身體想維持的溫度。'],()=>{gate('feverLab');fever(0);});
 group('phases',i=>fever(i));
 check('cEnzyme','選讀・酵素和免疫反應',['體溫越高，所有酵素和免疫細胞的作用都越強。','升溫可能有助於部分防禦反應，對不同酵素的影響也有差異。'],1,
   '比較 37°C 和 39°C 兩列。乙的產物量也增加了嗎？',()=>gate('enzymeDone'));
@@ -1139,7 +1139,7 @@ if (location.protocol==='file:') {
   put('privacyHint','作答只留在本頁。請勿填寫姓名、信箱等個人資料。');
 } else if (!new URLSearchParams(location.search).has('read')) {
   const initial=JSON.stringify(collectLesson());
-  import('./student.js?v=0.1.1').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
+  import('./student.js?v=0.1.2').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
     put('session','暫時無法連線至登入服務。仍可作答或下載紀錄。');
     visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
     visible('retryCloud');
