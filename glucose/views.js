@@ -92,7 +92,20 @@ function graph(c,all){
     l.textContent=['進食前','飯後 1h','飯後 3h','睡眠 4h','睡眠 8h'][i]
     svg.append(t,l,make('line',{x1:50,y1:y,x2:615,y2:y,stroke:'#dce5ec'}))
   }
-  const curve=(points,reference=false)=>make('polyline',{points:points.map((n,i)=>(70+i*125)+','+(225-n)).join(' '),fill:'none',stroke:reference?'#c25b15':'#067ba8','stroke-width':reference?4:2,opacity:reference?1:0.42})
+  const smoothPath=coords=>{
+    const n=coords.length, dx=[], m=[], t=new Array(n)
+    for(let i=0;i<n-1;i++){dx[i]=coords[i+1][0]-coords[i][0];m[i]=dx[i]?(coords[i+1][1]-coords[i][1])/dx[i]:0}
+    t[0]=m[0];t[n-1]=m[n-2]
+    for(let i=1;i<n-1;i++)t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2
+    for(let i=0;i<n-1;i++){
+      if(m[i]===0){t[i]=0;t[i+1]=0}
+      else{const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+    }
+    let d=`M${coords[0][0].toFixed(2)},${coords[0][1].toFixed(2)}`
+    for(let i=0;i<n-1;i++){const st=dx[i]/3;d+=`C${(coords[i][0]+st).toFixed(2)},${(coords[i][1]+t[i]*st).toFixed(2)} ${(coords[i+1][0]-st).toFixed(2)},${(coords[i+1][1]-t[i+1]*st).toFixed(2)} ${coords[i+1][0].toFixed(2)},${coords[i+1][1].toFixed(2)}`}
+    return d
+  }
+  const curve=(points,reference=false)=>make('path',{d:smoothPath(points.map((n,i)=>[70+i*125,225-n])),fill:'none',stroke:reference?'#c25b15':'#067ba8','stroke-width':reference?4:2,opacity:reference?1:0.42})
   for(const p of valid)svg.append(curve(p))
   const reference=curve([88,140,102,90,86],true)
   c.append(svg,button('顯示／隱藏參考曲線',()=>reference.isConnected?reference.remove():svg.append(reference)))

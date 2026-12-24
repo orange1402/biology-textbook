@@ -830,6 +830,36 @@ function plot(id, config) {
     render(el, config);
   }
 }
+// 單調三次曲線（Fritsch–Carlson）：平滑通過所有數據點且不產生超出或假凸起
+function smoothPath(coords) {
+  const n = coords.length;
+  if (!n) return '';
+  if (n === 1) return `M${coords[0][0]},${coords[0][1]}`;
+  if (n === 2) return `M${coords[0][0]},${coords[0][1]}L${coords[1][0]},${coords[1][1]}`;
+  const dx = [], m = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = coords[i + 1][0] - coords[i][0];
+    m[i] = dx[i] ? (coords[i + 1][1] - coords[i][1]) / dx[i] : 0;
+  }
+  const t = new Array(n);
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; }
+    else {
+      const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+      if (s > 9) { const k = 3 / Math.sqrt(s); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+    }
+  }
+  let d = `M${coords[0][0].toFixed(2)},${coords[0][1].toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const step = dx[i] / 3;
+    const c1x = coords[i][0] + step, c1y = coords[i][1] + t[i] * step;
+    const c2x = coords[i + 1][0] - step, c2y = coords[i + 1][1] - t[i + 1] * step;
+    d += `C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${coords[i + 1][0].toFixed(2)},${coords[i + 1][1].toFixed(2)}`;
+  }
+  return d;
+}
 function render(el, c) {
   const w = Math.max(200, el.clientWidth), h = c.height || (w < 480 ? 200 : 238);
   const left = 33, right = w - (c.endValues ? 42 : 20);
@@ -857,8 +887,8 @@ function render(el, c) {
   for (const series of c.lines) {
     const pts = series.values.map((v,i) => Array.isArray(v) ? v : [i,v]);
     const color = series.color;
-    const points = pts.map(([t,v]) => x(t)+','+y(v)).join(' ');
-    s += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${series.width || 2.7}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${series.dash ? '6 5' : 'none'}"/>`;
+    const coords = pts.map(([t,v]) => [x(t), y(v)]);
+    s += `<path d="${smoothPath(coords)}" fill="none" stroke="${color}" stroke-width="${series.width || 2.7}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${series.dash ? '6 5' : 'none'}"/>`;
     pts.forEach(([t,v],i) => {
       if (!(series.dots || (series.last && i === pts.length-1))) return;
       const r = series.drag && i ? 6.3 : 3.8;
