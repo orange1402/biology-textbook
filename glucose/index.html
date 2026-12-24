@@ -466,14 +466,6 @@
       <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-bold text-slate-800">1A｜細胞持續消耗葡萄糖，血糖會怎麼變？</h3>
-          <div id="s1Controls" class="hidden flex items-center gap-2">
-            <button id="s1ToggleBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
-              暫停
-            </button>
-            <button id="s1ResetBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
-              重設
-            </button>
-          </div>
         </div>
 
         <table class="data-table" style="margin-top:0" aria-label="表 1 簡化血糖模型條件">
@@ -511,7 +503,7 @@
         <div id="s1SimArea" class="hidden space-y-4">
           <div id="s1Sliders" class="hidden space-y-3 pt-2 border-t border-slate-200">
             <h4 class="text-sm font-bold text-slate-800">1B｜怎麼讓血糖維持不變？</h4>
-            <p class="text-xs text-slate-600">試著調整下方進入量與移出量，再按「重設」與「開始模擬」，觀察要滿足什麼條件血糖才會平穩。</p>
+            <p class="text-xs text-slate-600">直接調整下方進入量與移出量滑桿即可即時觀察曲線變化，也可按「開始模擬／暫停」或「重設回 95」重新測試。</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div class="bg-white p-3.5 rounded-xl border border-slate-200">
                 <div class="flex justify-between items-center mb-1.5">
@@ -536,6 +528,18 @@
                   <span>8（劇烈活動）</span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div id="s1Controls" class="hidden flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <span id="s1RunHint" class="text-xs text-slate-600 font-medium" role="status">模擬進行中，觀察下方數值與曲線變化。</span>
+            <div class="flex items-center gap-2">
+              <button id="s1ToggleBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition">
+                暫停
+              </button>
+              <button id="s1ResetBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+                重設回 95
+              </button>
             </div>
           </div>
 
@@ -1529,19 +1533,26 @@
       const s1PredBtns = Array.from(document.querySelectorAll('[data-s1pred]'));
       const s1EqBtns = Array.from(document.querySelectorAll('[data-s1eq]'));
       const s1PredNote = document.getElementById('s1PredNote');
+      const s1RunHint = document.getElementById('s1RunHint');
       const s1EqualMsg = document.getElementById('s1EqualMsg');
 
       function updateS1ControlsUI() {
-        const showTop = s1State.started || teacherMode;
-        s1Controls.classList.toggle('hidden', !showTop);
-        s1ToggleBtn.textContent = s1State.running ? '暫停' : (s1State.started ? '繼續' : '開始模擬');
+        const showControls = s1State.started || teacherMode;
+        s1Controls.classList.toggle('hidden', !showControls);
+        const atLimit = s1State.level <= 5 || s1State.level >= 195 || s1State.elapsedFrames >= 420;
+        s1ToggleBtn.textContent = s1State.running ? '暫停模擬' : (atLimit ? '重新模擬' : '開始模擬');
+        if (s1RunHint) {
+          s1RunHint.textContent = s1State.running
+            ? '模擬進行中，調整滑桿可即時改變曲線走向。'
+            : (atLimit ? '模擬已停止；拖曳滑桿或按「重新模擬」可再測一次。' : '模擬已暫停；按「開始模擬」繼續，或直接拖曳滑桿測試。');
+        }
         if (s1State.started) {
           s1StartBtn.classList.add('hidden');
           if (s1State.prediction) {
             s1StartRow.classList.remove('hidden');
             s1PredNote.textContent = s1State.running
               ? '模擬進行中，觀察下方曲線與數值變化。'
-              : '模擬已停止；你可在下方 1B 調整進入量與移出量，按「重設」再測一次。';
+              : '已完成 1A 模擬；請在下方 1B 調整滑桿或使用「重新模擬／重設回 95」繼續探索。';
           }
         } else if (s1State.prediction) {
           s1StartRow.classList.remove('hidden');
@@ -1628,32 +1639,49 @@
         }
       }
 
+      function handleS1SliderChange() {
+        s1SimArea.classList.remove('hidden');
+        s1State.started = true;
+        // 若先前已停在極端邊界，拖曳滑桿時自動回到正常起始值並立即模擬，避免畫面卡住
+        if (!s1State.running && (s1State.level <= 5 || s1State.level >= 195)) {
+          s1State.level = 95;
+          s1State.history = Array(120).fill(95);
+        }
+        s1State.elapsedFrames = 0;
+        s1State.running = true;
+        updateS1Metrics();
+        updateS1ControlsUI();
+        drawCanvas1();
+      }
+
       s1InSlider.addEventListener('input', (e) => {
         s1State.inRate = Number(e.target.value);
-        updateS1Metrics();
+        handleS1SliderChange();
       });
       s1OutSlider.addEventListener('input', (e) => {
         s1State.outRate = Number(e.target.value);
-        updateS1Metrics();
+        handleS1SliderChange();
       });
       s1ToggleBtn.addEventListener('click', () => {
         s1SimArea.classList.remove('hidden');
-        if (!s1State.running && (s1State.level <= 0 || s1State.level >= 200)) {
+        if (!s1State.running && (s1State.level <= 5 || s1State.level >= 195 || s1State.elapsedFrames >= 420)) {
           s1State.level = 95;
           s1State.history = Array(120).fill(95);
           s1State.elapsedFrames = 0;
         }
         s1State.started = true;
         s1State.running = !s1State.running;
+        updateS1Metrics();
         updateS1ControlsUI();
+        drawCanvas1();
       });
       document.getElementById('s1ResetBtn').addEventListener('click', () => {
+        s1SimArea.classList.remove('hidden');
+        s1State.started = true;
         s1State.level = 95;
         s1State.history = Array(120).fill(95);
         s1State.elapsedFrames = 0;
         s1State.running = false;
-        s1State.started = false;
-        s1StartBtn.textContent = '重新開始模擬 →';
         updateS1ControlsUI();
         updateS1Metrics();
         drawCanvas1();
