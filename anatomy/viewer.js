@@ -184,6 +184,10 @@ export class AnatomyViewer3D {
             return;
           }
 
+          if (name === 'veins_abdomen') {
+            this._stripStrayOrganShell(obj, 0.01);
+          }
+
           obj.visible = false;
           obj.userData.canonicalName = name;
           this.allGlbMeshes.push(obj);
@@ -228,6 +232,72 @@ export class AnatomyViewer3D {
         if (this.onError) this.onError(err);
       }
     );
+  }
+
+  // 濾除開源模型 veins_abdomen 中誤打包的獨立大面積肝臟外殼（保留全部正常管狀靜脈分支）
+  _stripStrayOrganShell(mesh, maxAreaM2 = 0.01) {
+    const geom = mesh.geometry;
+    const idxAttr = geom && geom.index;
+    const posAttr = geom && geom.attributes && geom.attributes.position;
+    if (!idxAttr || !posAttr) return;
+
+    const idx = idxAttr.array;
+    const nVerts = posAttr.count;
+    const parent = new Int32Array(nVerts);
+    for (let i = 0; i < nVerts; i++) parent[i] = i;
+    const find = (x) => {
+      while (parent[x] !== x) {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+      }
+      return x;
+    };
+    const union = (a, b) => {
+      a = find(a);
+      b = find(b);
+      if (a !== b) parent[a] = b;
+    };
+
+    for (let i = 0; i < idx.length; i += 3) {
+      union(idx[i], idx[i + 1]);
+      union(idx[i + 1], idx[i + 2]);
+    }
+
+    const v0 = new THREE.Vector3();
+    const v1 = new THREE.Vector3();
+    const v2 = new THREE.Vector3();
+    const e1 = new THREE.Vector3();
+    const e2 = new THREE.Vector3();
+    const cr = new THREE.Vector3();
+    const compArea = new Map();
+
+    for (let i = 0; i < idx.length; i += 3) {
+      const r = find(idx[i]);
+      v0.fromBufferAttribute(posAttr, idx[i]).applyMatrix4(mesh.matrixWorld);
+      v1.fromBufferAttribute(posAttr, idx[i + 1]).applyMatrix4(mesh.matrixWorld);
+      v2.fromBufferAttribute(posAttr, idx[i + 2]).applyMatrix4(mesh.matrixWorld);
+      e1.subVectors(v1, v0);
+      e2.subVectors(v2, v0);
+      cr.crossVectors(e1, e2);
+      compArea.set(r, (compArea.get(r) || 0) + 0.5 * cr.length());
+    }
+
+    const badRoots = new Set();
+    for (const [r, area] of compArea) {
+      if (area > maxAreaM2) badRoots.add(r);
+    }
+    if (!badRoots.size) return;
+
+    const kept = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      if (!badRoots.has(find(idx[i]))) {
+        kept.push(idx[i], idx[i + 1], idx[i + 2]);
+      }
+    }
+    const NextArray = idx instanceof Uint32Array ? Uint32Array : Uint16Array;
+    geom.setIndex(new THREE.BufferAttribute(new NextArray(kept), 1));
+    geom.computeBoundingBox();
+    geom.computeBoundingSphere();
   }
 
   // 原地切換 3D 人體系統（不重載 GLB 模型，0 秒切換）
