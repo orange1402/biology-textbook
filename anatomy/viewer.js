@@ -19,14 +19,11 @@ export class AnatomyViewer3D {
     this.showLabels = true;
     this.selectedOrgan = null;
     this.activeSet = new Set(Object.keys(organs));
-    this.stateAccent = null;
-    this.showNerve = false;
     this.clock = new THREE.Clock();
 
     this.meshToOrgan = new Map();
     this.organMeshes = new Map(); // organId -> THREE.Mesh[]
     this.organCenters = new Map(); // organId -> THREE.Vector3
-    this.nerveMeshes = [];
     this.skinMeshes = [];
     this.pickables = [];
     this.labelEls = new Map();
@@ -137,7 +134,7 @@ export class AnatomyViewer3D {
             cur = cur.parent;
           }
           for (const c of candidates) {
-            if (c === 'skin' || this.nerveMeshNames.has(c) || wantedMeshMap.has(c)) return c;
+            if (c === 'skin' || wantedMeshMap.has(c)) return c;
           }
           return obj.name || '';
         };
@@ -186,19 +183,6 @@ export class AnatomyViewer3D {
             return;
           }
 
-          if (this.nerveMeshNames.has(name)) {
-            obj.visible = this.showNerve;
-            obj.material = new THREE.MeshStandardMaterial({
-              color: new THREE.Color('#fbbf24'),
-              emissive: new THREE.Color('#f59e0b'),
-              emissiveIntensity: 0.65,
-              roughness: 0.30,
-              metalness: 0.05
-            });
-            this.nerveMeshes.push(obj);
-            return;
-          }
-
           const organ = wantedMeshMap.get(name);
           if (!organ) {
             obj.visible = false;
@@ -207,22 +191,70 @@ export class AnatomyViewer3D {
 
           const baseHex = (organ.meshColors && organ.meshColors[name]) || organ.color;
           const baseColor = new THREE.Color(baseHex);
+          const defaultOpacity = organ.defaultOpacity ?? 1;
           obj.visible = true;
+          obj.renderOrder = defaultOpacity < 1 ? 2 : 0;
           obj.material = new THREE.MeshStandardMaterial({
             color: baseColor.clone(),
             roughness: 0.42,
             metalness: 0.05,
             transparent: true,
-            opacity: 1
+            opacity: defaultOpacity,
+            depthWrite: defaultOpacity >= 0.99
           });
           obj.userData.organId = organ.id;
           obj.userData.meshName = name;
           obj.userData.baseColor = baseColor.clone();
+          obj.userData.defaultOpacity = defaultOpacity;
 
           this.organMeshes.get(organ.id).push(obj);
           this.meshToOrgan.set(obj, organ.id);
           this.pickables.push(obj);
         });
+
+        // 若系統有「相關神經」且開啟 connectAdrenalBranches，由真實脊髓分出神經分支連向左右腎上腺
+        const nerveOrgan = this.organs.nerves;
+        if (nerveOrgan && nerveOrgan.connectAdrenalBranches) {
+          const cordMeshes = this.organMeshes.get('nerves') || [];
+          const adrenalMeshes = this.organMeshes.get('adrenal') || [];
+          if (cordMeshes.length && adrenalMeshes.length) {
+            const cordBox = new THREE.Box3();
+            cordMeshes.forEach(m => cordBox.expandByObject(m));
+            const cordCenter = cordBox.getCenter(new THREE.Vector3());
+            const nerveColor = new THREE.Color(nerveOrgan.color);
+            const nerveOpacity = nerveOrgan.defaultOpacity ?? 0.5;
+
+            for (const adm of adrenalMeshes) {
+              const aCenter = new THREE.Box3().setFromObject(adm).getCenter(new THREE.Vector3());
+              const startY = Math.min(cordBox.max.y - 0.04, Math.max(cordBox.min.y + 0.02, aCenter.y + 0.06));
+              const p0 = new THREE.Vector3(cordCenter.x, startY, cordCenter.z);
+              const p1 = new THREE.Vector3((cordCenter.x + aCenter.x) * 0.5, (startY + aCenter.y) * 0.5 + 0.01, (cordCenter.z + aCenter.z) * 0.5 - 0.015);
+              const p2 = aCenter.clone();
+              const curve = new THREE.CatmullRomCurve3([p0, p1, p2]);
+              const tubeGeo = new THREE.TubeGeometry(curve, 18, 0.0042, 8, false);
+              const branchMesh = new THREE.Mesh(
+                tubeGeo,
+                new THREE.MeshStandardMaterial({
+                  color: nerveColor.clone(),
+                  roughness: 0.40,
+                  metalness: 0.05,
+                  transparent: true,
+                  opacity: nerveOpacity,
+                  depthWrite: false
+                })
+              );
+              branchMesh.renderOrder = 2;
+              branchMesh.userData.organId = 'nerves';
+              branchMesh.userData.meshName = 'adrenal_nerve_branch';
+              branchMesh.userData.baseColor = nerveColor.clone();
+              branchMesh.userData.defaultOpacity = nerveOpacity;
+              this.scene.add(branchMesh);
+              this.organMeshes.get('nerves').push(branchMesh);
+              this.meshToOrgan.set(branchMesh, 'nerves');
+              this.pickables.push(branchMesh);
+            }
+          }
+        }
 
         // 計算整具人體與每個器官的真實世界中心座標
         const fullBox = new THREE.Box3();
@@ -396,9 +428,6 @@ export class AnatomyViewer3D {
 
   setSystemState(stateCfg) {
     this.activeSet = new Set(stateCfg.active || Object.keys(this.organs));
-    this.stateAccent = stateCfg.accent ? new THREE.Color(stateCfg.accent) : null;
-    this.showNerve = Boolean(stateCfg.showNerve);
-    for (const m of this.nerveMeshes) m.visible = this.showNerve;
   }
 
   setShellVisible(yes) {
@@ -411,40 +440,28 @@ export class AnatomyViewer3D {
     this.overlayEl.classList.toggle('hide-pins', !this.showLabels);
   }
 
-  _applyVisualStates(pulse) {
-    const dimMix = new THREE.Color('#94a3b8');
+  _applyVisualStates() {
+    const dimMix = new THREE.Color('#cbd5e1');
     for (const [organId, meshes] of this.organMeshes) {
       const isSelected = this.selectedOrgan === organId;
       const isActive = this.activeSet.has(organId);
       for (const mesh of meshes) {
         const mat = mesh.material;
         const base = mesh.userData.baseColor;
+        const baseOpacity = mesh.userData.defaultOpacity ?? 1;
+        // 維持器官原始色彩，不額外疊加藍／橘／紅染色，改以純粹透明度區分參與與未參與
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
         if (!isActive && !isSelected) {
-          mat.color.copy(base).lerp(dimMix, 0.78);
-          mat.emissive.setHex(0x000000);
-          mat.emissiveIntensity = 0;
-          mat.opacity = 0.22;
+          mat.color.copy(base).lerp(dimMix, 0.72);
+          mat.opacity = Math.min(0.18, baseOpacity * 0.32);
           mat.depthWrite = false;
         } else {
           mat.color.copy(base);
-          mat.opacity = 1;
-          mat.depthWrite = true;
-          if (isSelected) {
-            mat.emissive.copy(base);
-            mat.emissiveIntensity = 0.36 + 0.18 * pulse;
-          } else if (this.stateAccent && isActive) {
-            mat.emissive.copy(this.stateAccent);
-            mat.emissiveIntensity = 0.26 + 0.16 * pulse;
-          } else {
-            mat.emissive.setHex(0x000000);
-            mat.emissiveIntensity = 0;
-          }
+          const targetOpacity = isSelected ? Math.min(1, baseOpacity < 1 ? 0.78 : 1) : baseOpacity;
+          mat.opacity = targetOpacity;
+          mat.depthWrite = targetOpacity >= 0.99;
         }
-      }
-    }
-    if (this.showNerve) {
-      for (const m of this.nerveMeshes) {
-        m.material.emissiveIntensity = 0.38 + 0.35 * pulse;
       }
     }
   }
@@ -481,7 +498,7 @@ export class AnatomyViewer3D {
       btn.style.opacity = isSelected || isActive ? '1' : '0.42';
       btn.style.pointerEvents = this.showLabels ? 'auto' : 'none';
       btn.classList.toggle('is-selected', isSelected);
-      btn.classList.toggle('is-active', Boolean(this.stateAccent && isActive));
+      btn.classList.toggle('is-active', Boolean(isActive && this.activeSet.size < Object.keys(this.organs).length));
     }
 
     for (const c of this.compassEls) {
@@ -499,8 +516,6 @@ export class AnatomyViewer3D {
 
   _loop() {
     const dt = Math.min(this.clock.getDelta(), 0.05);
-    const elapsed = this.clock.elapsedTime;
-    const pulse = Math.sin(elapsed * 3.2) * 0.5 + 0.5;
 
     if (this.camAnim) {
       this.camAnim.t = Math.min(1, this.camAnim.t + dt * 2.6);
@@ -512,7 +527,7 @@ export class AnatomyViewer3D {
 
     this.controls.update();
     if (this.organMeshes.size) {
-      this._applyVisualStates(pulse);
+      this._applyVisualStates();
       this._updateLabels();
     }
     this.renderer.render(this.scene, this.camera);

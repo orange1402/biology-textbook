@@ -103,12 +103,28 @@ export const ORGANS = {
       veins_leg_l: '#2563eb'
     },
     labelTargetMesh: 'aorta',
-    labelOffset: [0.06, 0.16, 0.08],
+    labelOffset: [0.18, 0.14, 0.08],
+    defaultOpacity: 0.5,
     camera: { azim: 0.18, polar: 1.50, dist: 1.35 },
     position: '貫穿身體中央（脊椎前方），向上延伸至腦部、分枝進入肝臟、胰臟與腎臟，並向下通往腿部肌肉。',
     shape: '成對並行的管狀網絡（紅色示意動脈、藍色示意靜脈），連結全身各器官。',
     functionText: '血管中的血液負責運送葡萄糖到全身細胞，也負責將胰島素、升糖素與腎上腺素等激素由分泌腺體運送到肝臟與肌肉等目標器官。',
     tip: '激素沒有專屬的單獨管線，而是直接進入血液，隨循環系統運送到全身，只對具有對應反應能力的目標器官發揮作用。'
+  },
+  nerves: {
+    id: 'nerves',
+    name: '相關神經',
+    tag: '緊急訊息傳導通道',
+    color: '#eab308',
+    meshes: ['spinal_cord'],
+    connectAdrenalBranches: true,
+    defaultOpacity: 0.5,
+    labelOffset: [-0.20, 0.18, -0.06],
+    camera: { azim: 2.85, polar: 1.46, dist: 1.15 },
+    position: '由腦部向下沿背部中央脊椎內延伸（脊髓），再分出神經連向位於背部兩側的腎上腺。',
+    shape: '淡黃色長條索狀與細分支結構，沿背部中線向下延伸並分枝連接腎上腺。',
+    functionText: '當腦部察覺危險或緊張等緊急狀況時，腦部會透過相關神經快速將訊號傳遞至腎上腺，促使腎上腺立即分泌腎上腺素。',
+    tip: '切換到「背面」視角能清楚看到腦部沿背部神經連向腎上腺的傳導路徑；神經與血管在畫面中皆以半透明淡化，方便觀察內臟構造。'
   },
   muscle: {
     id: 'muscle',
@@ -131,40 +147,32 @@ export const SYSTEMS = {
     name: '血糖的恆定調節',
     unitTitle: '單元 01：血糖的恆定',
     backUrl: '../glucose/',
-    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、腿部肌肉、血管）與緊急調節（腦部、脊髓神經、腎上腺、肝臟、腿部肌肉），並區分腎臟與腎上腺的相對位置。',
-    organIds: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'muscle'],
-    nerveMeshes: ['spinal_cord'],
+    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、腿部肌肉、血管）與緊急調節（腦部、相關神經、腎上腺、肝臟、腿部肌肉），並區分腎臟與腎上腺的相對位置。',
+    organIds: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'nerves', 'muscle'],
     states: [
       {
         id: 'idle',
         label: '基本構造',
-        active: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'muscle'],
-        showNerve: false,
-        summary: '點選左側 3D 器官或下方清單，可聚焦檢視各構造在人體的真實相對位置、形狀與功能；按上方視角按鈕可轉到側面或背面觀察深層構造。'
+        active: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'nerves', 'muscle'],
+        summary: '點選左側 3D 器官或下方清單，可聚焦檢視各構造在人體的真實相對位置、形狀與功能；血管與神經已淡化 50% 以減少遮擋內臟。'
       },
       {
         id: 'high',
         label: '血糖偏高（胰島素）',
         active: ['pancreas', 'vessels', 'liver', 'muscle'],
-        accent: '#0284c7',
-        showNerve: false,
         summary: '血糖偏高時：胰臟（胰島）分泌胰島素經由血管運送，促使肝臟與腿部肌肉將血液中的葡萄糖轉變成肝醣，並加速細胞消耗利用，使血糖回降。'
       },
       {
         id: 'low',
         label: '血糖偏低（升糖素）',
         active: ['pancreas', 'vessels', 'liver'],
-        accent: '#d97706',
-        showNerve: false,
         summary: '血糖偏低時：胰臟（胰島）分泌升糖素經由血管運送，促使肝臟將儲存的肝醣分解，釋出葡萄糖進入血液，使血糖回升。'
       },
       {
         id: 'emergency',
         label: '緊急狀況（腎上腺素）',
-        active: ['brain', 'adrenal', 'vessels', 'liver', 'muscle'],
-        accent: '#dc2626',
-        showNerve: true,
-        summary: '突發緊急狀況時：腦部經由背側脊髓神經（亮金黃色路徑）促使腎上腺分泌腎上腺素，經由血管運至肝臟，促使肝臟快速分解肝醣釋出大量葡萄糖，供應腿部肌肉奔跑所需能量。'
+        active: ['brain', 'nerves', 'adrenal', 'vessels', 'liver', 'muscle'],
+        summary: '突發緊急狀況時：腦部透過背側相關神經快速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素並經由血管運至肝臟，使肝臟快速分解肝醣釋出大量葡萄糖，供應腿部肌肉奔跑所需能量。'
       }
     ]
   }
