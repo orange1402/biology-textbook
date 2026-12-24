@@ -1,5 +1,5 @@
 // 國中生物人體 3D 相對構造系統資料定義
-// 對應 anatomy/models/anatomy-male.glb 內 128 個真實解剖網格，並搭配 viewer.js 依真實座標建構的教學輔助 3D 構造。
+// 對應 anatomy/models/anatomy-bio7.glb（最簡必要器官、100% 原始未平滑真實解剖構造），並搭配 viewer.js 依真實座標建構的教學輔助 3D 構造。
 // 遵循專案規範：科學名詞最小化原則、主語不省略原則、純器官原始色彩。
 
 export const ORGANS = {
@@ -397,7 +397,7 @@ export const ORGANS = {
     color: '#dc2626',
     meshes: [
       'aorta', 'carotid_l', 'carotid_r',
-      'arteries_head', 'arteries_thorax', 'arteries_abdomen',
+      'arteries_thorax', 'arteries_abdomen',
       'arteries_pelvis', 'arteries_arm_l', 'arteries_arm_r',
       'arteries_leg_l', 'arteries_leg_r'
     ],
@@ -462,7 +462,7 @@ export const ORGANS = {
     name: '支氣管',
     tag: '分支進入左右肺',
     color: '#3b82f6',
-    meshes: ['hra_main_bronchus', 'lung_l', 'lung_r'],
+    meshes: ['hra_main_bronchus'],
     labelTargetMesh: 'hra_main_bronchus',
     labelOffset: [0.15, 0.10, 0.05],
     camera: { azim: 0.25, polar: 1.46, dist: 0.64 },
@@ -501,22 +501,20 @@ export const ORGANS = {
   },
   ribs: {
     id: 'ribs',
-    name: '肋骨與胸腔肌肉',
+    name: '肋骨',
     tag: '保護胸腔並參與呼吸運動',
     color: '#cbd5e1',
-    meshes: ['ribs_l', 'ribs_r', 'intercostals_l', 'intercostals_r'],
+    meshes: ['ribs_l', 'ribs_r'],
     meshColors: {
       ribs_l: '#d8dee9',
-      ribs_r: '#d8dee9',
-      intercostals_l: '#d98a82',
-      intercostals_r: '#d98a82'
+      ribs_r: '#d8dee9'
     },
     labelTargetMesh: 'ribs_r',
     labelOffset: [-0.18, 0.06, 0.06],
     defaultOpacity: 0.42,
     camera: { azim: -0.45, polar: 1.46, dist: 1.05 },
-    position: '環繞於整個胸腔外圍，保護內部的肺臟與心臟，肋骨之間連結著肌肉。',
-    shape: '左右成對弧形彎曲的骨骼籠架（肋骨）與夾在肋骨之間的肌肉。',
+    position: '環繞於整個胸腔外圍，保護內部的肺臟與心臟。',
+    shape: '左右成對弧形彎曲的骨骼籠架（肋骨）。',
     functionText: '吸氣時肋骨向上向外抬起，配合橫膈下降擴大胸腔體積；呼氣時肋骨向內向下回落，配合橫膈上升縮小胸腔體積。',
     tip: '平時已半透明呈現以方便看見內部的肺與支氣管；點選「呼吸運動構造（橫膈與肋骨）」即可清楚對照肋骨與橫膈的配合。'
   },
@@ -890,7 +888,7 @@ export const SYSTEMS = {
     group: 'main',
     defaultOrgan: 'lungs',
     defaultView: { target: [0, 1.32, 0.01], dist: 1.12, frontAzim: 0.16, polar: 1.48 },
-    description: '觀察空氣由咽、喉、氣管、支氣管進入左、右肺葉的立體路徑，以及包覆胸腔的肋骨、胸腔肌肉與肺部下方圓頂狀橫膈的相對位置。',
+    description: '觀察空氣由咽、喉、氣管、支氣管進入左、右肺葉的立體路徑，以及包覆胸腔的肋骨與肺部下方圓頂狀橫膈的相對位置。',
     organIds: ['pharynx', 'larynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
     states: [
       {
