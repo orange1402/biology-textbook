@@ -36,6 +36,9 @@ export class AnatomyViewer3D {
     this.pickables = [];
     this.labelEls = new Map();
     this.leaderSvg = null;
+    this.sideBadges = null;
+    this.kneeCueEls = [];
+    this.kneeMarkers = null;
     this.compassEls = [];
 
     this.bodyCenter = new THREE.Vector3(0, 0.90, 0);
@@ -375,8 +378,9 @@ export class AnatomyViewer3D {
       const bsCtr = this._getBoxCenter('brainstem', new THREE.Vector3(0, 1.583, -0.026));
       const brainCtr = this._getBoxCenter('brain', new THREE.Vector3(0, 1.650, -0.021));
       const tongueCtr = this._getBoxCenter('tongue', new THREE.Vector3(0, 1.523, 0.039));
-      const salBox = this.glbBoundsByName.get('salivary_glands');
-      const salCtr = salBox ? salBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.528, 0.040);
+      const salBox = this.glbBoundsByName.get('hra_salivary');
+      const salCtr = salBox ? salBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.530, 0.020);
+      const salHalfX = salBox ? Math.max(0.036, (salBox.max.x - salBox.min.x) * 0.42) : 0.044;
 
       // 雙側視神經：眼 → 大腦底部視覺路徑
       for (const side of ['hra_eye_l', 'hra_eye_r']) {
@@ -395,7 +399,7 @@ export class AnatomyViewer3D {
         this._registerProceduralMesh(organ.id, mesh, baseHex, opacity, `optic_${side}`);
       }
 
-      // 腦神經 → 舌頭（頭部肌肉動器）與 唾腺（腺體動器）
+      // 腦神經 → 舌頭（頭部肌肉動器）與 唾腺（耳前臉頰與下頷周圍之腺體動器）
       for (const sign of [-1, 1]) {
         const toTongue = new THREE.CatmullRomCurve3([
           new THREE.Vector3(sign * 0.008, bsCtr.y - 0.010, bsCtr.z + 0.012),
@@ -410,8 +414,8 @@ export class AnatomyViewer3D {
 
         const toSalivary = new THREE.CatmullRomCurve3([
           new THREE.Vector3(sign * 0.010, bsCtr.y - 0.014, bsCtr.z + 0.010),
-          new THREE.Vector3(sign * 0.030, 1.546, 0.014),
-          new THREE.Vector3(sign * 0.026, salCtr.y, salCtr.z)
+          new THREE.Vector3(sign * (salHalfX * 0.68), salCtr.y + 0.018, salCtr.z - 0.006),
+          new THREE.Vector3(sign * salHalfX, salCtr.y + 0.006, salCtr.z - 0.002)
         ]);
         const m2 = new THREE.Mesh(
           new THREE.TubeGeometry(toSalivary, 16, 0.0028, 8, false),
@@ -427,43 +431,57 @@ export class AnatomyViewer3D {
       const cordBottom = cordBox
         ? new THREE.Vector3(0, cordBox.min.y + 0.035, -0.044)
         : this._getSpinalCordPoints()[this._getSpinalCordPoints().length - 1];
-      const patBox = this.glbBoundsByName.get('patella_l');
-      const patCtr = patBox ? patBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.082, 0.459, 0.011);
       const quadBox = this.glbBoundsByName.get('quadriceps_l');
       const quadCtr = quadBox ? quadBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.091, 0.666, 0.005);
 
-      const receptorPos = new THREE.Vector3(patCtr.x, (patBox ? patBox.min.y : 0.440) - 0.008, (patBox ? patBox.max.z : 0.022) + 0.006);
-
-      // 膝蓋下方受器示意環＋圓點（標示叩擊位置）
-      const recSphere = new THREE.Mesh(
+      // 1. 膝蓋下方橘色圓點：敲擊處（不直接連神經；敲擊此處會拉動上方大腿肌肉）
+      const tapPos = new THREE.Vector3(
+        quadCtr.x - 0.004,
+        quadBox ? quadBox.min.y + 0.045 : 0.425,
+        quadBox ? quadBox.max.z + 0.004 : 0.045
+      );
+      const tapSphere = new THREE.Mesh(
         new THREE.SphereGeometry(0.010, 16, 16),
+        this._makeStdMat('#ea580c', opacity)
+      );
+      tapSphere.position.copy(tapPos);
+      this._registerProceduralMesh(organ.id, tapSphere, '#ea580c', opacity, 'knee_tap_dot');
+
+      // 2. 大腿前側肌肉內的受器位置（感受拉張刺激）
+      const receptorPos = new THREE.Vector3(
+        quadCtr.x + 0.008,
+        quadCtr.y - 0.030,
+        quadBox ? quadBox.max.z - 0.008 : 0.036
+      );
+      const recSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.009, 16, 16),
         this._makeStdMat('#f59e0b', opacity)
       );
       recSphere.position.copy(receptorPos);
       this._registerProceduralMesh(organ.id, recSphere, '#f59e0b', opacity, 'knee_receptor_dot');
+      this.kneeMarkers = { tapPos, receptorPos };
 
-      // 感覺神經（膝蓋受器 → 大腿深部 → 腰部脊髓背側）
+      // 3. 感覺神經（大腿肌肉內的受器 → 脊髓背側）
       const sensoryCurve = new THREE.CatmullRomCurve3([
         receptorPos.clone(),
-        new THREE.Vector3(patCtr.x + 0.016, 0.54, 0.028),
-        new THREE.Vector3(quadCtr.x + 0.008, 0.72, 0.004),
+        new THREE.Vector3(quadCtr.x + 0.012, quadCtr.y + 0.08, 0.012),
         new THREE.Vector3(0.064, 0.90, -0.018),
         new THREE.Vector3(0.022, cordBottom.y + 0.030, cordBottom.z - 0.006),
         new THREE.Vector3(0.003, cordBottom.y + 0.032, cordBottom.z - 0.004)
       ]);
       const sensoryMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(sensoryCurve, 34, 0.0046, 8, false),
+        new THREE.TubeGeometry(sensoryCurve, 32, 0.0046, 8, false),
         this._makeStdMat('#f59e0b', opacity)
       );
       this._registerProceduralMesh(organ.id, sensoryMesh, '#f59e0b', opacity, 'knee_sensory_nerve');
 
-      // 運動神經（腰部脊髓腹側 → 大腿肌肉）
+      // 4. 運動神經（脊髓腹側 → 大腿前側肌肉）
       const motorCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0.004, cordBottom.y + 0.005, cordBottom.z + 0.006),
         new THREE.Vector3(0.028, cordBottom.y - 0.010, cordBottom.z + 0.012),
         new THREE.Vector3(0.066, 0.88, 0.005),
-        new THREE.Vector3(quadCtr.x - 0.008, 0.74, 0.022),
-        new THREE.Vector3(quadCtr.x - 0.004, 0.65, 0.026)
+        new THREE.Vector3(quadCtr.x - 0.008, 0.75, 0.024),
+        new THREE.Vector3(quadCtr.x - 0.006, 0.67, 0.028)
       ]);
       const motorMesh = new THREE.Mesh(
         new THREE.TubeGeometry(motorCurve, 30, 0.0044, 8, false),
@@ -471,17 +489,32 @@ export class AnatomyViewer3D {
       );
       this._registerProceduralMesh(organ.id, motorMesh, '#eab308', opacity, 'knee_motor_nerve');
 
-      // 運動神經進入大腿肌肉的末梢小分支
+      // 運動神經進入大腿前側肌肉的分支
       const twig = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(quadCtr.x - 0.008, 0.74, 0.022),
-        new THREE.Vector3(quadCtr.x + 0.016, 0.68, 0.028),
-        new THREE.Vector3(quadCtr.x + 0.020, 0.61, 0.026)
+        new THREE.Vector3(quadCtr.x - 0.008, 0.75, 0.024),
+        new THREE.Vector3(quadCtr.x + 0.014, 0.70, 0.030),
+        new THREE.Vector3(quadCtr.x + 0.016, 0.64, 0.028)
       ]);
       const twigMesh = new THREE.Mesh(
         new THREE.TubeGeometry(twig, 14, 0.0032, 8, false),
         this._makeStdMat('#eab308', opacity)
       );
       this._registerProceduralMesh(organ.id, twigMesh, '#eab308', opacity, 'knee_motor_twig');
+      return;
+    }
+
+    if (kind === 'testes') {
+      const repBox = this.glbBoundsByName.get('reproductive_other');
+      const cx = repBox ? (repBox.min.x + repBox.max.x) * 0.5 : 0.0;
+      // 依 BP3D 原始陰囊內左右睪丸精確座標建立平滑卵圓形構造（取代原低面破洞網格）
+      const geo = new THREE.SphereGeometry(1, 24, 18);
+      for (const [sign, name] of [[-1, 'testis_r'], [1, 'testis_l']]) {
+        const mesh = new THREE.Mesh(geo, this._makeStdMat(baseHex, opacity));
+        mesh.scale.set(0.013, 0.020, 0.015);
+        mesh.position.set(cx + sign * 0.019, 0.792, 0.048);
+        mesh.rotation.z = sign * -0.14;
+        this._registerProceduralMesh(organ.id, mesh, baseHex, opacity, name);
+      }
       return;
     }
 
@@ -649,6 +682,7 @@ export class AnatomyViewer3D {
     this.organMeshes.clear();
     this.organCenters.clear();
     this.pickables = [];
+    this.kneeMarkers = null;
 
     // 2. 綁定新系統需要顯示的真實解剖網格
     const wantedMeshMap = new Map();
@@ -663,7 +697,9 @@ export class AnatomyViewer3D {
       const list = this.glbMeshesByName.get(name);
       if (!list) continue;
       const baseHex = (organ.meshColors && organ.meshColors[name]) || organ.color;
-      const defaultOpacity = organ.defaultOpacity ?? 1;
+      const hasMeshOpacity = organ.meshOpacities && typeof organ.meshOpacities[name] === 'number';
+      const defaultOpacity = hasMeshOpacity ? organ.meshOpacities[name] : (organ.defaultOpacity ?? 1);
+      const isSecondaryContext = hasMeshOpacity && organ.meshOpacities[name] <= 0.25;
       for (const obj of list) {
         obj.visible = true;
         obj.renderOrder = defaultOpacity < 1 ? 2 : 0;
@@ -676,9 +712,10 @@ export class AnatomyViewer3D {
         obj.userData.meshName = name;
         obj.userData.baseColor = new THREE.Color(baseHex);
         obj.userData.defaultOpacity = defaultOpacity;
+        obj.userData.isSecondaryContext = isSecondaryContext;
         this.organMeshes.get(organ.id).push(obj);
         this.meshToOrgan.set(obj, organ.id);
-        this.pickables.push(obj);
+        if (!isSecondaryContext) this.pickables.push(obj);
       }
     }
 
@@ -730,6 +767,7 @@ export class AnatomyViewer3D {
     this.overlayEl.innerHTML = '';
     this.labelEls.clear();
     this.compassEls = [];
+    this.kneeCueEls = [];
 
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -764,7 +802,33 @@ export class AnatomyViewer3D {
       this.labelEls.set(organ.id, { btn, line, dot, color: organ.color });
     }
 
-    const dirs = ['前（腹側）', '後（背側）', '人體右側', '人體左側'];
+    // 膝跳反射專用標示（敲擊處 vs 大腿肌肉內受器）
+    if (this.organs.spinal_nerves) {
+      for (const [key, text, color] of [
+        ['tapPos', '敲擊處', '#ea580c'],
+        ['receptorPos', '受器（大腿肌肉內）', '#d97706']
+      ]) {
+        const cue = document.createElement('span');
+        cue.className = 'knee-cue';
+        cue.innerHTML = `<i style="background:${color}"></i><span>${text}</span>`;
+        cue.style.opacity = '0';
+        this.overlayEl.appendChild(cue);
+        this.kneeCueEls.push({ key, el: cue });
+      }
+    }
+
+    // 人體左右方向動態標記（隨鏡頭高度與旋轉方向自動交換，側面防重疊）
+    const rightBadge = document.createElement('span');
+    rightBadge.className = 'anat-side-badge';
+    rightBadge.textContent = '人體右側';
+    const leftBadge = document.createElement('span');
+    leftBadge.className = 'anat-side-badge';
+    leftBadge.textContent = '人體左側';
+    this.overlayEl.appendChild(rightBadge);
+    this.overlayEl.appendChild(leftBadge);
+    this.sideBadges = { right: rightBadge, left: leftBadge };
+
+    const dirs = ['前（腹側）', '後（背側）'];
     for (const text of dirs) {
       const el = document.createElement('span');
       el.className = 'compass-label';
@@ -793,7 +857,7 @@ export class AnatomyViewer3D {
       const hits = this.raycaster.intersectObjects(this.pickables, false);
       if (hits.length) {
         const organId = hits[0].object.userData.organId;
-        if (organId) this.focusOrgan(organId);
+        if (organId) this.focusOrgan(organId, { toggle: true });
       } else {
         this.clearSelection();
       }
@@ -896,13 +960,50 @@ export class AnatomyViewer3D {
     if (this.onSelect) this.onSelect(organId);
   }
 
+  _fitCameraToOrgans(organIds, immediate = false) {
+    const dv = (this.systemConfig && this.systemConfig.defaultView) || {};
+    const frontAzim = dv.frontAzim ?? 0.16;
+    const polar = dv.polar ?? 1.48;
+    const allIds = Object.keys(this.organs);
+    if (!organIds || organIds.length === 0 || organIds.length >= allIds.length) {
+      this.setViewPreset('overview', immediate);
+      return;
+    }
+    const box = new THREE.Box3();
+    for (const id of organIds) {
+      const list = this.organMeshes.get(id) || [];
+      for (const m of list) {
+        if (!m.userData.isSecondaryContext) box.expandByObject(m);
+      }
+    }
+    if (box.isEmpty()) {
+      this.setViewPreset('overview', immediate);
+      return;
+    }
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const fovRad = THREE.MathUtils.degToRad(this.camera.fov || 36);
+    const aspect = Math.max(0.5, this.camera.aspect || 1);
+    const fitH = (size.y * 0.5) / Math.tan(fovRad * 0.5);
+    const fitW = (size.x * 0.5) / (Math.tan(fovRad * 0.5) * aspect);
+    const rawDist = Math.max(fitH, fitW) * 1.48 + size.z * 0.45;
+    const maxDist = (dv.dist || 2.8) * 1.05;
+    const dist = Math.max(0.45, Math.min(maxDist, rawDist));
+    this._flyTo(center, frontAzim, polar, dist, immediate);
+  }
+
   setSystemState(stateCfg, { skipCamera = false } = {}) {
     this.clearSelection();
+    this.currentStateId = stateCfg.id || '';
     this.activeSet = new Set(stateCfg.active || Object.keys(this.organs));
     this.stateOpacityOverrides = stateCfg.opacityOverrides || {};
-    if (!skipCamera && stateCfg.cameraView && this.modelReady) {
-      const v = stateCfg.cameraView;
-      this._flyTo(new THREE.Vector3(v.target[0], v.target[1], v.target[2]), v.azim, v.polar, v.dist, false);
+    if (!skipCamera && this.modelReady) {
+      if (stateCfg.cameraView) {
+        const v = stateCfg.cameraView;
+        this._flyTo(new THREE.Vector3(v.target[0], v.target[1], v.target[2]), v.azim, v.polar, v.dist, false);
+      } else {
+        this._fitCameraToOrgans(stateCfg.active, false);
+      }
     }
   }
 
@@ -940,7 +1041,9 @@ export class AnatomyViewer3D {
           mesh.renderOrder = 1;
         } else if (isSelected) {
           mat.color.copy(base);
-          const targetOpacity = Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.82) : 1);
+          const targetOpacity = mesh.userData.isSecondaryContext
+            ? baseOpacity
+            : Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.82) : 1);
           mat.opacity = targetOpacity;
           mat.depthWrite = targetOpacity >= 0.99;
           mesh.renderOrder = targetOpacity < 1 ? 4 : 0;
@@ -973,8 +1076,9 @@ export class AnatomyViewer3D {
       const isSelected = this.selectedOrgan === id;
       const isActive = this.activeSet.has(id);
 
-      // 非啟用（被模式淡化）的構造同步隱藏標籤與引線，避免干擾判讀
-      if (!center || (!isActive && !isSelected)) {
+      // 非啟用（被模式淡化）的構造同步隱藏標籤與引線；單一器官聚焦時優先只顯示選取器官標籤以減少遮擋
+      const hideForFocus = this.selectedOrgan !== null && !isSelected;
+      if (!center || (!isActive && !isSelected) || hideForFocus) {
         btn.style.opacity = '0';
         btn.style.pointerEvents = 'none';
         line.style.display = 'none';
@@ -1099,6 +1203,57 @@ export class AnatomyViewer3D {
         const y = (-tmp.y * 0.5 + 0.5) * h;
         c.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
         c.el.style.opacity = '0.88';
+      }
+    }
+
+    // 膝跳反射：在膝跳反射情境或選取脊神經時，標示「敲擊處」與「受器（大腿肌肉內）」
+    const showKneeCues = Boolean(
+      this.kneeMarkers &&
+      this.showLabels &&
+      this.activeSet.has('spinal_nerves') &&
+      (this.currentStateId === 'knee_reflex' || this.selectedOrgan === 'spinal_nerves')
+    );
+    for (const cue of this.kneeCueEls) {
+      if (!showKneeCues) {
+        cue.el.style.opacity = '0';
+        continue;
+      }
+      const pt = this.kneeMarkers[cue.key];
+      tmp.copy(pt).project(this.camera);
+      if (tmp.z < -1 || tmp.z > 1) {
+        cue.el.style.opacity = '0';
+        continue;
+      }
+      const cx = (tmp.x * 0.5 + 0.5) * w;
+      const cy = (-tmp.y * 0.5 + 0.5) * h;
+      const offX = cue.key === 'tapPos' ? -58 : -92;
+      const offY = cue.key === 'tapPos' ? 4 : -10;
+      const px = Math.max(48, Math.min(w - 72, cx + offX));
+      const py = Math.max(18, Math.min(h - 36, cy + offY));
+      cue.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -50%)`;
+      cue.el.style.opacity = '0.96';
+    }
+
+    // 動態解剖左右方向標記（依模型解剖軸 ±X 投影，正面／背面自動交換，側面自動淡出不重疊）
+    if (this.sideBadges) {
+      const tgt = this.controls.target;
+      const span = Math.max(0.12, Math.min(0.32, this.camera.position.distanceTo(tgt) * 0.22));
+      const pRight = new THREE.Vector3(tgt.x - span, tgt.y, tgt.z).project(this.camera);
+      const pLeft = new THREE.Vector3(tgt.x + span, tgt.y, tgt.z).project(this.camera);
+      const rx = (pRight.x * 0.5 + 0.5) * w;
+      const lx = (pLeft.x * 0.5 + 0.5) * w;
+      const sep = Math.abs(lx - rx);
+      if (sep < 96) {
+        this.sideBadges.right.style.opacity = '0';
+        this.sideBadges.left.style.opacity = '0';
+      } else {
+        const yPos = h - 22;
+        const rSideX = rx < lx ? 44 : w - 44;
+        const lSideX = rx < lx ? w - 44 : 44;
+        this.sideBadges.right.style.transform = `translate(${rSideX.toFixed(1)}px, ${yPos.toFixed(1)}px) translate(-50%, -50%)`;
+        this.sideBadges.left.style.transform = `translate(${lSideX.toFixed(1)}px, ${yPos.toFixed(1)}px) translate(-50%, -50%)`;
+        this.sideBadges.right.style.opacity = '0.92';
+        this.sideBadges.left.style.opacity = '0.92';
       }
     }
   }
