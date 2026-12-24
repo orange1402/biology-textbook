@@ -5,10 +5,11 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 export class AnatomyViewer3D {
-  constructor(canvas, overlayEl, { modelUrl, onSelect, onProgress, onReady, onError }) {
+  constructor(canvas, overlayEl, { modelUrl, onSelect, onNeedResetState, onProgress, onReady, onError }) {
     this.canvas = canvas;
     this.overlayEl = overlayEl;
     this.onSelect = onSelect;
+    this.onNeedResetState = onNeedResetState;
     this.onProgress = onProgress;
     this.onReady = onReady;
     this.onError = onError;
@@ -34,6 +35,7 @@ export class AnatomyViewer3D {
     this.organCenters = new Map(); // organId -> THREE.Vector3
     this.pickables = [];
     this.labelEls = new Map();
+    this.leaderSvg = null;
     this.compassEls = [];
 
     this.bodyCenter = new THREE.Vector3(0, 0.90, 0);
@@ -705,7 +707,7 @@ export class AnatomyViewer3D {
 
     // 5. 更新方位環標籤位置與預設鏡頭
     this._updateCompassPositions(this.groundY);
-    this.setViewPreset('front', immediateCamera);
+    this.setViewPreset('overview', immediateCamera);
     this._applyVisualStates();
   }
 
@@ -729,7 +731,26 @@ export class AnatomyViewer3D {
     this.labelEls.clear();
     this.compassEls = [];
 
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'pin-lines');
+    svg.setAttribute('aria-hidden', 'true');
+    this.overlayEl.appendChild(svg);
+    this.leaderSvg = svg;
+
     for (const organ of Object.values(this.organs)) {
+      const line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('class', 'pin-leader');
+      line.style.display = 'none';
+      svg.appendChild(line);
+
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('class', 'pin-dot');
+      dot.setAttribute('r', '3.2');
+      dot.setAttribute('fill', organ.color);
+      dot.style.display = 'none';
+      svg.appendChild(dot);
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pin-label';
@@ -740,7 +761,7 @@ export class AnatomyViewer3D {
         this.focusOrgan(organ.id, { toggle: true });
       });
       this.overlayEl.appendChild(btn);
-      this.labelEls.set(organ.id, btn);
+      this.labelEls.set(organ.id, { btn, line, dot, color: organ.color });
     }
 
     const dirs = ['前（腹側）', '後（背側）', '人體右側', '人體左側'];
@@ -823,22 +844,36 @@ export class AnatomyViewer3D {
   }
 
   setViewPreset(name, immediate = false) {
-    this.clearSelection();
     const dv = (this.systemConfig && this.systemConfig.defaultView) || {};
-    const dist = dv.dist || this.bodyHeight * 1.78;
-    const target = dv.target
-      ? new THREE.Vector3(dv.target[0], dv.target[1], dv.target[2])
-      : new THREE.Vector3(this.bodyCenter.x, this.bodyCenter.y - 0.02, this.bodyCenter.z);
     const frontAzim = dv.frontAzim ?? 0.16;
-    const polar = dv.polar ?? 1.48;
+    const defaultPolar = dv.polar ?? 1.48;
+
+    // 「全景」：解除單一器官聚焦並回到系統預設全景
+    if (name === 'overview') {
+      this.clearSelection();
+      const dist = dv.dist || this.bodyHeight * 1.78;
+      const target = dv.target
+        ? new THREE.Vector3(dv.target[0], dv.target[1], dv.target[2])
+        : new THREE.Vector3(this.bodyCenter.x, this.bodyCenter.y - 0.02, this.bodyCenter.z);
+      this._flyTo(target, frontAzim, defaultPolar, dist, immediate);
+      return;
+    }
+
+    // 「正面／右側／背面／左側」：保留目前的觀察中心、縮放距離與選取狀態，僅切換觀察方向
+    const curTarget = this.controls.target.clone();
+    const offset = this.camera.position.clone().sub(curTarget);
+    const curDist = Math.max(0.25, offset.length() || dv.dist || this.bodyHeight * 1.78);
+    const curPolar = offset.length() > 1e-4
+      ? Math.max(0.95, Math.min(2.05, Math.acos(Math.max(-1, Math.min(1, offset.y / curDist)))))
+      : defaultPolar;
     const angles = {
-      front: [frontAzim, polar],
-      right: [-Math.PI / 2, polar],
-      back: [Math.PI, polar],
-      left: [Math.PI / 2, polar]
+      front: frontAzim,
+      right: -Math.PI / 2,
+      back: Math.PI,
+      left: Math.PI / 2
     };
-    const [azim, p] = angles[name] || angles.front;
-    this._flyTo(target, azim, p, dist, immediate);
+    const azim = angles[name] ?? frontAzim;
+    this._flyTo(curTarget, azim, curPolar, curDist, immediate);
   }
 
   focusOrgan(organId, { toggle = false } = {}) {
@@ -848,6 +883,11 @@ export class AnatomyViewer3D {
       this.clearSelection();
       return;
     }
+    // 若點選目前被模式淡化的構造，先自動切回「全部構造」再聚焦，避免與模式說明矛盾
+    if (this.activeSet.size > 0 && !this.activeSet.has(organId)) {
+      if (this.onNeedResetState) this.onNeedResetState(organId);
+      else this.activeSet = new Set(Object.keys(this.organs));
+    }
     this.selectedOrgan = organId;
     const center = this.organCenters.get(organId);
     if (center && organ.camera) {
@@ -856,11 +896,11 @@ export class AnatomyViewer3D {
     if (this.onSelect) this.onSelect(organId);
   }
 
-  setSystemState(stateCfg) {
+  setSystemState(stateCfg, { skipCamera = false } = {}) {
     this.clearSelection();
     this.activeSet = new Set(stateCfg.active || Object.keys(this.organs));
     this.stateOpacityOverrides = stateCfg.opacityOverrides || {};
-    if (stateCfg.cameraView && this.modelReady) {
+    if (!skipCamera && stateCfg.cameraView && this.modelReady) {
       const v = stateCfg.cameraView;
       this._flyTo(new THREE.Vector3(v.target[0], v.target[1], v.target[2]), v.azim, v.polar, v.dist, false);
     }
@@ -879,31 +919,36 @@ export class AnatomyViewer3D {
   _applyVisualStates() {
     const dimMix = new THREE.Color('#cbd5e1');
     const hasFocus = this.selectedOrgan !== null;
+    const focusedOrgan = hasFocus ? this.organs[this.selectedOrgan] : null;
+    const occluders = new Set((focusedOrgan && focusedOrgan.occluders) || []);
     for (const [organId, meshes] of this.organMeshes) {
       const isSelected = this.selectedOrgan === organId;
       const isActive = this.activeSet.has(organId);
+      const isOccluder = hasFocus && occluders.has(organId);
       const stateOverride = this.stateOpacityOverrides[organId];
       for (const mesh of meshes) {
         const mat = mesh.material;
         const base = mesh.userData.baseColor;
         const baseOpacity = stateOverride ?? (mesh.userData.defaultOpacity ?? 1);
-        // 維持器官原始色彩，不額外疊加染色；點選單一構造時將其他已啟用構造淡化 50%
+        // 維持器官原始色彩，不額外疊加染色；點選特定構造時其餘構造透明度降至 35%（正前方遮擋構造再降至約 18%）
         mat.emissive.setHex(0x000000);
         mat.emissiveIntensity = 0;
         if (!isActive && !isSelected) {
           mat.color.copy(base).lerp(dimMix, 0.72);
-          mat.opacity = Math.min(0.16, baseOpacity * 0.30);
+          mat.opacity = Math.min(0.14, baseOpacity * 0.25);
           mat.depthWrite = false;
           mesh.renderOrder = 1;
         } else if (isSelected) {
           mat.color.copy(base);
-          const targetOpacity = Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.78) : 1);
+          const targetOpacity = Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.82) : 1);
           mat.opacity = targetOpacity;
           mat.depthWrite = targetOpacity >= 0.99;
-          mesh.renderOrder = targetOpacity < 1 ? 3 : 0;
+          mesh.renderOrder = targetOpacity < 1 ? 4 : 0;
         } else {
           mat.color.copy(base);
-          const targetOpacity = hasFocus ? baseOpacity * 0.5 : baseOpacity;
+          const targetOpacity = hasFocus
+            ? (isOccluder ? Math.min(baseOpacity * 0.35, 0.18) : baseOpacity * 0.35)
+            : baseOpacity;
           mat.opacity = targetOpacity;
           mat.depthWrite = targetOpacity >= 0.99;
           mesh.renderOrder = targetOpacity < 1 ? 2 : 0;
@@ -915,15 +960,48 @@ export class AnatomyViewer3D {
   _updateLabels() {
     const w = this.viewW || 1;
     const h = this.viewH || 1;
+    if (this.leaderSvg) {
+      this.leaderSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    }
     const tmp = new THREE.Vector3();
+    const anchorTmp = new THREE.Vector3();
     const placed = [];
 
-    for (const [id, btn] of this.labelEls) {
+    for (const [id, entry] of this.labelEls) {
+      const { btn, line, dot } = entry;
       const center = this.organCenters.get(id);
-      if (!center) {
+      const isSelected = this.selectedOrgan === id;
+      const isActive = this.activeSet.has(id);
+
+      // 非啟用（被模式淡化）的構造同步隱藏標籤與引線，避免干擾判讀
+      if (!center || (!isActive && !isSelected)) {
         btn.style.opacity = '0';
+        btn.style.pointerEvents = 'none';
+        line.style.display = 'none';
+        dot.style.display = 'none';
         continue;
       }
+
+      // 1) 投影器官真實 3D 中心點作為引線定位點
+      anchorTmp.copy(center).project(this.camera);
+      if (anchorTmp.z < -1 || anchorTmp.z > 1) {
+        btn.style.opacity = '0';
+        btn.style.pointerEvents = 'none';
+        line.style.display = 'none';
+        dot.style.display = 'none';
+        continue;
+      }
+      const ax = (anchorTmp.x * 0.5 + 0.5) * w;
+      const ay = (-anchorTmp.y * 0.5 + 0.5) * h;
+      if (ax < -28 || ax > w + 28 || ay < -24 || ay > h + 24) {
+        btn.style.opacity = '0';
+        btn.style.pointerEvents = 'none';
+        line.style.display = 'none';
+        dot.style.display = 'none';
+        continue;
+      }
+
+      // 2) 計算標籤優先位置（偏向人體左／右兩側，避免覆蓋器官本體）
       const organ = this.organs[id];
       tmp.copy(center);
       if (organ.labelOffset) {
@@ -932,63 +1010,84 @@ export class AnatomyViewer3D {
         tmp.z += organ.labelOffset[2];
       }
       tmp.project(this.camera);
-      if (tmp.z < -1 || tmp.z > 1) {
-        btn.style.opacity = '0';
-        btn.style.pointerEvents = 'none';
-        continue;
-      }
-      const rawX = (tmp.x * 0.5 + 0.5) * w;
-      const rawY = (-tmp.y * 0.5 + 0.5) * h;
-      // 器官已完全移出目前縮放視窗時隱藏標籤，避免堆積在角落
-      if (rawX < -30 || rawX > w + 30 || rawY < -24 || rawY > h + 24) {
-        btn.style.opacity = '0';
-        btn.style.pointerEvents = 'none';
-        continue;
-      }
-      const bw = btn.offsetWidth || 86;
-      const bh = btn.offsetHeight || 26;
+      const hintX = (tmp.x * 0.5 + 0.5) * w;
+      const hintY = (-tmp.y * 0.5 + 0.5) * h;
+
+      const bw = btn.offsetWidth || 84;
+      const bh = btn.offsetHeight || 24;
       const padX = Math.min(w * 0.45, bw * 0.5 + 8);
       const padY = Math.min(h * 0.45, bh * 0.5 + 8);
-      const x = Math.max(padX, Math.min(w - padX, rawX));
-      const y = Math.max(padY, Math.min(h - padY, rawY));
-      const isSelected = this.selectedOrgan === id;
-      const isActive = this.activeSet.has(id);
-      placed.push({ id, btn, x, y, bw, bh, padX, padY, isSelected, isActive });
+
+      // 依偏移方向決定歸屬左側或右側欄位，盡量把標籤推離中央軀幹
+      const side = (hintX - ax) < -2 ? -1 : ((hintX - ax) > 2 ? 1 : (ax < w * 0.5 ? -1 : 1));
+      const marginPush = Math.min(w * 0.24, Math.max(54, bw * 0.62 + 26));
+      let targetX = side < 0
+        ? Math.min(hintX, ax - marginPush)
+        : Math.max(hintX, ax + marginPush);
+      // 保留適當外距，不貼死最邊緣
+      const edgeLeft = padX + 4;
+      const edgeRight = w - padX - 4;
+      targetX = Math.max(edgeLeft, Math.min(edgeRight, targetX));
+      const targetY = Math.max(padY, Math.min(h - padY, hintY));
+
+      placed.push({
+        id, btn, line, dot, color: entry.color,
+        ax, ay, x: targetX, y: targetY, bw, bh, padX, padY, side,
+        isSelected, isActive
+      });
     }
 
-    // 柔順的 2D 標籤防重疊：讓同側緊鄰的構造標籤微幅上下錯開，不彼此遮蓋
-    const visiblePins = placed.filter(p => p.isSelected || p.isActive);
-    visiblePins.sort((a, b) => a.y - b.y);
-    for (let iter = 0; iter < 5; iter++) {
-      for (let i = 0; i < visiblePins.length; i++) {
-        for (let j = i + 1; j < visiblePins.length; j++) {
-          const a = visiblePins[i];
-          const b = visiblePins[j];
-          const minDx = (a.bw + b.bw) * 0.5 + 6;
-          const minDy = (a.bh + b.bh) * 0.5 + 5;
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          if (Math.abs(dx) < minDx && Math.abs(dy) < minDy) {
-            const pushY = (minDy - Math.abs(dy)) * 0.52;
-            if (dy >= 0) {
+    // 3) 分欄垂直防重疊（左欄與右欄各自推開，確保側面與手機直向也不重疊）
+    const resolveColumn = (items) => {
+      items.sort((a, b) => a.y - b.y);
+      for (let iter = 0; iter < 10; iter++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const minDx = (a.bw + b.bw) * 0.5 + 8;
+            const minDy = (a.bh + b.bh) * 0.5 + 6;
+            if (Math.abs(b.x - a.x) < minDx && Math.abs(b.y - a.y) < minDy) {
+              const pushY = (minDy - Math.abs(b.y - a.y)) * 0.55;
               a.y = Math.max(a.padY, a.y - pushY);
               b.y = Math.min(h - b.padY, b.y + pushY);
-            } else {
-              a.y = Math.min(h - a.padY, a.y + pushY);
-              b.y = Math.max(b.padY, b.y - pushY);
             }
           }
         }
       }
-    }
+    };
+    resolveColumn(placed.filter(p => p.side < 0));
+    resolveColumn(placed.filter(p => p.side >= 0));
+    // 窄螢幕跨欄再做一次輕微碰撞修正
+    if (w < 460) resolveColumn(placed);
 
     const hasFocus = this.selectedOrgan !== null;
     for (const p of placed) {
       p.btn.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
-      p.btn.style.opacity = p.isSelected ? '1' : (p.isActive ? (hasFocus ? '0.62' : '1') : '0.32');
+      const pinAlpha = p.isSelected ? 1 : (hasFocus ? 0.45 : 1);
+      p.btn.style.opacity = String(pinAlpha);
       p.btn.style.pointerEvents = this.showLabels ? 'auto' : 'none';
       p.btn.classList.toggle('is-selected', p.isSelected);
       p.btn.classList.toggle('is-active', Boolean(p.isActive && this.activeSet.size < Object.keys(this.organs).length));
+
+      // 4) 繪製細引線與定位點（從標籤靠內側邊緣連到器官 3D 投影點）
+      const lineStartX = p.x < p.ax
+        ? Math.min(p.ax, p.x + p.bw * 0.5)
+        : Math.max(p.ax, p.x - p.bw * 0.5);
+      p.line.style.display = '';
+      p.line.setAttribute('x1', lineStartX.toFixed(1));
+      p.line.setAttribute('y1', p.y.toFixed(1));
+      p.line.setAttribute('x2', p.ax.toFixed(1));
+      p.line.setAttribute('y2', p.ay.toFixed(1));
+      p.line.setAttribute('stroke', p.isSelected ? '#0284c7' : '#475569');
+      p.line.setAttribute('stroke-width', p.isSelected ? '1.8' : '1.15');
+      p.line.setAttribute('stroke-opacity', p.isSelected ? '0.92' : (hasFocus ? '0.24' : '0.48'));
+
+      p.dot.style.display = '';
+      p.dot.setAttribute('cx', p.ax.toFixed(1));
+      p.dot.setAttribute('cy', p.ay.toFixed(1));
+      p.dot.setAttribute('r', p.isSelected ? '4.2' : '3.0');
+      p.dot.setAttribute('opacity', p.isSelected ? '1' : (hasFocus ? '0.35' : '0.88'));
     }
 
     for (const c of this.compassEls) {
