@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小蔡生物｜血糖的恆定 (v0.4.1)</title>
+  <title>小蔡生物｜血糖的恆定</title>
+  <meta name="app-version" content="0.4.1" />
   <link rel="icon" type="image/png" href="../shared/logo.png" />
   <meta name="referrer" content="no-referrer" />
   <link rel="stylesheet" href="./lesson.css" />
@@ -62,10 +63,12 @@
       background: #f8fafc;
       border-color: #7dd3fc;
     }
-    @media (max-width: 680px) {
-      #saveTop span {
+    .header-progress-track, .header-progress-label { display: inline-flex; }
+    @media (max-width: 780px) {
+      .header-progress-track, .header-progress-label, #saveTop span {
         display: none;
       }
+      #saveTop { padding: 5px 6px; }
     }
     #sectionNav {
       display: flex;
@@ -478,39 +481,37 @@
 <body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
 
   <!-- 頂部固定導覽列 -->
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200" data-version="0.4.1">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
       <!-- 標題區 -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <a href="../index.html" class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-sky-700 text-xs font-semibold border border-slate-200 whitespace-nowrap">← 首頁</a>
-        <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight whitespace-nowrap">
-          血糖的恆定 <span class="text-xs font-normal text-slate-400">v0.4.1</span>
-        </h1>
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight whitespace-nowrap">血糖的恆定</h1>
       </div>
 
-      <!-- 進度條、全展開開關、Google 登入 -->
-      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <!-- 進度、全展開、人體3D、登入與下載（單行精簡呈現） -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
         <!-- 進度指示 -->
         <div class="flex items-center gap-1.5">
-          <span class="text-xs font-medium text-slate-500 hidden sm:inline">進度</span>
-          <div class="w-14 sm:w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+          <span class="header-progress-label text-xs font-medium text-slate-500">進度</span>
+          <div class="header-progress-track w-16 lg:w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
             <div id="progressBar" class="h-full bg-sciBlue transition-all duration-300 rounded-full" style="width: 16.6%;"></div>
           </div>
           <span id="progressText" class="text-xs font-semibold text-slate-700 tabular-nums">1/6</span>
         </div>
 
         <!-- 教師測試模式：全展開 -->
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none pl-2 border-l border-slate-200">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none pl-1.5 sm:pl-2 border-l border-slate-200">
           <input type="checkbox" id="teacherModeToggle" class="sr-only peer" />
           <div class="toggle-track relative w-8 bg-slate-200 rounded-full peer peer-checked:bg-sciBlue transition-colors after:content-[''] after:absolute after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
           <span class="text-xs font-medium text-slate-600 whitespace-nowrap">全展開</span>
         </label>
 
         <!-- 人體 3D、Google 登入狀態與下載 -->
-        <div class="pl-2 border-l border-slate-200 flex items-center gap-2">
-          <a id="headerAnatomy3dBtn" href="../anatomy/?system=glucose" target="_blank" rel="noopener" title="檢視人體 3D 相對構造" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition whitespace-nowrap">人體3D</a>
+        <div class="pl-1.5 sm:pl-2 border-l border-slate-200 flex items-center gap-1.5">
+          <a id="headerAnatomy3dBtn" href="../anatomy/?system=glucose" target="_blank" rel="noopener" title="檢視人體 3D 相對構造" class="inline-flex items-center px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition whitespace-nowrap">人體3D</a>
 
-          <button id="headerLoginBtn" disabled type="button" aria-label="使用 Google 登入" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
+          <button id="headerLoginBtn" disabled type="button" aria-label="使用 Google 登入" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/>
