@@ -114,19 +114,24 @@ section>p{color:#334155}
 .skin-card svg{display:block;width:100%;height:auto}
 .rule-body-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px}
 .rule-body-summary>div{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.unit-summary{background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%);border:1px solid #a7f3d0;border-radius:14px;padding:18px;margin-top:18px}
-.unit-summary h3{margin:0;font-size:15px;color:#0f172a}
-.unit-summary .tag-pill{font-size:12px;font-weight:600;color:#047857;background:white;padding:2px 10px;border-radius:999px;border:1px solid #a7f3d0}
-.loop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.loop-step{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:13px;line-height:1.55;color:#334155}
-.loop-step .loop-tag{display:inline-block;font-size:11px;font-weight:700;color:#047857;background:#d1fae5;padding:1px 7px;border-radius:999px;margin-bottom:5px}
-.unit-summary ul{margin:12px 0 0;padding-left:1.3em;font-size:13.5px;color:#334155;line-height:1.65}
-.unit-summary li+li{margin-top:4px}
+.effect-table tbody tr[data-effect]{cursor:pointer}
+.effect-table tbody tr.is-active th,.effect-table tbody tr.is-active td{background:#eaf6ff;color:var(--deep);font-weight:700}
+details.unit-summary{background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%);border:1px solid #a7f3d0;border-radius:14px;padding:16px 18px;margin-top:18px}
+details.unit-summary>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#0f172a;font-size:15px;font-weight:700;cursor:pointer}
+details.unit-summary>summary::-webkit-details-marker{display:none}
+details.unit-summary>summary::after{content:"展開整理 ▾";font-size:12px;color:#047857;font-weight:700;background:white;border:1px solid #a7f3d0;border-radius:999px;padding:2px 10px;flex-shrink:0}
+details.unit-summary[open]>summary::after{content:"收合整理 ▴"}
+.summary-grid{display:grid;gap:12px;margin-top:10px}
+.summary-table{font-size:13.5px;text-align:left}
+.summary-table th,.summary-table td{padding:8px 10px}
+.subcheck{margin-top:14px;padding-top:12px;border-top:1px solid #bae6fd}
+.subcheck h4{margin-bottom:8px;color:#0f172a}
+details.note>summary{color:var(--deep);font-weight:700}
+details.note>p{margin-top:8px}
 .next-unit-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:13.5px}
 .next-unit-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;background:var(--blue);color:white;font-weight:600;text-decoration:none}
 .next-unit-btn:hover{background:#0369a1}
-@media(max-width:720px){.loop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.loop-grid,.rule-body-summary{grid-template-columns:1fr}}
+@media(max-width:520px){.rule-body-summary{grid-template-columns:1fr}}
 .note{background:var(--ice);border-color:#bae6fd;padding:14px 16px;color:#164465}
 .note strong,.term,.blue{color:var(--deep)}
 .term{font-weight:700;border-bottom:2px solid #7dd3fc}
@@ -299,12 +304,12 @@ details.data{font-size:13px}
         <div id="blanketPlot"></div>
         <p class="hint">兩塊熱石頭均從 37°C 開始。以上為教學模擬資料。</p>
       </figure>
-      <p>蓋上棉被後，石頭散失熱量的速度變慢了。人體和蓋棉被的熱石頭都從 37°C 開始，為什麼只有人體能維持原來的溫度？</p>
+      <p>先比較圖中兩塊熱石頭的曲線，再比較「蓋棉被的熱石頭」與「蓋棉被的人體」。兩者都從 37°C 開始，為什麼只有人體能維持原來的溫度？</p>
       <div id="cStone" class="choices"></div>
     </div>
   </div>
   <div id="frogStart" class="stack" style="margin-top:20px" hidden>
-    <p>人即使躺著，細胞仍會利用氧氣分解養分。<span class="term">細胞呼吸作用</span>釋放的能量，有一部分轉變成熱。</p>
+    <p>比較兩塊熱石頭可以發現：蓋上棉被能減慢熱量散失，但石頭的溫度仍會下降。人體之所以能維持體溫，是因為人即使躺著，細胞仍會利用氧氣分解養分。<span class="term">細胞呼吸作用</span>釋放的能量，有一部分轉變成熱。</p>
     <div class="lab">
       <h3>青蛙的細胞也會產生熱量。牠蓋上棉被後，體溫會接近 37°C 嗎？</h3>
       <p>房間仍是 12°C，青蛙原來的體溫接近室溫。</p>
@@ -339,10 +344,15 @@ details.data{font-size:13px}
           <thead><tr><th scope="col">數量關係</th><th scope="col">體溫變化</th></tr></thead>
           <tbody>
             <tr><th scope="row">產生的熱量＞散失的熱量</th><td>上升</td></tr>
-            <tr><th scope="row">產生的熱量＝散失的熱量</th><td>維持穩定</td></tr>
+            <tr><th scope="row">產生的熱量＝散失的熱量</th><td>維持目前溫度</td></tr>
             <tr><th scope="row">產生的熱量＜散失的熱量</th><td>下降</td></tr>
           </tbody>
         </table>
+        <div class="subcheck" id="temp38Check">
+          <h4>再確認一次｜某人的體溫目前是 38°C。在同一段時間內，產生的熱量＝5，散失的熱量＝5。按照目前的模型，體溫會怎麼變？</h4>
+          <div class="choices" id="cTemp38"></div>
+          <p id="cTemp38Msg" class="feedback" role="status"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -363,6 +373,16 @@ details.data{font-size:13px}
     <div id="predictionReview" class="stack" hidden>
       <h4>第 5 分鐘和第 15 分鐘都是 37.4°C。接下來的體溫變化方向相同嗎？</h4>
       <div class="choices" id="cCurve"></div>
+      <div id="curveMathNote" class="note" hidden>
+        <p>同樣是 37.4°C，體溫接下來會上升或下降，取決於同一段時間內<strong>產生的熱量</strong>與<strong>散失的熱量</strong>哪一個比較大：</p>
+        <table style="margin-top:8px">
+          <thead><tr><th scope="col">時間</th><th scope="col">體溫（°C）</th><th scope="col">同一段時間內的熱量關係</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第 5 分鐘</th><td>37.4</td><td>產生的熱量 ＞ 散失的熱量（體溫上升）</td></tr>
+            <tr><th scope="row">第 15 分鐘</th><td>37.4</td><td>產生的熱量 ＜ 散失的熱量（體溫下降）</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
   <div id="wetStart" hidden>
@@ -373,16 +393,21 @@ details.data{font-size:13px}
       <div id="pWet" class="choices"></div>
       <div id="wetLab" class="stack" hidden>
         <table>
-          <caption>相同時間內，兩天都流出 10 份汗（模擬結果）</caption>
-          <thead><tr><th scope="col">汗水的去向</th><th scope="col">較乾燥<br>濕度 40%</th><th scope="col">較潮濕<br>濕度 90%</th></tr></thead>
+          <caption>表 1　相同時間內，不同濕度下的汗水去向（教學模擬）</caption>
+          <thead><tr><th scope="col">汗水的去向（份）</th><th scope="col">較乾燥<br>濕度 40%</th><th scope="col">較潮濕<br>濕度 90%</th></tr></thead>
           <tbody>
-            <tr><th scope="row">變成水蒸氣</th><td>8 份</td><td>3 份</td></tr>
-            <tr><th scope="row">留在皮膚上</th><td>2 份</td><td>7 份</td></tr>
+            <tr><th scope="row">排出的汗水</th><td>10</td><td>10</td></tr>
+            <tr><th scope="row">變成水蒸氣</th><td>8</td><td>3</td></tr>
+            <tr><th scope="row">留在皮膚上</th><td>2</td><td>7</td></tr>
           </tbody>
         </table>
         <p>汗水從皮膚表面變成水蒸氣時，會帶走熱。</p>
         <div class="question"><h4>如果兩天身體產生的熱量相同，透過其他方式散失的熱量也相同，哪一天留在體內的熱量比較多？</h4><div id="cWet" class="choices"></div></div>
-        <p class="note" id="wetDone" hidden>汗水變成水蒸氣的過程稱為<strong>蒸發</strong>。空氣越潮濕，汗水越不容易蒸發，帶走的熱也越少。</p>
+        <div class="note" id="wetDone" hidden>
+          <p>汗水變成水蒸氣的過程稱為<strong>蒸發</strong>。由表可見：<strong>排汗量 ＝ 蒸發的汗量 ＋ 留在皮膚上的汗量</strong>。</p>
+          <p>空氣越潮濕，汗水越不容易蒸發，帶走的熱也越少；排汗量相同，不代表帶走的熱量相同。</p>
+          <p class="hint" style="margin-top:6px">註：本模型忽略滴落與被衣物吸收的汗水。</p>
+        </div>
       </div>
     </div>
   </div>
@@ -397,7 +422,7 @@ details.data{font-size:13px}
     <h3>3A｜當周圍比皮膚涼，皮膚的血流量增加時，哪一項也會增加？</h3>
     <div id="pBody" class="choices"></div>
     <div class="stack" id="bodyLab" hidden>
-      <div class="cluster" id="effects" role="group" aria-label="比較單一反應"><button>皮膚的血流量增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
+      <div class="cluster" id="effects" role="group" aria-label="在構造圖中檢視單一反應"><button>皮膚的血流量增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
       <div class="skin-card">
         <svg id="skinDiagram" viewBox="0 0 640 205" role="img" aria-label="皮膚剖面、微血管、汗腺與骨骼肌的體溫調節連動構造圖">
           <defs>
@@ -410,9 +435,9 @@ details.data{font-size:13px}
           </defs>
           <!-- 空氣區 -->
           <rect x="8" y="6" width="624" height="52" rx="10" fill="#f0f9ff" />
-          <text x="22" y="26" font-size="12" font-weight="700" fill="#03699e">體外空氣（較皮膚涼）</text>
-          <text id="skinAirBadge" x="618" y="26" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">向外散熱 ↑</text>
-          <!-- 散熱箭頭（血管擴張時亮起） -->
+          <text x="22" y="26" font-size="12" font-weight="700" fill="#03699e">體外空氣（周圍環境比皮膚涼）</text>
+          <text id="skinAirBadge" x="618" y="26" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">散失的熱量增加</text>
+          <!-- 熱量向外散失箭頭（血管擴張時亮起） -->
           <g id="skinHeatArrows" opacity="1">
             <path d="M165 56 Q155 42 165 28 Q175 18 165 12" fill="none" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tArrHot)" />
             <path d="M245 56 Q235 42 245 28 Q255 18 245 12" fill="none" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tArrHot)" />
@@ -424,7 +449,7 @@ details.data{font-size:13px}
             <ellipse cx="514" cy="56" rx="8" ry="4" fill="#38bdf8" />
             <path d="M478 48 Q470 34 478 16" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="4 3" marker-end="url(#tArrBlue)" />
             <path d="M514 48 Q522 34 514 16" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="4 3" marker-end="url(#tArrBlue)" />
-            <text x="536" y="42" font-size="11.5" font-weight="700" fill="#03699e">汗水蒸發帶走熱</text>
+            <text x="536" y="42" font-size="11.5" font-weight="700" fill="#03699e">汗水蒸發帶走熱量</text>
           </g>
           <!-- 皮膚表層與真皮 -->
           <rect x="8" y="58" width="624" height="16" fill="#fde6d2" stroke="#f3c5a2" />
@@ -432,7 +457,7 @@ details.data{font-size:13px}
           <text x="22" y="92" font-size="12" font-weight="700" fill="#7c2d12">皮膚與微血管</text>
           <!-- 微血管（動態粗細） -->
           <path id="skinVessel" d="M24 116 C110 92, 190 92, 270 112 C340 128, 390 100, 430 112" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round" />
-          <text id="skinVesselTxt" x="225" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">血管擴張（血流量增加）</text>
+          <text id="skinVesselTxt" x="225" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">皮膚血管擴張（皮膚的血流量增加）</text>
           <!-- 汗腺 -->
           <g id="skinSweatGland">
             <path id="skinSweatDuct" d="M478 58 L478 106 C478 122 496 126 502 114 C508 102 490 98 486 112 C483 122 498 132 508 124" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" />
@@ -445,15 +470,17 @@ details.data{font-size:13px}
             <path d="M165 164 L173 172 L165 180 M181 164 L189 172 L181 180" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
             <path d="M475 164 L467 172 L475 180 M459 164 L451 172 L459 180" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
           </g>
-          <text id="skinMuscleTxt" x="320" y="177" text-anchor="middle" font-size="12" font-weight="600" fill="#64748b">維持基礎代謝</text>
+          <text id="skinMuscleTxt" x="320" y="177" text-anchor="middle" font-size="12" font-weight="600" fill="#64748b">肌肉平靜（未發抖）</text>
         </svg>
       </div>
-      <table>
-        <caption>每次只改變一項反應（相對單位）</caption>
-        <thead><tr><th scope="col">狀態</th><th scope="col">產生的熱量</th><th scope="col">散失的熱量</th></tr></thead>
+      <table class="effect-table" id="effectTable">
+        <caption>表 2　不同身體反應對產生與散失熱量的影響（教學模擬；每次只改變一項反應，周圍環境比皮膚涼，使用相同時間內的相對單位）</caption>
+        <thead><tr><th scope="col">身體狀態</th><th scope="col">產生的熱量</th><th scope="col">散失的熱量</th></tr></thead>
         <tbody>
-          <tr><th scope="row">原來</th><td>5</td><td>5</td></tr>
-          <tr><th scope="row" id="reactionName"></th><td id="demoProd"></td><td id="demoLoss"></td></tr>
+          <tr><th scope="row">原來的狀態</th><td>5</td><td>5</td></tr>
+          <tr data-effect="0"><th scope="row">皮膚的血流量增加</th><td>5</td><td>7</td></tr>
+          <tr data-effect="1"><th scope="row">排汗增加且汗水能蒸發</th><td>5</td><td>8</td></tr>
+          <tr data-effect="2"><th scope="row">肌肉發抖</th><td>8</td><td>5</td></tr>
         </tbody>
       </table>
       <p id="effectNote" aria-live="polite"></p>
@@ -488,12 +515,8 @@ details.data{font-size:13px}
       <div id="animalsPlot"></div>
       <figcaption>兩條蜥蜴曲線代表不同地點的模擬結果。沙鼠始終在陰涼處。</figcaption>
     </figure>
-    <p>蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
-  </div>
-  <div class="stack" style="margin-top:20px">
-    <p>要區分這兩種動物，得看牠們維持體溫的熱主要來自哪裡。沙鼠主要靠自己產生熱量，屬於<span class="term">內溫動物</span>。蜥蜴主要靠外界供熱，屬於<span class="term">外溫動物</span>。</p>
-    <h3>棉被下的青蛙，為什麼還是接近室溫？</h3>
-    <p>青蛙也是外溫動物。牠自己產生的熱量很少，蓋著棉被仍會散失熱量。在這次模擬中，牠的體溫接近室溫時，同一段時間內產生的熱量和散失的熱量就已經相等。</p>
+    <p>從圖中可以看到：中午時，岩石上的蜥蜴體溫（39°C）高於沙鼠（37°C）；而同一種蜥蜴躲進洞穴時，體溫只有 25°C。蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
+    <p class="hint">只看體溫高低，還無法直接判斷動物維持體溫的主要熱量來源。接下來用食物能量的資料進一步推論。</p>
   </div>
   <div class="lab" id="foodStart">
     <h3>4B｜氣溫從 30°C 降到 15°C，誰需要比原來更多的食物能量？</h3>
@@ -502,7 +525,7 @@ details.data{font-size:13px}
     <div id="foodLab" class="stack" hidden>
       <div>
         <table aria-describedby="foodNotes">
-          <caption>表 1　環境溫度降低對沙鼠與蜥蜴體溫及食物能量需求的影響</caption>
+          <caption>表 3　環境溫度降低對沙鼠與蜥蜴體溫及食物能量需求的影響</caption>
           <thead><tr>
             <th scope="col">動物</th>
             <th scope="col">體溫變化<span>（°C）</span></th>
@@ -519,8 +542,12 @@ details.data{font-size:13px}
           <li>食物能量為教學模擬相對值，兩者共用同一尺度。蜥蜴在 30°C 時每週所需的能量設為 6。</li>
         </ol>
       </div>
-      <div class="question"><h4>天冷時，沙鼠多消耗的養分用在哪裡？</h4><div class="choices" id="cFood"></div></div>
-      <p class="note" id="foodDone" hidden>天冷時，沙鼠更容易散失熱量。為了補回這些熱量，細胞呼吸作用加快，消耗更多養分和氧氣。因此，我們也能從耗氧量推估沙鼠產生的熱量如何變化。</p>
+      <div class="question"><h4>天冷時，沙鼠的體溫幾乎沒有改變，為什麼需要更多食物能量？</h4><div class="choices" id="cFood"></div></div>
+      <div class="note stack" id="foodDone" hidden>
+        <p>天冷時，沙鼠更容易散失熱量。為了補回這些熱量，細胞呼吸作用加快，消耗更多養分和氧氣。因此，我們也能從耗氧量推估沙鼠產生的熱量如何變化。</p>
+        <p>綜合 4A 與 4B 的證據，可以依「維持體溫的主要熱量來源」區分兩類動物：沙鼠主要靠體內產生熱量，屬於<span class="term">內溫動物</span>；蜥蜴主要靠外界提供熱量，屬於<span class="term">外溫動物</span>。</p>
+        <p><strong>回到第 1 區的問題｜青蛙的細胞也能產生熱量，為什麼蓋上棉被後體溫仍接近室溫？</strong><br>青蛙也是外溫動物。牠自己產生的熱量很少，蓋著棉被仍會散失熱量。在模擬條件下，牠的體溫接近室溫時，同一段時間內產生的熱量與散失的熱量就已經相等。</p>
+      </div>
     </div>
   </div>
   <div class="next" hidden><button class="primary" data-next="5">進入模型遷移驗證 →</button></div>
@@ -529,7 +556,7 @@ details.data{font-size:13px}
 <section id="sec5" hidden>
   <div class="step"><b>5</b>模型遷移驗證</div>
   <h2>換一組資料，還能用相同的方式解釋嗎？</h2>
-  <p>每組提交後可看解析。紀錄會保留初答。</p>
+  <p>提交後若有答錯，會先顯示指向證據的提示，讓你重新檢查並修正；完整解析可自行展開核對。紀錄會保留初答。</p>
   <div id="quiz1" class="lab">
     <h3>題組 1｜兩種陌生動物</h3>
     <p>研究人員在不同環境溫度下，測量兩種體重相同、安靜休息的動物。兩者都沒有受到陽光直射。</p>
@@ -545,19 +572,19 @@ details.data{font-size:13px}
     <fieldset><legend>1B　環境溫度降低時，甲的耗氧量增加，最合理的解釋為何？</legend><div class="options" id="q1b"></div></fieldset>
     <button class="primary" id="verify1">提交題組 1</button><p id="score1" class="feedback" role="status"></p>
     <div id="diag1" class="diag" hidden></div>
-    <div id="ex1" class="note" hidden>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C。圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲靠增加呼吸作用來補回散失的熱。</div>
+    <details id="ex1" class="note" hidden><summary>查看完整解析</summary><p>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C；圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲主要靠體內增加細胞呼吸作用來補回散失的熱量。</p></details>
   </div>
   <div id="quiz2" class="lab">
     <h3>題組 2｜兩位自行車選手</h3>
     <p>兩位選手在室內以相同強度踩自行車。表中是每分鐘的資料，忽略其他熱量來源。</p>
-    <table><caption>熱量和汗量各用自己的相對單位</caption><thead><tr><th>測量項目</th><th>選手甲</th><th>選手乙</th></tr></thead>
+    <table><caption>表 4　兩位選手每分鐘的熱量與排汗量（教學模擬，熱量與排汗量各用相對單位）</caption><thead><tr><th>測量項目</th><th>選手甲</th><th>選手乙</th></tr></thead>
       <tbody><tr><th>產生的熱量</th><td>100</td><td>100</td></tr><tr><th>汗水蒸發帶走的熱量</th><td>60</td><td>30</td></tr><tr><th>其他方式散失的熱量</th><td>40</td><td>40</td></tr><tr><th>排汗量</th><td>10</td><td>15</td></tr></tbody>
     </table>
     <fieldset><legend>2A　哪一位選手的體溫較可能持續上升？</legend><div class="options" id="q2a"></div></fieldset>
     <fieldset><legend>2B　下列哪些推論合理？（複選）</legend><div class="options" id="q2b"></div></fieldset>
     <button class="primary" id="verify2">提交題組 2</button><p id="score2" class="feedback" role="status"></p>
     <div id="diag2" class="diag" hidden></div>
-    <div id="ex2" class="note" hidden>甲每分鐘散失 60＋40＝100 單位的熱，與甲每分鐘產生的熱量相同。乙散失 30＋40＝70 單位，每分鐘留下 30 單位。乙流的汗比較多，從皮膚蒸發帶走的熱卻比較少。</div>
+    <details id="ex2" class="note" hidden><summary>查看完整解析</summary><p>選手甲每分鐘散失 60＋40＝100 單位的熱量，與每分鐘產生的熱量（100）相等，體溫維持穩定。選手乙每分鐘散失 30＋40＝70 單位，比產生的熱量少 30 單位，每分鐘有 30 單位的熱量留在體內，體溫較可能持續上升。另外，乙排汗量較高（15＞10），但汗水蒸發帶走的熱量較低（30＜60），可見不能只看排汗量判斷實際散失的熱量。</p></details>
   </div>
   <div class="next" hidden><button class="primary" data-next="6">整理學習紀錄 →</button></div>
 </section>
@@ -565,20 +592,29 @@ details.data{font-size:13px}
 <section id="sec6" hidden>
   <div class="step"><b>6</b>學習回饋與存檔</div>
   <h2>整理你的發現與下一個問題</h2>
-  <div id="unitSummaryCard" class="unit-summary">
-    <div class="row"><h3>本單元重點整理｜體溫恆定的共同調節架構</h3><span class="tag-pill">考前速覽</span></div>
-    <div class="loop-grid" role="list" aria-label="體溫恆定四步驟調節迴路">
-      <div class="loop-step" role="listitem"><span class="loop-tag">1 狀態偏離</span><p>運動或炎熱使體溫偏高，或處於寒冷環境使體溫偏低。</p></div>
-      <div class="loop-step" role="listitem"><span class="loop-tag">2 偵測構造</span><p>腦部的<strong>體溫調節中樞</strong>偵測體溫與調節目標的差異。</p></div>
-      <div class="loop-step" role="listitem"><span class="loop-tag">3 調節收支</span><p>偏熱：<strong>血管擴張、排汗蒸發</strong>增散熱；偏冷：<strong>血管收縮、肌肉發抖</strong>減散熱並增產熱。</p></div>
-      <div class="loop-step" role="listitem"><span class="loop-tag">4 動態平衡</span><p>使同一段時間內<strong>產生的熱量 ≈ 散失的熱量</strong>，體溫維持在約 37°C。</p></div>
+  <details id="unitSummaryCard" class="unit-summary">
+    <summary>模型回顧｜體溫的恆定整理表</summary>
+    <div class="summary-grid">
+      <table class="summary-table">
+        <caption>體溫調節反應（周圍環境比皮膚涼）</caption>
+        <thead><tr><th scope="col" style="width:32%">身體反應</th><th scope="col">主要影響</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">皮膚血管擴張</th><td>皮膚的血流量增加，環境較涼時有助於散失熱量</td></tr>
+          <tr><th scope="row">皮膚血管收縮</th><td>皮膚的血流量減少，環境較涼時可減少熱量散失</td></tr>
+          <tr><th scope="row">汗水蒸發</th><td>汗水變成水蒸氣時帶走熱量</td></tr>
+          <tr><th scope="row">肌肉發抖</th><td>肌肉反覆收縮，增加產生的熱量</td></tr>
+        </tbody>
+      </table>
+      <table class="summary-table">
+        <caption>動物維持體溫的方式</caption>
+        <thead><tr><th scope="col" style="width:32%">比較項目</th><th scope="col">內溫動物</th><th scope="col">外溫動物</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">主要熱量來源</th><td>體內</td><td>外界</td></tr>
+          <tr><th scope="row">本單元例子</th><td>人、沙鼠</td><td>青蛙、蜥蜴</td></tr>
+        </tbody>
+      </table>
     </div>
-    <ul>
-      <li>棉被只能減慢散熱、不會自己產熱；人體恆溫靠細胞呼吸作用持續補回散失的熱量。</li>
-      <li>流汗必須<strong>蒸發變成水蒸氣</strong>才會帶走熱量，高濕度時排汗多也不等於散熱多。</li>
-      <li><strong>內溫動物</strong>（如沙鼠、人）主要靠自身產熱維持體溫，天冷時耗氧量與食物需求增加；<strong>外溫動物</strong>（如蜥蜴、青蛙）主要靠環境供熱。</li>
-    </ul>
-  </div>
+  </details>
   <div class="lab">
     <h3>1. 哪些發現和你原來想的不一樣？（可複選）</h3>
     <div id="shifts" class="options"></div>
@@ -604,10 +640,10 @@ details.data{font-size:13px}
   </div>
   <div id="manualCopy" hidden class="stack"><p>瀏覽器未允許直接複製，請複製下方已選取的文字。</p><textarea id="fallback" readonly aria-label="可手動複製的文字"></textarea></div>
   <div class="next-unit-bar">
-    <div><strong>學完體溫的恆定了嗎？</strong> 可以回頭對照血糖調節，或在星空圖比較兩個單元的共同模型。</div>
+    <div><strong>完成這個單元了。</strong>你可以回到單元目錄，或查看另一個單元的模型。</div>
     <div class="cluster">
-      <a href="../glucose/">← 回顧單元 01：血糖的恆定</a>
-      <a href="../index.html#constellation" class="next-unit-btn">前往星空圖比較兩單元 →</a>
+      <a href="../index.html">← 回到學習單元目錄</a>
+      <a href="../glucose/" class="next-unit-btn">查看血糖的恆定 →</a>
     </div>
   </div>
 </section>
@@ -629,7 +665,7 @@ details.data{font-size:13px}
   <div class="lab" id="enzyme" hidden>
     <h3>發燒時，體內的反應都會變快嗎？</h3>
     <p>細胞內許多反應需要酵素幫忙。下表是兩種酵素在不同溫度下的模擬資料，其他條件相同。</p>
-    <table><caption>相同時間內的產物量（各以 37°C 時為 100）</caption><thead><tr><th>溫度</th><th>酵素甲</th><th>酵素乙</th></tr></thead>
+    <table><caption>表 5　相同時間內的產物量（教學模擬，各以 37°C 時為 100）</caption><thead><tr><th>溫度</th><th>酵素甲</th><th>酵素乙</th></tr></thead>
     <tbody><tr><td>35°C</td><td>84</td><td>92</td></tr><tr><td>37°C</td><td>100</td><td>100</td></tr><tr><td>39°C</td><td>109</td><td>95</td></tr></tbody></table>
     <p>研究發現，發燒時某些免疫細胞較容易移動到需要防禦的部位。配合表格，哪個推論比較合理？</p>
     <div class="choices" id="cEnzyme"></div>
@@ -680,7 +716,7 @@ function toast(message) {
 // 全展開只影響可見性，不把預覽算成學生已完成的進度。
 let unlocked = 1, preview = false;
 const gates = new Set();
-const previewIDs = ('blanketLab frogStart frogResult budgetStart equalCheck budgetDone predictionReview wetStart wetLab wetDone ' +
+const previewIDs = ('blanketLab frogStart frogResult budgetStart equalCheck budgetDone predictionReview curveMathNote wetStart wetLab wetDone ' +
   'bodyLab ruleLab rulesDone foodLab foodDone feverLab feverDone enzyme enzymeDone').split(' ');
 function gate(id, yes = true) {
   if (yes) gates.add(id);
@@ -958,6 +994,16 @@ check('cEqual','熱量相抵',['只有甲','只有乙','兩組都會','兩組都
 $('cEqual').addEventListener('click', e=>{
   if (e.target.closest('button')) gate('budgetDone');
 });
+buttons('cTemp38',['上升。','維持在 38°C。','降回 37°C。'],(i,label)=>{
+  remember('1B・38°C 收支相等判斷',label);
+  const ok = i === 1;
+  const msgs = [
+    '檢查算式：5 − 5 ＝ 0。同一段時間內沒有多出淨熱量時，體溫會上升嗎？',
+    '沒錯！產生的熱量等於散失的熱量（5 − 5 ＝ 0），只能維持目前的 38°C，不會自動降回 37°C。',
+    '常見迷思：兩邊相等只表示體溫不再改變，不會自動降回 37°C。要降回 37°C，散失的熱量必須大於產生的熱量。'
+  ];
+  status('cTemp38Msg',msgs[i],ok);
+});
 budget();
 
 // 2A 初次比對封存一份副本。重畫只修改目前畫面。
@@ -1034,7 +1080,7 @@ $('compare').onclick = () => {
 $('redraw').onclick = () => {points = times.map(()=>37); predictionEdit(); fillPoints();};
 $('original').onclick = () => {points = [...firstPrediction]; predictionEdit(); fillPoints();};
 check('cCurve','相同體溫的變化方向',['相同，兩次都繼續升高。','不同，第 5 分鐘後升高，第 15 分鐘後下降。','相同，兩次都保持不變。'],1,
-  '比較綠線在第 5 和第 15 分鐘之後的方向。',()=>gate('wetStart'));
+  '比較綠線在第 5 和第 15 分鐘之後的方向。',()=>{gate('curveMathNote'); gate('wetStart');});
 drawPrediction();
 
 // 2B 兩種濕度一起呈現，直接比較同量汗水的去向。
@@ -1042,11 +1088,11 @@ predict('pWet','哪天汗水帶走較多熱',['濕度 40% 的那天','兩天一�
 check('cWet','哪天體內留下較多熱',['濕度 40% 的那天','濕度 90% 的那天','兩天一樣多'],1,
   '哪一天變成水蒸氣的汗比較少？',()=>{gate('wetDone'); nextReady(2);});
 
-// 3A 每次只比較一項反應和原來的狀態。
+// 3A 三種反應並列呈現，按鈕與表格列皆可切換構造圖。
 const effects = [
-  [5,7,'皮膚血管擴張時，皮膚的血流量增加，血液把更多熱帶到體表。血管收縮時，皮膚的血流量減少，身體散失的熱量也減少。'],
-  [5,8,'空氣乾燥時，多排出的汗能蒸發，帶走更多熱。'],
-  [8,5,'發抖時，肌肉反覆收縮，產生更多熱量。']
+  [5,7,'皮膚血管擴張時，皮膚的血流量增加，周圍環境較涼時有助於散失更多熱量；血管收縮時，皮膚的血流量減少，可減少熱量散失。'],
+  [5,8,'排汗增加且汗水能蒸發變成水蒸氣時，會帶走更多熱量。'],
+  [8,5,'肌肉發抖時反覆收縮，會增加產生的熱量。']
 ];
 function updateSkinDiagram(i) {
   const vessel = $('skinVessel'), vesselTxt = $('skinVesselTxt');
@@ -1057,41 +1103,46 @@ function updateSkinDiagram(i) {
   if (!vessel) return;
   if (i === 0) {
     vessel.setAttribute('stroke', '#dc2626'); vessel.setAttribute('stroke-width', '13');
-    vesselTxt.textContent = '皮膚血管擴張（血流量增加）'; vesselTxt.setAttribute('fill', '#b91c1c');
+    vesselTxt.textContent = '皮膚血管擴張（皮膚的血流量增加）'; vesselTxt.setAttribute('fill', '#b91c1c');
     heatArrows.setAttribute('opacity', '1'); evapArrows.setAttribute('opacity', '0.12');
     sweatDuct.setAttribute('stroke', '#94a3b8'); sweatTxt.setAttribute('fill', '#64748b'); sweatTxt.textContent = '汗腺（平靜）';
     muscleBox.setAttribute('fill', '#f8fafc'); muscleBox.setAttribute('stroke', '#cbd5e1');
-    muscleTxt.textContent = '維持基礎代謝'; muscleTxt.setAttribute('fill', '#64748b');
+    muscleTxt.textContent = '肌肉平靜（未發抖）'; muscleTxt.setAttribute('fill', '#64748b');
     shiverLines.setAttribute('opacity', '0.1');
-    airBadge.textContent = '體表散熱 ↑（散失熱量增加）'; airBadge.setAttribute('fill', '#dc2626');
+    airBadge.textContent = '散失的熱量增加'; airBadge.setAttribute('fill', '#dc2626');
   } else if (i === 1) {
     vessel.setAttribute('stroke', '#f87171'); vessel.setAttribute('stroke-width', '8');
-    vesselTxt.textContent = '微血管（正常血流）'; vesselTxt.setAttribute('fill', '#64748b');
+    vesselTxt.textContent = '微血管（平穩）'; vesselTxt.setAttribute('fill', '#64748b');
     heatArrows.setAttribute('opacity', '0.2'); evapArrows.setAttribute('opacity', '1');
-    sweatDuct.setAttribute('stroke', '#0284c7'); sweatTxt.setAttribute('fill', '#03699e'); sweatTxt.textContent = '汗腺排汗 ↑';
+    sweatDuct.setAttribute('stroke', '#0284c7'); sweatTxt.setAttribute('fill', '#03699e'); sweatTxt.textContent = '汗腺（排汗增加）';
     muscleBox.setAttribute('fill', '#f8fafc'); muscleBox.setAttribute('stroke', '#cbd5e1');
-    muscleTxt.textContent = '維持基礎代謝'; muscleTxt.setAttribute('fill', '#64748b');
+    muscleTxt.textContent = '肌肉平靜（未發抖）'; muscleTxt.setAttribute('fill', '#64748b');
     shiverLines.setAttribute('opacity', '0.1');
-    airBadge.textContent = '汗水蒸發 ↑（散失熱量大幅增加）'; airBadge.setAttribute('fill', '#03699e');
+    airBadge.textContent = '汗水蒸發使散失的熱量增加'; airBadge.setAttribute('fill', '#03699e');
   } else {
     vessel.setAttribute('stroke', '#94a3b8'); vessel.setAttribute('stroke-width', '4.5');
-    vesselTxt.textContent = '血管維持平穩或收縮'; vesselTxt.setAttribute('fill', '#64748b');
+    vesselTxt.textContent = '皮膚血管收縮或平穩'; vesselTxt.setAttribute('fill', '#64748b');
     heatArrows.setAttribute('opacity', '0.12'); evapArrows.setAttribute('opacity', '0.1');
-    sweatDuct.setAttribute('stroke', '#cbd5e1'); sweatTxt.setAttribute('fill', '#94a3b8'); sweatTxt.textContent = '汗腺（不排汗）';
+    sweatDuct.setAttribute('stroke', '#cbd5e1'); sweatTxt.setAttribute('fill', '#94a3b8'); sweatTxt.textContent = '汗腺（平靜）';
     muscleBox.setAttribute('fill', '#fff7ed'); muscleBox.setAttribute('stroke', '#ea580c');
-    muscleTxt.textContent = '肌肉反覆快速收縮（發抖）→ 產生熱量 ↑'; muscleTxt.setAttribute('fill', '#c2410c');
+    muscleTxt.textContent = '肌肉反覆收縮（發抖）→ 產生的熱量增加'; muscleTxt.setAttribute('fill', '#c2410c');
     shiverLines.setAttribute('opacity', '1');
-    airBadge.textContent = '體內產熱 ↑（補回散失熱量）'; airBadge.setAttribute('fill', '#c2410c');
+    airBadge.textContent = '產生的熱量增加'; airBadge.setAttribute('fill', '#c2410c');
   }
 }
 function effect(i) {
-  mark('effects',i);
-  const [prod, loss, note] = effects[i];
-  put('reactionName',list('effects')[i].textContent);
-  put('demoProd',prod); put('demoLoss',loss);
-  put('effectNote',note);
-  updateSkinDiagram(i);
+  const idx = (i >= 0 && i < effects.length) ? i : 0;
+  mark('effects', idx);
+  const [, , note] = effects[idx];
+  document.querySelectorAll('#effectTable tr[data-effect]').forEach(tr => {
+    tr.classList.toggle('is-active', Number(tr.dataset.effect) === idx);
+  });
+  put('effectNote', note);
+  updateSkinDiagram(idx);
 }
+document.querySelectorAll('#effectTable tr[data-effect]').forEach(tr => {
+  tr.onclick = () => effect(Number(tr.dataset.effect));
+});
 predict('pBody','皮膚的血流量增加',['產生的熱量','散失的熱量','兩者都不變'],()=>{
   effect(0);
   gate('bodyLab');
@@ -1172,19 +1223,19 @@ $('testRules').onclick = () => {
   $('ruleBodySummary').innerHTML =
     `<div><strong class="hot">跑步偏熱時，你的身體反應：</strong><br>皮膚血管${reactions[0][hiFlow]}、排汗量${reactions[1][hiSweat]}、肌肉${reactions[2][hiShiv]}</div>` +
     `<div><strong class="blue">冷房偏冷時，你的身體反應：</strong><br>皮膚血管${reactions[0][loFlow]}、排汗量${reactions[1][loSweat]}、肌肉${reactions[2][loShiv]}</div>`;
-  status('ruleMessage',success?'體溫全程維持在綠帶內。':
-    `第 ${firstOutside} 分鐘，體溫${trial[firstOutside].t>37?'高於':'低於'}綠帶。`,success);
+  status('ruleMessage',success?'體溫全程維持在目標範圍內。':
+    `第 ${firstOutside} 分鐘離開目標範圍（當時體溫${trial[firstOutside].t>37?'偏高':'偏低'}）。`,success);
   visible('ruleTip',!success);
   if (success) {
     gate('rulesDone');
     nextReady(3);
   } else {
     const {side,skinLoss,sweatLoss,extra}=trial[firstOutside];
-    const tip=!side ? (skinLoss<0 ? '偏熱時，皮膚的血流量減少，熱更難散出去。試著改變血管的狀態。' :
-      sweatLoss<0 ? '偏熱時，排汗減少，蒸發帶走的熱也變少。' : '偏熱時仍在發抖，肌肉會產生更多熱量。') :
-      (skinLoss>0 ? '偏冷時，皮膚的血流量增加，身體會散失更多熱量。' :
-       sweatLoss>0 ? '偏冷時，增加排汗會讓更多熱隨水分蒸發而散失。' :
-       !extra ? '散失的熱量已經減少，體溫仍然下降。肌肉可以怎麼補回這些熱量？' : '比較產生的熱量與散失的熱量。還能怎麼讓身體少散失一些熱量？');
+    const tip=!side ? (skinLoss<0 ? '值得檢查：偏高時的「皮膚血管」設定。' :
+      sweatLoss<0 ? '值得檢查：偏高時的「排汗量」設定。' : '值得檢查：偏高時的「肌肉」設定。') :
+      (skinLoss>0 ? '值得檢查：偏低時的「皮膚血管」設定。' :
+       sweatLoss>0 ? '值得檢查：偏低時的「排汗量」設定。' :
+       !extra ? '值得檢查：偏低時的「肌肉」設定（只靠減少散失的熱量仍不足）。' : '對照表 2，重新檢查偏低時各項反應對產生與散失熱量的影響。');
     put('ruleTip',tip);
   }
   remember('調節模擬',success?'維持在綠帶內':'第 '+firstOutside+' 分鐘離開綠帶');
@@ -1246,17 +1297,17 @@ function buildQuizDiag(n) {
     const a = lastQuiz.q1a.choice, b = lastQuiz.q1b.choice;
     if (!lastQuiz.q1a.correct) {
       const m = {
-        '1': '1A 提示：看圖一，氣溫從 30°C 降到 10°C 時，乙的體溫從 31°C 一路降到 12°C，幾乎跟著環境溫度改變；哪一種動物能始終維持 38°C？',
-        '2': '1A 提示：圖一中乙的體溫明顯隨環境降低，且圖二耗氧量反而下降，並不符合靠自身產熱維持體溫的特徵。',
-        '3': '1A 提示：把圖一（體溫是否恆定）和圖二（天冷時耗氧量是否增加）一起對照，已有足夠證據區分甲、乙。'
+        '1': '1A 提示：同時對照圖一與圖二。環境溫度降到 10°C 時，乙的體溫與耗氧量分別怎麼變？這代表乙有靠體內增加產生熱量來維持體溫嗎？',
+        '2': '1A 提示：同時對照圖一和圖二。氣溫降低時，甲與乙的體溫變化和耗氧量變化，方向一樣嗎？',
+        '3': '1A 提示：把圖一（氣溫降低時體溫是否維持穩定）和圖二（氣溫降低時耗氧量是否增加）一起看，能否分辨哪一種動物靠體內產生熱量維持體溫？'
       };
       if (m[a]) hints.push(m[a]);
     }
     if (!lastQuiz.q1b.correct) {
       const m = {
-        '0': '1B 提示：周圍變冷且無陽光直射，外界無法提供更多熱；甲消耗更多氧氣，代表體內哪一項作用加快？',
-        '2': '1B 提示：回看圖一，甲的體溫一直維持在 38°C，並沒有降低喔！增加耗氧量是為了補回散失的熱。',
-        '3': '1B 提示：細胞呼吸作用消耗氧氣並產生熱量；圖二顯示氣溫越低、甲的耗氧量越高（30 → 85），代表產熱增加而非停止。'
+        '0': '1B 提示：題幹說明環境變冷且無陽光直射，外界無法提供更多熱。甲消耗更多氧氣，在細胞裡參與哪一項會釋放熱量的作用？',
+        '2': '1B 提示：回頭看圖一中甲的藍色曲線。環境溫度從 30°C 降到 10°C 時，甲的體溫真的下降了嗎？',
+        '3': '1B 提示：看圖二中甲在 30°C 與 10°C 的耗氧量數值（30 與 85）。若停止產生熱量，細胞還會消耗更多氧氣嗎？'
       };
       if (m[b]) hints.push(m[b]);
     }
@@ -1264,18 +1315,18 @@ function buildQuizDiag(n) {
     const a = lastQuiz.q2a.choice, b = lastQuiz.q2b.choice;
     if (!lastQuiz.q2a.correct) {
       const m = {
-        '0': '2A 提示：算算選手甲的熱量收支：產生 100，散失 60＋40＝100，收支剛好相等（100－100＝0），體溫會維持穩定。再算算選手乙！',
-        '2': '2A 提示：選手甲每分鐘產生 100、散失 60＋40＝100，並沒有多餘熱量留在體內喔！',
-        '3': '2A 提示：選手乙每分鐘產生 100，但蒸發散熱 30＋其他散熱 40＝70，每分鐘有 30 單位的熱累積在體內，體溫會怎麼變？'
+        '0': '2A 提示：先算選手甲每分鐘散失的熱量總和（汗水蒸發＋其他方式），再與甲產生的熱量（100）比較，兩者相差多少？',
+        '2': '2A 提示：分別計算甲與乙每分鐘的「產生的熱量 − 散失的熱量總和」。兩位選手都有多餘熱量留在體內嗎？',
+        '3': '2A 提示：計算選手乙每分鐘散失的熱量總和（30＋40），再與乙產生的熱量（100）比較，哪一個比較大？'
       };
       if (m[a]) hints.push(m[a]);
     }
     if (!lastQuiz.q2b.correct) {
       const picked = b ? b.split(',') : [];
       if (picked.includes('0')) {
-        hints.push('2B 提示：你勾選了「乙排出的汗比較多，因此散失的熱量也比較多」——對照表格，乙排汗量較高（15 > 10），但蒸發帶走的熱只有 30（遠低於甲的 60），排汗多不等於蒸發散熱多！');
+        hints.push('2B 提示：先查表 4——哪一列記錄「排汗量」？哪一列記錄「汗水蒸發帶走的熱量」？甲與乙的排汗量分別是 10、15，蒸發帶走的熱量分別是 60、30，這兩組數值的大小關係相同嗎？');
       } else {
-        hints.push('2B 提示：你避開了「排汗多＝散熱多」的陷阱！這題是複選題，再逐項核對表格中甲的收支（100＝60＋40）與乙每分鐘累積的熱量（100－70＝30）。');
+        hints.push('2B 提示：這題是複選題。逐一核對表 4 的三個問題：① 甲產生的熱量與散失的熱量總和是否相等？② 乙每分鐘「產生 − 總散失」剩下多少？③ 光看排汗量那一列，能否判斷實際散失的熱量？');
       }
     }
   }
@@ -1283,6 +1334,7 @@ function buildQuizDiag(n) {
 }
 for (const n of [1,2]) {
   $('quiz'+n).onchange=()=>{
+    $('ex'+n).open=false;
     visible('ex'+n,false); visible('diag'+n,false); status('score'+n,'');
     submitted.delete(n); nextReady(5,false); summary();
   };
@@ -1311,6 +1363,7 @@ for (const n of [1,2]) {
     } else {
       visible('diag'+n, false);
     }
+    $('ex'+n).open = correct;
     visible('ex'+n);
     submitted.add(n); nextReady(5,submitted.size===2);
     put('verify'+n,'重新提交題組 '+n);
