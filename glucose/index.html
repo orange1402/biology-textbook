@@ -463,9 +463,9 @@
       <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-sm font-bold text-slate-800">互動模擬 1｜基本進出量模型</h3>
-          <div class="flex items-center gap-2">
-            <button id="s1ToggleBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition shadow-sm">
-              開始模擬
+          <div id="s1Controls" class="hidden flex items-center gap-2">
+            <button id="s1ToggleBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              暫停
             </button>
             <button id="s1ResetBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
               重設
@@ -475,14 +475,19 @@
 
         <div id="s1PredBox" class="s1-pred-box">
           <p class="text-xs sm:text-sm font-semibold text-slate-800">
-            先預測：維持「進食進入量 = 0」、細胞持續消耗（移出量 = 3），按下開始後血糖會怎麼變？
+            先預測：維持「進食進入量 = 0」、細胞持續消耗（移出量 = 3），血糖會怎麼變？
           </p>
           <div class="s1-pred-grid" role="group" aria-label="基本進出量模擬前預測">
             <button type="button" class="s1-pred-btn" data-s1pred="up" aria-pressed="false">A. 持續上升</button>
             <button type="button" class="s1-pred-btn" data-s1pred="flat" aria-pressed="false">B. 維持在正常範圍不動</button>
             <button type="button" class="s1-pred-btn" data-s1pred="down" aria-pressed="false">C. 一路下降到過低</button>
           </div>
-          <p id="s1PredNote" class="text-xs text-sky-700 font-medium mt-2 hidden" role="status"></p>
+          <div id="s1StartRow" class="hidden mt-3 pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2.5">
+            <p id="s1PredNote" class="text-xs text-sky-700 font-medium" role="status"></p>
+            <button id="s1StartBtn" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-sciBlue text-white hover:bg-sky-700 transition shadow-sm">
+              開始模擬 →
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-4">
@@ -1385,6 +1390,7 @@
           }
         }
         if (teacherMode) {
+          document.getElementById('s1Controls').classList.remove('hidden');
           document.getElementById('s1UnlockWrap').classList.remove('hidden');
           document.getElementById('s2PostContent').classList.remove('hidden');
           document.getElementById('s3StageB').classList.remove('hidden');
@@ -1428,32 +1434,45 @@
 
       const s1InSlider = document.getElementById('s1InSlider');
       const s1OutSlider = document.getElementById('s1OutSlider');
+      const s1Controls = document.getElementById('s1Controls');
       const s1ToggleBtn = document.getElementById('s1ToggleBtn');
+      const s1StartRow = document.getElementById('s1StartRow');
+      const s1StartBtn = document.getElementById('s1StartBtn');
       const s1PredBtns = Array.from(document.querySelectorAll('[data-s1pred]'));
       const s1PredNote = document.getElementById('s1PredNote');
+
+      function updateS1ControlsUI() {
+        const showTop = s1State.started || teacherMode;
+        s1Controls.classList.toggle('hidden', !showTop);
+        s1ToggleBtn.textContent = s1State.running ? '暫停' : (s1State.started ? '繼續' : '開始模擬');
+        if (s1State.started) {
+          s1StartBtn.classList.add('hidden');
+          if (s1State.prediction) {
+            s1StartRow.classList.remove('hidden');
+            s1PredNote.textContent = '模擬已開始，觀察下方曲線變化，也可以調整滑桿試試看。';
+          }
+        } else if (s1State.prediction) {
+          s1StartRow.classList.remove('hidden');
+          s1StartBtn.classList.remove('hidden');
+          s1PredNote.textContent = '已記錄你的預測！按下右側按鈕開始觀察曲線變化。';
+        } else {
+          s1StartRow.classList.add('hidden');
+        }
+      }
 
       s1PredBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           s1State.prediction = btn.dataset.s1pred;
           s1PredBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-          if (s1PredNote) {
-            s1PredNote.textContent = s1State.started
-              ? '已更新你的預測，繼續觀察曲線變化！'
-              : '已記錄你的預測！按下「開始模擬」觀察血糖曲線實際怎麼走。';
-            s1PredNote.classList.remove('hidden');
-          }
+          updateS1ControlsUI();
         });
       });
 
-      function updateS1ToggleStyle() {
-        if (!s1State.started) {
-          s1ToggleBtn.textContent = '開始模擬';
-          s1ToggleBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition shadow-sm';
-        } else {
-          s1ToggleBtn.textContent = s1State.running ? '暫停' : '繼續';
-          s1ToggleBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
-        }
-      }
+      s1StartBtn.addEventListener('click', () => {
+        s1State.started = true;
+        s1State.running = true;
+        updateS1ControlsUI();
+      });
 
       function revealS1Unlock() {
         if (!s1State.unlockedNext) {
@@ -1502,7 +1521,7 @@
       s1ToggleBtn.addEventListener('click', () => {
         s1State.started = true;
         s1State.running = !s1State.running;
-        updateS1ToggleStyle();
+        updateS1ControlsUI();
       });
       document.getElementById('s1ResetBtn').addEventListener('click', () => {
         s1State.inRate = 0;
@@ -1514,7 +1533,8 @@
         s1State.elapsedFrames = 0;
         s1State.running = false;
         s1State.started = false;
-        updateS1ToggleStyle();
+        s1StartBtn.textContent = '重新開始模擬 →';
+        updateS1ControlsUI();
         updateS1Metrics();
         drawCanvas1();
       });
