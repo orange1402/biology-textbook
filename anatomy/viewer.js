@@ -149,14 +149,38 @@ export class AnatomyViewer3D {
           if (name === 'skin') {
             obj.visible = this.showShell;
             obj.renderOrder = 10;
-            obj.material = new THREE.MeshPhysicalMaterial({
-              color: new THREE.Color('#6f96b8'),
-              roughness: 0.38,
-              metalness: 0.04,
+            // Fresnel 邊緣輪廓材質：正面中央近乎全透明不遮擋內部器官，外緣保持清楚人體輪廓
+            obj.material = new THREE.ShaderMaterial({
               transparent: true,
-              opacity: 0.23,
               depthWrite: false,
-              side: THREE.FrontSide
+              side: THREE.FrontSide,
+              uniforms: {
+                uEdgeColor: { value: new THREE.Color('#5a86ab') },
+                uFillColor: { value: new THREE.Color('#c8dff0') }
+              },
+              vertexShader: `
+                varying vec3 vNormalW;
+                varying vec3 vViewDir;
+                void main() {
+                  vec4 wp = modelMatrix * vec4(position, 1.0);
+                  vNormalW = normalize(mat3(modelMatrix) * normal);
+                  vViewDir = normalize(cameraPosition - wp.xyz);
+                  gl_Position = projectionMatrix * viewMatrix * wp;
+                }
+              `,
+              fragmentShader: `
+                uniform vec3 uEdgeColor;
+                uniform vec3 uFillColor;
+                varying vec3 vNormalW;
+                varying vec3 vViewDir;
+                void main() {
+                  float ndv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
+                  float rim = pow(1.0 - ndv, 2.35);
+                  float alpha = clamp(0.025 + rim * 0.42, 0.025, 0.44);
+                  vec3 col = mix(uFillColor, uEdgeColor, smoothstep(0.15, 0.85, rim));
+                  gl_FragColor = vec4(col, alpha);
+                }
+              `
             });
             this.skinMeshes.push(obj);
             return;
@@ -396,10 +420,10 @@ export class AnatomyViewer3D {
         const mat = mesh.material;
         const base = mesh.userData.baseColor;
         if (!isActive && !isSelected) {
-          mat.color.copy(base).lerp(dimMix, 0.72);
+          mat.color.copy(base).lerp(dimMix, 0.78);
           mat.emissive.setHex(0x000000);
           mat.emissiveIntensity = 0;
-          mat.opacity = 0.34;
+          mat.opacity = 0.22;
           mat.depthWrite = false;
         } else {
           mat.color.copy(base);
@@ -407,10 +431,10 @@ export class AnatomyViewer3D {
           mat.depthWrite = true;
           if (isSelected) {
             mat.emissive.copy(base);
-            mat.emissiveIntensity = 0.24 + 0.14 * pulse;
+            mat.emissiveIntensity = 0.36 + 0.18 * pulse;
           } else if (this.stateAccent && isActive) {
             mat.emissive.copy(this.stateAccent);
-            mat.emissiveIntensity = 0.16 + 0.12 * pulse;
+            mat.emissiveIntensity = 0.26 + 0.16 * pulse;
           } else {
             mat.emissive.setHex(0x000000);
             mat.emissiveIntensity = 0;
