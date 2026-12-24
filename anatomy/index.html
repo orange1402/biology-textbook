@@ -214,14 +214,16 @@ let organBtns = new Map();
 let stateBtns = new Map();
 let viewer = null;
 
-function renderDetail(organId) {
+function renderDetail(organId, { markActive = true } = {}) {
   if (!organId) {
     for (const [, btn] of organBtns) btn.setAttribute('aria-pressed', 'false');
     return;
   }
   const o = currentOrgans[organId];
   if (!o) return;
-  for (const [id, btn] of organBtns) btn.setAttribute('aria-pressed', String(id === organId));
+  for (const [id, btn] of organBtns) {
+    btn.setAttribute('aria-pressed', String(markActive && id === organId));
+  }
   $('detailDot').style.background = o.color;
   $('detailName').textContent = o.name;
   $('detailTag').textContent = o.tag;
@@ -278,8 +280,9 @@ function rebuildSideAndStates(stateId, organId) {
   }
 
   applyState(stateId || currentSystem.states[0].id);
-  const chosenOrgan = (organId && currentOrgans[organId]) ? organId : (currentSystem.defaultOrgan || currentSystem.organIds[0]);
-  renderDetail(chosenOrgan);
+  const hasExplicitOrgan = Boolean(organId && currentOrgans[organId]);
+  const chosenOrgan = hasExplicitOrgan ? organId : (currentSystem.defaultOrgan || currentSystem.organIds[0]);
+  renderDetail(chosenOrgan, { markActive: hasExplicitOrgan });
 }
 
 function switchSystem(sysId, { stateId = null, organId = null, immediateCamera = false, updateUrl = true } = {}) {

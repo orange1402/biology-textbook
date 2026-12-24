@@ -53,7 +53,7 @@ export const ORGANS = {
     camera: { azim: -1.15, polar: 1.48, dist: 0.44 },
     position: '位於大腦下方、小腦前方，向下直接連接脊髓。',
     shape: '呈短柱狀，是腦部連結脊髓的重要橋樑。',
-    functionText: '腦幹控制呼吸、心跳與體溫等基本生命現象，也負責眨眼、吞嚥與唾液分泌等頭部反射動作。',
+    functionText: '腦幹控制呼吸、心跳等基本生命現象，也負責眨眼、咳嗽、打噴嚏、吞嚥與唾液分泌等頭部反射動作。',
     tip: '腦幹關係到呼吸與心跳，受傷容易危及生命，因此被稱為「生命中樞」。'
   },
   spinal_cord: {
@@ -343,10 +343,10 @@ export const ORGANS = {
     labelTargetMesh: 'aorta',
     labelOffset: [0.05, 0.21, 0.04],
     camera: { azim: 0.35, polar: 1.42, dist: 0.62 },
-    position: '由左心室上方發出，先向上形成拱形（主動脈弓）並分枝通往頭頸部，再沿脊椎前方一路向下延伸至腹腔。',
+    position: '由左心室上方發出，向上形成拱形（主動脈弓）後向後轉折，沿脊椎前方一路向下延伸至腹腔。',
     shape: '人體管徑最粗、管壁厚而富彈性的鮮紅色動脈主幹。',
-    functionText: '主動脈承接左心室壓出的高壓充氧血，再經由各級動脈分枝將氧氣與養分運送到全身組織細胞。',
-    tip: '主動脈上方分出的兩條大分支通往頭部，主幹則向後轉折向下供應軀幹與下肢。'
+    functionText: '主動脈承接左心室壓出的高壓充氧血，再經由各級動脈分枝將氧氣與養分運送到頭頸、軀幹與四肢全身細胞。',
+    tip: '主動脈上方弧形會分出血管通往頭頸與上肢，主幹則向後轉折向下供應軀幹與下肢。'
   },
   vena_cava_sup: {
     id: 'vena_cava_sup',
@@ -517,7 +517,7 @@ export const ORGANS = {
     position: '環繞於整個胸腔外圍，保護內部的肺臟與心臟，肋骨之間連結著肌肉。',
     shape: '左右成對弧形彎曲的骨骼籠架（肋骨）與夾在肋骨之間的肌肉。',
     functionText: '吸氣時肋骨向上向外抬起，配合橫膈下降擴大胸腔體積；呼氣時肋骨向內向下回落，配合橫膈上升縮小胸腔體積。',
-    tip: '平時已半透明呈現以方便看見內部的肺與支氣管；點選「呼吸運動相關構造」即可清楚對照肋骨與橫膈的配合。'
+    tip: '平時已半透明呈現以方便看見內部的肺與支氣管；點選「呼吸運動構造（橫膈與肋骨）」即可清楚對照肋骨與橫膈的配合。'
   },
 
   // === 內分泌系統相關 ===
@@ -713,9 +713,17 @@ export const SYSTEMS = {
     group: 'main',
     defaultOrgan: 'stomach',
     defaultView: { target: [0, 1.22, 0.02], dist: 1.68, frontAzim: 0.14, polar: 1.48 },
-    description: '透過真實人體 3D 模型觀察食物經過的「消化道（口腔、咽、食道、胃、小腸、大腸）」與分泌消化液的「消化腺（唾腺、肝臟、膽囊、胰臟）」前後層疊位置。',
+    description: '透過真實人體 3D 模型觀察食物經過的「消化道（口腔、咽、食道、胃、小腸、大腸）」與分泌消化液的「消化腺（唾腺、胃腺、肝臟、胰臟、腸腺；膽囊負責暫存膽汁）」前後層疊位置。',
     organIds: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
     organOverrides: {
+      stomach: {
+        tag: '消化道／胃壁含胃腺',
+        tip: '胃同時屬於消化道與消化腺所在地（胃壁內的胃腺會分泌胃液）；轉到背面或側面可見胰臟躲在胃的後方。'
+      },
+      small_intestine: {
+        tag: '主要消化吸收／小腸壁含腸腺',
+        tip: '小腸同時屬於消化道與消化腺所在地（小腸壁內的腸腺會分泌腸液），也是吸收養分與大部分水分的主要器官。'
+      },
       salivary_glands: {
         tag: '消化腺（分泌唾液）',
         functionText: '唾腺分泌唾液進入口腔，唾液中的酵素可將食物中的澱粉初步分解為較小的醣類。',
@@ -727,9 +735,10 @@ export const SYSTEMS = {
         tip: '注意：膽汁不含消化酵素，但能將脂質乳化成微小油滴，大幅增加酵素作用的表面積。'
       },
       pancreas: {
+        name: '胰臟',
         tag: '消化腺（分泌胰液）',
         functionText: '胰臟分泌含有多種酵素的胰液，經由導管送入小腸，能分解食物中的醣類、蛋白質與脂質。',
-        tip: '點選「分泌消化液（消化腺）」並轉到側面，能清楚看到藏在胃後方的胰臟！'
+        tip: '點選「胰臟」讓前方的胃與肝臟淡化 50%，就能清楚看見藏在胃後方的胰臟！'
       }
     },
     states: [
@@ -737,19 +746,19 @@ export const SYSTEMS = {
         id: 'all',
         label: '全部構造',
         active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
-        summary: '消化系統由「消化道」與「消化腺」組成；試著拖曳旋轉至側面或背面，觀察肝臟、胃、膽囊與胰臟的前後重疊位置。'
+        summary: '消化系統由「消化道」與「消化腺」組成；點選任一構造會自動拉近並將其他構造淡化 50%，方便觀察胃後方的胰臟與肝臟下方的膽囊。'
       },
       {
         id: 'tract',
         label: '食物移動路線（消化道）',
         active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon'],
-        summary: '食物依序經過：口腔 → 咽 → 食道 → 胃 → 小腸（主要消化與吸收） → 大腸（吸收剩餘水分） → 肛門排出。食物不會進入肝臟、膽囊或胰臟。'
+        summary: '食物依序經過：口腔 → 咽 → 食道 → 胃 → 小腸（主要消化與吸收） → 大腸（吸收剩餘水分） → 肛門排出。食物不會進入唾腺、肝臟、膽囊或胰臟。'
       },
       {
         id: 'glands',
         label: '分泌消化液（消化腺）',
-        active: ['salivary_glands', 'liver', 'gallbladder', 'pancreas'],
-        summary: '唾腺分泌唾液至口腔；肝臟製造膽汁（儲存在膽囊）與胰臟分泌胰液，皆經由導管注入小腸協助分解食物（胃壁與小腸壁內亦分別有胃腺與腸腺）。'
+        active: ['salivary_glands', 'stomach', 'liver', 'gallbladder', 'pancreas', 'small_intestine'],
+        summary: '五大消化腺：唾腺（分泌唾液至口腔）、胃壁胃腺（分泌胃液）、肝臟（製造膽汁並由膽囊儲存濃縮，送至小腸）、胰臟（分泌胰液至小腸）與小腸壁腸腺（分泌腸液）。'
       }
     ]
   },
@@ -800,7 +809,7 @@ export const SYSTEMS = {
         id: 'systemic',
         label: '體循環（心臟 ⇄ 全身）',
         active: ['heart', 'systemic_arteries', 'systemic_veins'],
-        cameraView: { target: [0, 0.96, 0.01], azim: 0.14, polar: 1.48, dist: 2.75 },
+        cameraView: { target: [0, 0.90, 0.01], azim: 0.14, polar: 1.48, dist: 2.92 },
         summary: '體循環路徑：左心室 → 主動脈與全身動脈（送出充氧血） → 全身微血管（供給氧氣與養分、帶走二氧化碳） → 上、下腔靜脈 → 右心房。'
       },
       {
@@ -970,6 +979,11 @@ export const SYSTEMS = {
     description: '認識分布於全身的內分泌腺（腦垂腺、甲狀腺、副甲狀腺、胰島、腎上腺、性腺）；激素沒有專屬導管，而是直接進入血管（淡化 50%）隨血液運送到目標器官。',
     organIds: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
     organOverrides: {
+      adrenal: {
+        tag: '緊急應變腺體',
+        functionText: '遭遇緊張、恐懼或危險時，腎上腺迅速分泌腎上腺素進入血液，使心跳加快、呼吸加速、血壓上升，並促使肝臟快速分解肝醣提升血糖，以應付緊急狀況。',
+        tip: '切換到「背面」視角最清楚！腎上腺是緊貼在腎臟頂端的內分泌腺，和負責排泄的腎臟不同。'
+      },
       vessels: {
         tag: '激素運輸通道（淡化 50%）',
         functionText: '內分泌腺沒有導管，所分泌的激素直接進入血管，隨血液循環運送到全身，只對具有對應反應能力的目標器官發揮調節作用。',
@@ -1044,7 +1058,7 @@ export const SYSTEMS = {
         id: 'idle',
         label: '基本構造',
         active: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'nerves', 'muscle'],
-        summary: '點選左側 3D 器官或下方清單，可聚焦檢視各構造在人體的真實相對位置、形狀與功能；血管與神經已淡化 50% 以減少遮擋內臟。'
+        summary: '點選畫面中的 3D 器官或構造清單，可聚焦檢視各構造在人體的真實相對位置、形狀與功能；血管與神經已淡化 50% 以減少遮擋內臟。'
       },
       {
         id: 'high',
