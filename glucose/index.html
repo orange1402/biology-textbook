@@ -877,9 +877,14 @@
               <text id="orgHormoneTxt" x="317" y="135" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">胰島素</text>
             </g>
           </svg>
-          <p id="glucoseOrganCaption" class="text-xs text-slate-600 mt-2 leading-relaxed" aria-live="polite">
-            先設定上方條件規則並點擊「進行模擬」，成功建立規則後將顯示負責偵測與調節的構造。
-          </p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+            <p id="glucoseOrganCaption" class="text-xs text-slate-600 leading-relaxed flex-1 min-w-[200px]" aria-live="polite">
+              先設定上方條件規則並點擊「進行模擬」，成功建立規則後將顯示負責偵測與調節的構造。
+            </p>
+            <a id="openAnatomy3dBtn" href="../anatomy/?system=glucose" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sciBlue hover:bg-sky-100 transition whitespace-nowrap shrink-0">
+              <span>檢視人體 3D 相對構造 ↗</span>
+            </a>
+          </div>
         </div>
         </div>
 
@@ -2017,6 +2022,11 @@
 
       function setGlucoseOrganState(state) {
         organPills.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.state === state)));
+        const anatomyBtn = document.getElementById('openAnatomy3dBtn');
+        if (anatomyBtn) {
+          const st = ['idle', 'high', 'low', 'emergency'].includes(state) ? state : 'idle';
+          anatomyBtn.href = `../anatomy/?system=glucose&state=${st}`;
+        }
         const setBox = (id, fill, stroke, op = '1') => {
           const g = document.getElementById(id);
           if (!g) return;

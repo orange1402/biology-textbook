@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>七年級生物互動教科書｜人體 3D 相對構造探索</title>
+<style>
+:root{
+  --ink:#1e293b;--muted:#52657d;--line:#dce5ef;--blue:#0284c7;--deep:#03699e;
+  --ice:#f0f9ff;--paper:#f8fafc;--card:#ffffff;--orange:#d97706;--red:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--deep);text-decoration:none}
+button,select,label{font:inherit;color:inherit}
+button,select{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px 0}
+.cluster{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#f1f5f9;color:var(--deep);font-size:12.5px;font-weight:600;white-space:nowrap}
+.nav-pill:hover{background:#e0f2fe;border-color:#7dd3fc}
+h1{margin:0;font-size:16px;font-weight:700;color:#0f172a}
+.sys-select{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:white;font-size:13px;font-weight:600;color:#0f172a}
+main{padding:18px 0 36px}
+.intro-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:12px 16px;background:white;border:1px solid var(--line);border-radius:14px}
+.intro-bar p{margin:0;font-size:13.5px;color:#475569}
+.state-pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill-btn{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12.5px;font-weight:600;transition:all .15s}
+.pill-btn:hover{border-color:var(--blue);background:var(--ice);color:var(--deep)}
+.pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:16px;align-items:start}
+.stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.stage-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
+.view-btn{padding:5px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
+.view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
+.toggle-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#475569;cursor:pointer}
+.toggle-lbl input{accent-color:var(--blue);width:15px;height:15px;margin:0}
+.viewport{position:relative;height:540px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#edf5fb 62%,#e2edf6 100%);overflow:hidden;touch-action:none}
+.viewport canvas{display:block;width:100%;height:100%;cursor:grab}
+.viewport canvas:active{cursor:grabbing}
+.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.overlay.hide-pins .pin-label{display:none}
+.pin-label{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.65);background:rgba(255,255,255,.9);color:#0f172a;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.12);transition:background-color .15s,border-color .15s,opacity .15s}
+.pin-label i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pin-label:hover{background:#f0f9ff;border-color:var(--blue);color:var(--deep)}
+.pin-label.is-selected{background:var(--blue);border-color:var(--blue);color:white;z-index:5}
+.pin-label.is-selected i{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.pin-label.is-active:not(.is-selected){border-color:#0284c7;background:rgba(240,249,255,.96)}
+.compass-label{position:absolute;top:0;left:0;font-size:11px;font-weight:600;color:#64748b;background:rgba(255,255,255,.72);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.stage-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:#475569;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#ffffff}
+.state-banner{padding:11px 14px;border-radius:12px;background:var(--ice);border:1px solid #bae6fd;color:#0c4a6e;font-size:13px;line-height:1.6}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.panel h2{margin:0 0 10px;font-size:14.5px;color:#0f172a}
+.organ-list{display:flex;flex-wrap:wrap;gap:7px}
+.organ-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:13px;font-weight:600;transition:all .15s}
+.organ-btn i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.organ-btn:hover{border-color:var(--blue);background:var(--ice)}
+.organ-btn[aria-pressed="true"]{background:#e0f2fe;border-color:var(--blue);color:var(--deep)}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.detail-head h3{margin:0;font-size:17px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.detail-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex-shrink:0}
+.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid var(--line)}
+.detail-rows{display:grid;gap:10px}
+.detail-item{padding:10px 12px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0}
+.detail-item dt{font-size:12px;font-weight:700;color:var(--deep);margin-bottom:3px}
+.detail-item dd{margin:0;font-size:13.5px;color:#334155;line-height:1.65}
+.tip-box{padding:10px 12px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.6}
+.fallback{padding:28px 18px;text-align:center;color:#64748b;font-size:14px}
+.loading-mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,252,.9);color:#334155;font-size:13.5px;font-weight:600;z-index:8;transition:opacity .25s}
+.loading-mask[hidden]{display:none}
+.load-bar{width:180px;height:6px;border-radius:999px;background:#dce5ef;overflow:hidden}
+.load-fill{height:100%;width:12%;background:var(--blue);border-radius:999px;transition:width .15s}
+.credit-bar{margin-top:16px;font-size:12px;color:#64748b;text-align:center;line-height:1.6}
+.credit-bar a{color:#475569;text-decoration:underline}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .viewport{height:430px}
+}
+@media(max-width:520px){
+  .wrap{padding:0 12px}
+  h1{font-size:14.5px}
+  .viewport{height:380px}
+  .pin-label{font-size:10.5px;padding:2px 7px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="cluster">
+      <a class="nav-pill" href="../index.html">← 首頁</a>
+      <a class="nav-pill" id="backUnitLink" href="../glucose/">← 返回血糖的恆定</a>
+      <h1>人體 3D 相對構造探索</h1>
+    </div>
+    <div class="cluster">
+      <label for="systemSelect" style="font-size:12.5px;font-weight:600;color:#475569">學習系統</label>
+      <select id="systemSelect" class="sys-select" aria-label="選擇人體功能系統">
+        <option value="glucose">血糖的恆定調節</option>
+        <option value="__future_temp" disabled>體溫的恆定調節（規劃中）</option>
+        <option value="__future_water" disabled>水分的恆定調節（規劃中）</option>
+        <option value="__future_resp" disabled>呼吸與氣體交換（規劃中）</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro-bar">
+    <p id="systemDesc">透過 3D 空間位置對照日常調節與緊急調節的相關器官，並觀察上下、左右與前後層次。</p>
+    <div class="state-pills" id="statePills" role="group" aria-label="切換調節情境"></div>
+  </div>
+
+  <div class="grid">
+    <div class="stage-card">
+      <div class="stage-toolbar">
+        <div class="cluster" role="group" aria-label="快捷觀察視角">
+          <button type="button" class="view-btn" data-view="front">正面</button>
+          <button type="button" class="view-btn" data-view="right">右側</button>
+          <button type="button" class="view-btn" data-view="back">背面</button>
+          <button type="button" class="view-btn" data-view="left">左側</button>
+        </div>
+        <div class="cluster">
+          <label class="toggle-lbl"><input type="checkbox" id="toggleShell" checked> 人體輪廓</label>
+          <label class="toggle-lbl"><input type="checkbox" id="toggleLabels" checked> 構造標籤</label>
+        </div>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <canvas id="anatomyCanvas" aria-label="人體 3D 相對構造互動模型，可拖曳旋轉並點選器官查看位置、形狀與功能"></canvas>
+        <div class="overlay" id="pinOverlay"></div>
+        <div class="loading-mask" id="loadingMask" role="status">
+          <span id="loadingText">正在載入真實人體 3D 解剖模型…</span>
+          <div class="load-bar"><div class="load-fill" id="loadingFill"></div></div>
+        </div>
+        <div class="fallback" id="webglFallback" hidden>此裝置的瀏覽器未啟用 WebGL 3D 顯示或無法載入模型，你仍可在右側清單點選各器官閱讀相對位置、形狀與功能說明。</div>
+      </div>
+
+      <div class="stage-foot">
+        <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放、右鍵平移；點選模型中的器官或標籤可自動聚焦。</span>
+        <span>真實解剖空間位置模型（教學展示用）</span>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="state-banner" id="stateSummary" aria-live="polite"></div>
+
+      <div class="panel">
+        <h2>點選構造（鏡頭會自動移到最適觀察角度）</h2>
+        <div class="organ-list" id="organList" role="group" aria-label="器官清單"></div>
+      </div>
+
+      <div class="panel" id="detailCard" aria-live="polite">
+        <div class="detail-head">
+          <h3><span class="detail-dot" id="detailDot"></span><span id="detailName">胰臟（含胰島）</span></h3>
+          <span class="tag" id="detailTag">日常血糖偵測與分泌</span>
+        </div>
+        <dl class="detail-rows" style="margin:0">
+          <div class="detail-item">
+            <dt>在人體的相對位置</dt>
+            <dd id="detailPos"></dd>
+          </div>
+          <div class="detail-item">
+            <dt>大致形狀特徵</dt>
+            <dd id="detailShape"></dd>
+          </div>
+          <div class="detail-item">
+            <dt>主要功能</dt>
+            <dd id="detailFunc"></dd>
+          </div>
+          <div class="tip-box" id="detailTip"></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+  <p class="credit-bar">
+    3D 解剖模型來源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0），經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理（CC BY 4.0），本教材僅選取教學相關構造並加入互動標註。
+  </p>
+</main>
+
+<script type="module">
+import { ORGANS, SYSTEMS } from './systems.js';
+import { AnatomyViewer3D } from './viewer.js';
+
+const params = new URLSearchParams(location.search);
+const sysId = SYSTEMS[params.get('system')] ? params.get('system') : 'glucose';
+const system = SYSTEMS[sysId];
+
+const $ = id => document.getElementById(id);
+$('systemSelect').value = system.id;
+$('systemDesc').textContent = system.description;
+$('backUnitLink').href = system.backUrl;
+$('backUnitLink').textContent = '← 返回' + system.unitTitle.replace(/^單元 \d+：/, '');
+
+const systemOrgans = Object.fromEntries(system.organIds.map(id => [id, ORGANS[id]]));
+const initState = params.get('state') || 'idle';
+const initOrgan = systemOrgans[params.get('organ')] ? params.get('organ') : 'pancreas';
+
+let viewer = null;
+try {
+  viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
+    modelUrl: './models/anatomy-male.glb',
+    organs: systemOrgans,
+    nerveMeshes: system.nerveMeshes || [],
+    onSelect: (organId) => renderDetail(organId),
+    onProgress: (pct) => {
+      $('loadingFill').style.width = `${Math.max(12, pct)}%`;
+      $('loadingText').textContent = `正在載入真實人體 3D 解剖模型… ${pct}%`;
+    },
+    onReady: () => {
+      $('loadingMask').hidden = true;
+      applyState(initState);
+      if (params.get('organ') && systemOrgans[params.get('organ')]) {
+        viewer.focusOrgan(initOrgan);
+      }
+    },
+    onError: () => {
+      $('loadingMask').hidden = true;
+      $('anatomyCanvas').hidden = true;
+      $('pinOverlay').hidden = true;
+      $('webglFallback').hidden = false;
+    }
+  });
+} catch {
+  $('loadingMask').hidden = true;
+  $('anatomyCanvas').hidden = true;
+  $('pinOverlay').hidden = true;
+  $('webglFallback').hidden = false;
+}
+
+// 建立器官清單按鈕
+const organList = $('organList');
+const organBtns = new Map();
+for (const id of system.organIds) {
+  const o = ORGANS[id];
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'organ-btn';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
+  btn.addEventListener('click', () => {
+    if (viewer) viewer.focusOrgan(id);
+    else renderDetail(id);
+  });
+  organList.appendChild(btn);
+  organBtns.set(id, btn);
+}
+
+function renderDetail(organId) {
+  const o = ORGANS[organId];
+  if (!o) return;
+  for (const [id, btn] of organBtns) btn.setAttribute('aria-pressed', String(id === organId));
+  $('detailDot').style.background = o.color;
+  $('detailName').textContent = o.name;
+  $('detailTag').textContent = o.tag;
+  $('detailPos').textContent = o.position;
+  $('detailShape').textContent = o.shape;
+  $('detailFunc').textContent = o.functionText;
+  $('detailTip').textContent = '學習小提醒：' + o.tip;
+}
+
+// 建立情境切換按鈕
+const statePills = $('statePills');
+const stateBtns = new Map();
+function applyState(stateId) {
+  const cfg = system.states.find(s => s.id === stateId) || system.states[0];
+  for (const [id, btn] of stateBtns) btn.setAttribute('aria-pressed', String(id === cfg.id));
+  $('stateSummary').textContent = cfg.summary;
+  if (viewer) viewer.setSystemState(cfg);
+}
+
+for (const st of system.states) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pill-btn';
+  btn.textContent = st.label;
+  btn.setAttribute('aria-pressed', 'false');
+  btn.addEventListener('click', () => applyState(st.id));
+  statePills.appendChild(btn);
+  stateBtns.set(st.id, btn);
+}
+
+// 快捷視角與顯示開關
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (viewer) viewer.setViewPreset(btn.dataset.view);
+  });
+});
+$('toggleShell').addEventListener('change', (e) => {
+  if (viewer) viewer.setShellVisible(e.target.checked);
+});
+$('toggleLabels').addEventListener('change', (e) => {
+  if (viewer) viewer.setLabelsVisible(e.target.checked);
+});
+
+// 初始狀態（支援 URL 參數 ?state=high&organ=pancreas）
+applyState(initState);
+renderDetail(initOrgan);
+</script>
+</body>
+</html>
