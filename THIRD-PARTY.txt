@@ -44,34 +44,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Open Anatomy 3D / BodyParts3D (anatomy/models/anatomy-male.glb)
+Unified 7th-Grade Biology 3D Human Anatomy Model (anatomy/models/anatomy-bio7.glb)
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/legalcode
 
-Anatomy: BodyParts3D © The Database Center for Life Science (DBCLS), CC BY 4.0.
-Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
-Displayed and styled for 7th-grade biology education.
-
-
-HuBMAP Human Reference Atlas 3D Reference Organs (anatomy/models/anatomy-hra-extras.glb)
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/legalcode
-
-Derived from Human Reference Atlas (HRA) 3D Reference Object Library (lung-male v1.4,
-heart-male v1.3, blood-vasculature-male v1.3, spinal-cord-male v1.1, larynx-male v1.1,
-trachea-male v1.1, main-bronchus-male, mouth-male salivary glands, pancreas-male,
-small-intestine-male, large-intestine-male, kidney-male-left/right,
-ureter-male-left/right, urinary-bladder-male, eye-male-left/right),
-HuBMAP / Cyberinfrastructure for Network Science Center, Indiana University, CC BY 4.0.
-https://humanatlas.io/3d-reference-library
-Simplified and aligned to BodyParts3D coordinates for 7th-grade biology education.
+Combines only the 71 curriculum-needed structures into one quantized GLB:
+1. HuBMAP Human Reference Atlas (HRA) 3D Reference Object Library (lung-male v1.4,
+   heart-male v1.3, blood-vasculature-male v1.3, spinal-cord-male v1.1, larynx-male v1.1,
+   trachea-male v1.1, main-bronchus-male, mouth-male salivary glands, pancreas-male,
+   small-intestine-male, large-intestine-male, kidney-male-left/right,
+   ureter-male-left/right, urinary-bladder-male, eye-male-left/right),
+   HuBMAP / Cyberinfrastructure for Network Science Center, Indiana University, CC BY 4.0.
+   https://humanatlas.io/3d-reference-library
+2. BodyParts3D © The Database Center for Life Science (DBCLS), CC BY 4.0,
+   modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
 
 
 Three.js r169 (anatomy/vendor/three.module.min.js, OrbitControls.js, GLTFLoader.js, BufferGeometryUtils.js)
 MIT License
 Copyright © 2010-2024 three.js authors
-
-
-meshoptimizer (anatomy/vendor/meshopt_decoder.module.js)
-MIT License
-Copyright (c) 2016-2024 Arseny Kapoulkine

@@ -318,11 +318,10 @@ sysSelect.addEventListener('change', () => {
   }
 });
 
-// 初始化 3D 檢視器（只載入 GLB 一次，後續切換系統皆 0 秒瞬切）
+// 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-male.glb',
-    extraModelUrl: './models/anatomy-hra-extras.glb',
+    modelUrl: './models/anatomy-bio7.glb',
     onSelect: (organId) => renderDetail(organId),
     onProgress: (pct) => {
       $('loadingFill').style.width = `${Math.max(12, pct)}%`;
