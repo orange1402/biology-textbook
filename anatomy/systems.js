@@ -162,10 +162,10 @@ export const ORGANS = {
     meshes: ['pharynx'],
     labelOffset: [-0.15, 0.06, 0.04],
     camera: { azim: -0.55, polar: 1.48, dist: 0.50 },
-    position: '位於口腔後方與頸部上方，下方分別連接前方的氣管與後方的食道。',
+    position: '位於口腔後方與頸部上方，向下分別經喉通往氣管，以及向後通往食道。',
     shape: '漏斗狀的肌性短管。',
-    functionText: '咽是食物與空氣共同經過的通道，吞嚥時會引導食物進入後方的食道，避免食物誤入氣管。',
-    tip: '在消化系統與呼吸系統裡都會看到「咽」，因為它是兩條路徑的交會點。'
+    functionText: '咽是空氣與食物共同經過的通道：空氣由咽經喉進入氣管，食物由咽進入食道。',
+    tip: '轉到「右側」或「左側」觀察，食道位在氣管的哪一側？'
   },
   esophagus: {
     id: 'esophagus',
@@ -173,12 +173,13 @@ export const ORGANS = {
     tag: '食物輸送通道',
     color: '#e07a5f',
     meshes: ['esophagus'],
+    occluders: ['liver'],
     labelOffset: [0.15, 0.04, 0.04],
     camera: { azim: 0.45, polar: 1.48, dist: 0.72 },
-    position: '位於胸腔中央偏後方，緊貼在氣管背面，向上接咽、向下穿過橫膈連接胃。',
+    position: '位於胸腔中央偏後方，上接咽、下穿過橫膈連接胃。',
     shape: '細長且具肌肉彈性的管狀構造。',
-    functionText: '食道透過管壁肌肉的規律收縮（蠕動），將吞嚥後的食物由咽部向下推送至胃中；食道本身不分泌消化液。',
-    tip: '轉到「側面」視角觀察，可以發現食道位在胸腔深處，一路向下接到左上方腹腔的胃。'
+    functionText: '食道透過管壁肌肉蠕動將食物由咽推送至胃中；食道本身不分泌消化液。',
+    tip: '轉到「左側」觀察，食道向下連接到胃的哪一端？'
   },
   stomach: {
     id: 'stomach',
@@ -186,12 +187,13 @@ export const ORGANS = {
     tag: '暫存與初步分解蛋白質',
     color: '#e88d72',
     meshes: ['stomach'],
+    occluders: ['liver'],
     labelOffset: [0.16, 0.03, 0.06],
     camera: { azim: 0.42, polar: 1.48, dist: 0.64 },
     position: '位於腹腔左上方（面對人體時的右側），在肝臟左下方、胰臟的前上方。',
     shape: '寬大的囊袋狀肌肉器官，上端接食道、下端接小腸。',
-    functionText: '胃壁肌肉收縮能攪拌磨碎食物，胃腺分泌的胃液呈酸性，可殺菌並初步分解食物中的蛋白質。',
-    tip: '轉到「背面」或「側面」看，會發現胰臟其實躲在胃的後方。'
+    functionText: '胃壁肌肉收縮能攪拌磨碎食物；胃腺分泌的胃液含有胃酸與酵素，胃酸提供酸性環境並殺菌，酵素能初步分解蛋白質。',
+    tip: '保持目前的放大倍率再點「背面」，觀察哪一個腺體位在胃的後方？'
   },
   small_intestine: {
     id: 'small_intestine',
@@ -199,12 +201,13 @@ export const ORGANS = {
     tag: '主要消化與吸收場所',
     color: '#e6a57e',
     meshes: ['hra_small_intestine'],
+    occluders: ['liver', 'stomach'],
     labelOffset: [0.18, -0.04, 0.08],
     camera: { azim: 0.25, polar: 1.50, dist: 0.78 },
     position: '盤曲在腹腔中下方中央區域，被大腸圍繞在四周，上端接胃、下端接大腸。',
-    shape: '非常細長且反覆彎曲摺疊的管狀構造。',
-    functionText: '小腸接收來自肝臟的膽汁、胰臟的胰液及自身分泌的腸液，完成醣類、蛋白質與脂質的分解，也是吸收大部分養分（如葡萄糖）與水分的主要器官。',
-    tip: '小腸是整條消化道最長的一段，內壁還有許多皺褶與絨毛，能大幅增加吸收養分的面積。'
+    shape: '細長且反覆彎曲摺疊的管狀構造。',
+    functionText: '消化：小腸接收肝臟製造的膽汁、胰臟分泌的胰液與自身腸腺分泌的腸液，完成醣類、蛋白質與脂質的分解。吸收：小腸是吸收大部分養分（如葡萄糖）與水分的主要器官。',
+    tip: '從正面比較小腸與大腸，哪一段消化道的長度明顯更長？'
   },
   colon: {
     id: 'colon',
@@ -214,10 +217,10 @@ export const ORGANS = {
     meshes: ['hra_colon'],
     labelOffset: [-0.20, -0.02, 0.06],
     camera: { azim: -0.25, polar: 1.50, dist: 0.85 },
-    position: '呈倒 U 字形圍繞在小腸的外圍（腹腔右、上、左側），末端通往肛門。',
-    shape: '管徑比小腸粗、長度較短，外緣呈現一節一節的皺囊狀。',
+    position: '大腸大部分位於小腸外圍（腹腔右、上、左側），末端通往肛門。',
+    shape: '管徑比小腸粗、長度較短，外緣呈現分節皺囊狀。',
     functionText: '大腸吸收食物殘渣中剩餘的水分，使未消化的殘渣逐漸成形為糞便並經由肛門排出；大腸不分泌消化液。',
-    tip: '從正面看最明顯：大腸像一個門框把小腸包在中間。'
+    tip: '從正面觀察，大腸如何圍繞在小腸的右、上、左三側？'
   },
   liver: {
     id: 'liver',
@@ -228,22 +231,23 @@ export const ORGANS = {
     labelOffset: [-0.15, 0.05, 0.08],
     camera: { azim: -0.45, polar: 1.48, dist: 0.68 },
     position: '位於腹腔右上方（面對人體時的左側），緊貼橫膈下方，位置比腎臟與胰臟更靠前方。',
-    shape: '體積較大的紅褐色楔形（近似三角形）器官，右側較厚圓、向左側漸細。',
-    functionText: '肝臟是人體最大的腺體，同時參與消化（分泌膽汁）、血糖恆定（儲存與分解肝醣）以及解毒（將有毒的氨轉變成尿素）等重要功能。',
-    tip: '肝臟雖不屬於食物經過的消化道，但分泌的膽汁會經導管送到小腸協助消化脂質。'
+    shape: '體積較大的紅褐色楔形器官，右側較厚圓、向左側漸細。',
+    functionText: '肝臟是人體最大的腺體，同時參與消化（製造膽汁）、血糖恆定（儲存與分解肝醣）以及解毒（將有毒的氨轉變成尿素）等重要功能。',
+    tip: '轉到「右側」觀察，肝臟緊貼在腹腔的哪一側上方？'
   },
   gallbladder: {
     id: 'gallbladder',
     name: '膽囊',
-    tag: '儲存與濃縮膽汁',
+    tag: '儲存與濃縮膽汁（非消化腺）',
     color: '#2e8b57',
     meshes: ['gallbladder'],
+    occluders: ['liver'],
     labelOffset: [-0.16, -0.03, 0.06],
     camera: { azim: -0.58, polar: 1.54, dist: 0.56 },
-    position: '緊貼在肝臟下緣內側（腹腔右上方），從正面看容易被肝臟部分遮住。',
-    shape: '梨形或水滴狀的小型暗綠色囊袋。',
-    functionText: '膽囊負責儲存並濃縮肝臟製造的膽汁；進食含油脂食物時，膽囊收縮將膽汁排入小腸以乳化脂質。',
-    tip: '注意常考迷思：膽汁是由「肝臟」製造的，膽囊只負責「儲存與濃縮」，本身不製造膽汁！'
+    position: '緊貼在肝臟下緣內側（腹腔右上方），從正面容易被肝臟部分遮住。',
+    shape: '梨形的小型暗綠色囊袋。',
+    functionText: '膽汁由肝臟製造，膽囊負責儲存與濃縮膽汁；進食含油脂食物時，膽囊收縮將膽汁排入小腸。膽囊本身不製造消化液，不屬於消化腺。',
+    tip: '切換上方「消化腺」模式，比較肝臟與膽囊的亮暗差異：製造膽汁的是哪一個器官？'
   },
   pancreas: {
     id: 'pancreas',
@@ -251,12 +255,13 @@ export const ORGANS = {
     tag: '日常血糖偵測與分泌',
     color: '#e0a944',
     meshes: ['hra_pancreas'],
+    occluders: ['liver', 'stomach'],
     labelOffset: [0.16, -0.02, 0.08],
     camera: { azim: 0.32, polar: 1.50, dist: 0.62 },
-    position: '位於上腹部中央偏左、躲在肝臟下緣與胃的後方，比肝臟更靠近身體內部深處。',
-    shape: '橫向延伸的長條狀（近似葉片或蝌蚪形）淡黃色腺體，內部散布許多負責分泌激素的「胰島」。',
+    position: '位於上腹部中央偏左，在胃的後方、肝臟下緣深處，右端靠近小腸起始處。',
+    shape: '橫向延伸的長條狀淡黃色腺體，內部散布負責分泌激素的胰島。',
     functionText: '胰臟中的胰島直接偵測血液中的葡萄糖濃度：血糖偏高時，胰島分泌胰島素使血糖下降；血糖偏低時，胰島分泌升糖素促使肝臟釋出葡萄糖使血糖回升。',
-    tip: '切換到「側面」視角觀察，可以看到胰臟藏在腹腔較深處，而不是緊貼肚皮表面。'
+    tip: '從「右側」或「背面」觀察，胃與胰臟哪一個比較靠近背部？'
   },
 
   // === 循環與心臟相關 ===
@@ -305,6 +310,7 @@ export const ORGANS = {
     tag: '接收肺部充氧血',
     color: '#ef4444',
     meshes: ['hra_heart_la'],
+    occluders: ['heart', 'heart_ra', 'heart_rv'],
     labelOffset: [0.12, 0.04, 0.02],
     camera: { azim: 2.35, polar: 1.44, dist: 0.44 },
     position: '位於心臟左上方偏背側，直接連接來自左、右肺的四條肺靜脈。',
@@ -526,6 +532,7 @@ export const ORGANS = {
     tag: '內分泌系統的總指揮',
     color: '#a855f7',
     meshes: ['pituitary'],
+    occluders: ['cerebrum'],
     labelOffset: [0.14, 0.03, 0.05],
     camera: { azim: 0.50, polar: 1.45, dist: 0.36 },
     position: '位於大腦正下方深處（兩眼後方中央），體積非常小但地位關鍵。',
@@ -554,6 +561,7 @@ export const ORGANS = {
     color: '#eab308',
     meshes: [],
     procedural: 'parathyroid',
+    occluders: ['thyroid'],
     labelOffset: [-0.09, -0.02, -0.04],
     camera: { azim: 2.75, polar: 1.46, dist: 0.34 },
     position: '共有四顆，成對嵌在甲狀腺左右兩葉的「背面」上下方（教學位置示意）。',
@@ -567,6 +575,7 @@ export const ORGANS = {
     tag: '緊急調節腺體',
     color: '#f59e0b',
     meshes: ['adrenal_l', 'adrenal_r'],
+    occluders: ['liver'],
     labelOffset: [0.17, 0.06, -0.04],
     camera: { azim: 2.95, polar: 1.48, dist: 0.60 },
     position: '左右各一個，緊貼在左、右兩個腎臟的最上方，位於腹腔偏背部（靠脊椎兩側）。',
@@ -712,32 +721,47 @@ export const SYSTEMS = {
     group: 'main',
     defaultOrgan: 'stomach',
     defaultView: { target: [0, 1.22, 0.02], dist: 1.68, frontAzim: 0.14, polar: 1.48 },
-    description: '透過真實人體 3D 模型觀察食物經過的「消化道（口腔、咽、食道、胃、小腸、大腸）」與分泌消化液的「消化腺（唾腺、胃腺、肝臟、胰臟、腸腺；膽囊負責暫存膽汁）」前後層疊位置。',
-    organIds: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
+    description: '觀察食物經過的「消化道（口腔、咽、食道、胃、小腸、大腸）」與分泌消化液的五大「消化腺（唾腺、胃腺、肝臟、胰臟、腸腺）」，並區分負責暫存膽汁但非消化腺的膽囊位置。',
+    organIds: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'pancreas', 'gallbladder'],
+    organGroups: [
+      { label: '消化道', ids: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon'] },
+      { label: '消化腺（胃與小腸壁亦含腺體）', ids: ['salivary_glands', 'liver', 'pancreas'] },
+      { label: '儲存膽汁（非消化腺）', ids: ['gallbladder'] }
+    ],
     organOverrides: {
+      mouth: {
+        tip: '點選後再轉到「右側」或「左側」，觀察口腔後方連接的咽部位置。'
+      },
+      pharynx: {
+        tag: '消化道（食物通道）',
+        functionText: '食物經口腔咀嚼吞嚥後通過咽部進入食道；空氣則由咽經喉進入氣管。',
+        tip: '轉到「側面」觀察，咽部下方如何向後銜接食道？'
+      },
       stomach: {
         tag: '消化道／胃壁含胃腺',
-        tip: '胃同時屬於消化道與消化腺所在地（胃壁內的胃腺會分泌胃液）；轉到背面或側面可見胰臟躲在胃的後方。'
+        tip: '放大胃之後直接點「背面」，觀察哪一個消化腺位在胃的後方？'
       },
       small_intestine: {
         tag: '主要消化吸收／小腸壁含腸腺',
-        tip: '小腸同時屬於消化道與消化腺所在地（小腸壁內的腸腺會分泌腸液），也是吸收養分與大部分水分的主要器官。'
+        tip: '從正面觀察，小腸與周圍的大腸在管徑粗細與盤曲長度上有什麼差異？'
       },
       salivary_glands: {
         tag: '消化腺（分泌唾液）',
         functionText: '唾腺分泌唾液進入口腔，唾液中的酵素可將食物中的澱粉初步分解為較小的醣類。',
-        tip: '唾腺是第一組發揮功能的消化腺，食物本身不會進入唾腺內部。'
+        tip: '轉到「正面」與「右側」觀察，三對唾腺分別位在口腔的哪些方位？'
       },
       liver: {
         tag: '消化腺（製造膽汁）',
-        functionText: '肝臟製造膽汁並送至膽囊儲存，進食後排入小腸將大塊脂質乳化成小油滴，幫助後續分解。',
-        tip: '注意：膽汁不含消化酵素，但能將脂質乳化成微小油滴，大幅增加酵素作用的表面積。'
+        functionText: '肝臟製造膽汁並送往膽囊儲存，進食後膽汁排入小腸，將脂質乳化成微小油滴以協助酵素分解。',
+        tip: '切換上方「消化腺」模式，比較肝臟與膽囊的亮暗差異：製造膽汁的是肝臟，不是膽囊。'
       },
       pancreas: {
         name: '胰臟',
         tag: '消化腺（分泌胰液）',
-        functionText: '胰臟分泌含有多種酵素的胰液，經由導管送入小腸，能分解食物中的醣類、蛋白質與脂質。',
-        tip: '點選「胰臟」讓前方的胃與肝臟淡化 50%，就能清楚看見藏在胃後方的胰臟！'
+        position: '位於上腹部，在胃的後方，右端靠近小腸的起始處。',
+        shape: '橫向延伸的長條狀腺體。',
+        functionText: '胰臟分泌含有多種酵素的胰液，經由導管送入小腸，協助分解醣類、蛋白質與脂質。',
+        tip: '從「右側」或「背面」看，胃與胰臟哪一個比較靠近背部？'
       }
     },
     states: [
@@ -745,19 +769,19 @@ export const SYSTEMS = {
         id: 'all',
         label: '全部構造',
         active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
-        summary: '消化系統由「消化道」與「消化腺」組成；點選任一構造會自動拉近並將其他構造淡化 50%，方便觀察胃後方的胰臟與肝臟下方的膽囊。'
+        summary: '消化系統包含消化道、五大消化腺與暫存膽汁的膽囊；點選任一構造會自動聚焦並將其餘構造淡化（透明度降至 35%），方便透視胃後方的胰臟與肝臟下方的膽囊。'
       },
       {
         id: 'tract',
-        label: '食物移動路線（消化道）',
+        label: '消化道',
         active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon'],
         summary: '食物依序經過：口腔 → 咽 → 食道 → 胃 → 小腸（主要消化與吸收） → 大腸（吸收剩餘水分） → 肛門排出。食物不會進入唾腺、肝臟、膽囊或胰臟。'
       },
       {
         id: 'glands',
-        label: '分泌消化液（消化腺）',
-        active: ['salivary_glands', 'stomach', 'liver', 'gallbladder', 'pancreas', 'small_intestine'],
-        summary: '五大消化腺：唾腺（分泌唾液至口腔）、胃壁胃腺（分泌胃液）、肝臟（製造膽汁並由膽囊儲存濃縮，送至小腸）、胰臟（分泌胰液至小腸）與小腸壁腸腺（分泌腸液）。'
+        label: '消化腺',
+        active: ['salivary_glands', 'stomach', 'liver', 'pancreas', 'small_intestine'],
+        summary: '五大消化腺：唾腺（分泌唾液）、胃壁胃腺（分泌胃液）、肝臟（製造膽汁）、胰臟（分泌胰液）與小腸壁腸腺（分泌腸液）。膽囊只負責儲存濃縮膽汁，不屬於消化腺（已淡化）。'
       }
     ]
   },
@@ -890,6 +914,13 @@ export const SYSTEMS = {
     defaultView: { target: [0, 1.32, 0.01], dist: 1.12, frontAzim: 0.16, polar: 1.48 },
     description: '觀察空氣由咽、喉、氣管、支氣管進入左、右肺葉的立體路徑，以及包覆胸腔的肋骨與肺部下方圓頂狀橫膈的相對位置。',
     organIds: ['pharynx', 'larynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
+    organOverrides: {
+      pharynx: {
+        tag: '呼吸道（空氣通道）',
+        functionText: '吸入的空氣經鼻腔進入咽部，再由咽經喉進入氣管；吞嚥時咽部會引導食物進入後方食道。',
+        tip: '從「正面」與「右側」觀察，空氣如何從咽向下依序經過喉進入氣管？'
+      }
+    },
     states: [
       {
         id: 'all',
@@ -924,6 +955,11 @@ export const SYSTEMS = {
     description: '以實色神經完整呈現中樞神經（大腦、小腦、腦幹、脊髓）與周圍神經（腦神經、脊神經），對照視覺意識動作、腺體動器（唾腺）與膝跳反射的傳導路徑差異。',
     organIds: ['cerebrum', 'cerebellum', 'brainstem', 'spinal_cord', 'cranial_nerves', 'spinal_nerves', 'eyes', 'tongue', 'salivary_glands', 'muscle'],
     organOverrides: {
+      salivary_glands: {
+        tag: '頭部腺體動器',
+        functionText: '唾腺接受腦部經腦神經傳來的命令後分泌唾液進入口腔，是神經調節中腺體動器的代表。',
+        tip: '切換「視覺反應（舌頭與唾腺動器）」，觀察眼、腦神經、大腦與唾腺的空間連結。'
+      },
       muscle: {
         name: '肌肉（腿部動器）',
         tag: '四肢肌肉動器',
@@ -978,6 +1014,11 @@ export const SYSTEMS = {
     description: '認識分布於全身的內分泌腺（腦垂腺、甲狀腺、副甲狀腺、胰島、腎上腺、性腺）；激素沒有專屬導管，而是直接進入血管（淡化 50%）隨血液運送到目標器官。',
     organIds: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
     organOverrides: {
+      pancreas: {
+        name: '胰臟（胰島）',
+        tag: '內分泌腺（分泌激素）',
+        tip: '從「背面」或「右側」觀察，胰臟與腎上腺在腹腔深處的相對高度有什麼不同？'
+      },
       adrenal: {
         tag: '緊急應變腺體',
         functionText: '遭遇緊張、恐懼或危險時，腎上腺迅速分泌腎上腺素進入血液，使心跳加快、呼吸加速、血壓上升，並促使肝臟快速分解肝醣提升血糖，以應付緊急狀況。',

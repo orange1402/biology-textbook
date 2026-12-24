@@ -30,26 +30,33 @@ main{padding:18px 0 36px}
 .pill-btn:hover{border-color:var(--blue);background:var(--ice);color:var(--deep)}
 .pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:16px;align-items:start}
-.stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05)}
-.stage-toolbar{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
-.toolbar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.toolbar-row+.toolbar-row{padding-top:8px;border-top:1px solid #e2e8f0}
+.stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column}
+.stage-statebar{padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.stage-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
 .view-btn{padding:5px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
 .view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
+.view-btn.view-overview{background:#f0f9ff;border-color:#7dd3fc;color:var(--deep)}
+.view-btn.view-overview:hover{background:#e0f2fe;border-color:var(--blue)}
 .toggle-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#475569;cursor:pointer}
 .toggle-lbl input{accent-color:var(--blue);width:15px;height:15px;margin:0}
 .viewport{position:relative;height:540px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#edf5fb 62%,#e2edf6 100%);overflow:hidden;touch-action:none}
 .viewport canvas{display:block;width:100%;height:100%;cursor:grab}
 .viewport canvas:active{cursor:grabbing}
 .overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.overlay.hide-pins .pin-label{display:none}
-.pin-label{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.65);background:rgba(255,255,255,.9);color:#0f172a;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.12);transition:background-color .15s,border-color .15s,opacity .15s}
+.overlay.hide-pins .pin-label,.overlay.hide-pins .pin-lines{display:none}
+.pin-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pin-leader{stroke-linecap:round}
+.pin-dot{stroke:#ffffff;stroke-width:1.4}
+.pin-label{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.65);background:rgba(255,255,255,.92);color:#0f172a;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.12);transition:background-color .15s,border-color .15s,opacity .15s}
 .pin-label i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .pin-label:hover{background:#f0f9ff;border-color:var(--blue);color:var(--deep)}
 .pin-label.is-selected{background:var(--blue);border-color:var(--blue);color:white;z-index:5}
 .pin-label.is-selected i{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .pin-label.is-active:not(.is-selected){border-color:#0284c7;background:rgba(240,249,255,.96)}
 .compass-label{position:absolute;top:0;left:0;font-size:11px;font-weight:600;color:#64748b;background:rgba(255,255,255,.72);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.mobile-organ-bar{display:none;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:#ffffff}
+.mobile-organ-bar label{font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
+.mobile-organ-select{flex:1;min-width:0;padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:600}
 .stage-foot{padding:11px 14px;border-top:1px solid var(--line);font-size:12.5px;color:#475569;display:flex;flex-direction:column;gap:7px;background:#ffffff}
 .stage-desc{margin:0;font-size:13px;color:#334155;line-height:1.6}
 .stage-foot-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px dashed #e2e8f0;color:#64748b}
@@ -58,10 +65,15 @@ main{padding:18px 0 36px}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
 .panel h2{margin:0 0 10px;font-size:14.5px;color:#0f172a}
 .organ-list{display:flex;flex-wrap:wrap;gap:7px}
+.organ-list.is-grouped{flex-direction:column;gap:10px}
+.organ-group{display:flex;flex-direction:column;gap:6px}
+.organ-group-title{font-size:12px;font-weight:700;color:#475569;letter-spacing:.01em}
+.organ-group-row{display:flex;flex-wrap:wrap;gap:7px}
 .organ-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:13px;font-weight:600;transition:all .15s}
 .organ-btn i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
 .organ-btn:hover{border-color:var(--blue);background:var(--ice)}
 .organ-btn[aria-pressed="true"]{background:#e0f2fe;border-color:var(--blue);color:var(--deep)}
+.organ-btn.is-dimmed{opacity:.52}
 .detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .detail-head h3{margin:0;font-size:17px;color:#0f172a;display:flex;align-items:center;gap:8px}
 .detail-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex-shrink:0}
@@ -71,6 +83,7 @@ main{padding:18px 0 36px}
 .detail-item dt{font-size:12px;font-weight:700;color:var(--deep);margin-bottom:3px}
 .detail-item dd{margin:0;font-size:13.5px;color:#334155;line-height:1.65}
 .tip-box{padding:10px 12px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.6}
+.tip-box[hidden]{display:none}
 .fallback{padding:28px 18px;text-align:center;color:#64748b;font-size:14px}
 .loading-mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,252,.9);color:#334155;font-size:13.5px;font-weight:600;z-index:8;transition:opacity .25s}
 .loading-mask[hidden]{display:none}
@@ -80,13 +93,22 @@ main{padding:18px 0 36px}
 .credit-bar a{color:#475569;text-decoration:underline}
 @media(max-width:900px){
   .grid{grid-template-columns:1fr}
-  .viewport{height:430px}
+  .viewport{height:410px;order:3}
+  .stage-statebar{order:1;padding:8px 12px}
+  .state-banner{order:2;padding:7px 12px;font-size:12.5px}
+  .stage-viewbar{order:4;border-bottom:0;border-top:1px solid var(--line);padding:8px 12px}
+  .mobile-organ-bar{display:flex;order:5}
+  .stage-foot{order:6}
+  .side #detailCard{order:1}
+  .side #organListPanel{order:2}
 }
 @media(max-width:520px){
   .wrap{padding:0 12px}
+  main{padding:12px 0 28px}
   h1{font-size:14.5px}
   .sys-select{max-width:210px;font-size:12.5px}
-  .viewport{height:380px}
+  .viewport{height:350px}
+  .view-btn{padding:4px 8px;font-size:11.5px}
   .pin-label{font-size:10.5px;padding:2px 7px}
 }
 </style>
@@ -125,21 +147,21 @@ main{padding:18px 0 36px}
 <main class="wrap">
   <div class="grid">
     <div class="stage-card">
-      <div class="stage-toolbar">
-        <div class="toolbar-row">
-          <div class="state-pills" id="statePills" role="group" aria-label="切換觀察情境"></div>
+      <div class="stage-statebar">
+        <div class="state-pills" id="statePills" role="group" aria-label="切換觀察情境"></div>
+      </div>
+
+      <div class="stage-viewbar">
+        <div class="cluster" role="group" aria-label="快捷觀察視角">
+          <button type="button" class="view-btn view-overview" data-view="overview">全景</button>
+          <button type="button" class="view-btn" data-view="front">正面</button>
+          <button type="button" class="view-btn" data-view="right">右側</button>
+          <button type="button" class="view-btn" data-view="back">背面</button>
+          <button type="button" class="view-btn" data-view="left">左側</button>
         </div>
-        <div class="toolbar-row">
-          <div class="cluster" role="group" aria-label="快捷觀察視角">
-            <button type="button" class="view-btn" data-view="front">正面</button>
-            <button type="button" class="view-btn" data-view="right">右側</button>
-            <button type="button" class="view-btn" data-view="back">背面</button>
-            <button type="button" class="view-btn" data-view="left">左側</button>
-          </div>
-          <div class="cluster">
-            <label class="toggle-lbl"><input type="checkbox" id="toggleShell" checked> 人體輪廓</label>
-            <label class="toggle-lbl"><input type="checkbox" id="toggleLabels" checked> 構造標籤</label>
-          </div>
+        <div class="cluster">
+          <label class="toggle-lbl"><input type="checkbox" id="toggleShell" checked> 人體輪廓</label>
+          <label class="toggle-lbl"><input type="checkbox" id="toggleLabels" checked> 構造標籤</label>
         </div>
       </div>
 
@@ -155,17 +177,22 @@ main{padding:18px 0 36px}
         <div class="fallback" id="webglFallback" hidden>此裝置的瀏覽器未啟用 WebGL 3D 顯示或無法載入模型，你仍可在右側清單點選各器官閱讀相對位置、形狀與功能說明。</div>
       </div>
 
+      <div class="mobile-organ-bar">
+        <label for="mobileOrganSelect">選擇構造</label>
+        <select id="mobileOrganSelect" class="mobile-organ-select" aria-label="快速聚焦選擇構造"></select>
+      </div>
+
       <div class="stage-foot">
         <p class="stage-desc" id="systemDesc"></p>
         <div class="stage-foot-meta">
-          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並淡化其他構造 50%（再點一次或點空白處可恢復）。</span>
+          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並將其餘構造透明度降至 35%（點「全景」、再點一次或點空白處可恢復）。</span>
           <span>真實解剖空間位置模型（教學展示用）</span>
         </div>
       </div>
     </div>
 
     <aside class="side">
-      <div class="panel">
+      <div class="panel" id="organListPanel">
         <h2>點選構造（鏡頭會自動移到最適觀察角度）</h2>
         <div class="organ-list" id="organList" role="group" aria-label="器官清單"></div>
       </div>
@@ -177,11 +204,11 @@ main{padding:18px 0 36px}
         </div>
         <dl class="detail-rows" style="margin:0">
           <div class="detail-item">
-            <dt>在人體的相對位置</dt>
+            <dt>相對位置</dt>
             <dd id="detailPos"></dd>
           </div>
           <div class="detail-item">
-            <dt>大致形狀特徵</dt>
+            <dt>形狀特徵</dt>
             <dd id="detailShape"></dd>
           </div>
           <div class="detail-item">
@@ -199,8 +226,8 @@ main{padding:18px 0 36px}
 </main>
 
 <script type="module">
-import { SYSTEMS, getSystemOrgans } from './systems.js';
-import { AnatomyViewer3D } from './viewer.js';
+import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw3';
+import { AnatomyViewer3D } from './viewer.js?v=raw3';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -210,19 +237,26 @@ const initOrganParam = params.get('organ');
 
 let currentSystem = SYSTEMS[initSysId];
 let currentOrgans = getSystemOrgans(initSysId);
+let currentDetailOrganId = null;
 let organBtns = new Map();
 let stateBtns = new Map();
 let viewer = null;
 
 function renderDetail(organId, { markActive = true } = {}) {
+  const mobileSel = $('mobileOrganSelect');
   if (!organId) {
     for (const [, btn] of organBtns) btn.setAttribute('aria-pressed', 'false');
+    if (mobileSel) mobileSel.value = '';
     return;
   }
   const o = currentOrgans[organId];
   if (!o) return;
+  currentDetailOrganId = organId;
   for (const [id, btn] of organBtns) {
     btn.setAttribute('aria-pressed', String(markActive && id === organId));
+  }
+  if (mobileSel) {
+    mobileSel.value = markActive ? organId : '';
   }
   $('detailDot').style.background = o.color;
   $('detailName').textContent = o.name;
@@ -230,38 +264,116 @@ function renderDetail(organId, { markActive = true } = {}) {
   $('detailPos').textContent = o.position;
   $('detailShape').textContent = o.shape;
   $('detailFunc').textContent = o.functionText;
-  $('detailTip').textContent = '學習小提醒：' + o.tip;
+  const tipBox = $('detailTip');
+  if (o.tip) {
+    tipBox.hidden = false;
+    tipBox.textContent = '觀察：' + o.tip;
+  } else {
+    tipBox.hidden = true;
+    tipBox.textContent = '';
+  }
 }
 
-function applyState(stateId) {
+function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
   const cfg = currentSystem.states.find(s => s.id === stateId) || currentSystem.states[0];
+  const activeSet = new Set(cfg.active || currentSystem.organIds);
   for (const [id, btn] of stateBtns) btn.setAttribute('aria-pressed', String(id === cfg.id));
+  for (const [id, btn] of organBtns) btn.classList.toggle('is-dimmed', !activeSet.has(id));
   $('stateSummary').textContent = cfg.summary;
-  if (viewer) viewer.setSystemState(cfg);
+  if (viewer) viewer.setSystemState(cfg, { skipCamera });
+
+  // 切換觀察模式後清除不屬於該模式的選取狀態並同步右側卡片，避免畫面與說明矛盾
+  if (syncDetail) {
+    const keepCurrent = currentDetailOrganId && activeSet.has(currentDetailOrganId);
+    const nextOrgan = keepCurrent
+      ? currentDetailOrganId
+      : (activeSet.has(currentSystem.defaultOrgan) ? currentSystem.defaultOrgan : (cfg.active && cfg.active[0]) || currentSystem.organIds[0]);
+    renderDetail(nextOrgan, { markActive: false });
+  }
+}
+
+function makeOrganButton(id) {
+  const o = currentOrgans[id];
+  if (!o) return null;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'organ-btn';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
+  btn.addEventListener('click', () => {
+    if (viewer) viewer.focusOrgan(id, { toggle: true });
+    else renderDetail(id);
+  });
+  organBtns.set(id, btn);
+  return btn;
 }
 
 function rebuildSideAndStates(stateId, organId) {
   $('systemDesc').textContent = currentSystem.description;
   document.title = `小蔡生物｜${currentSystem.name}（人體 3D）`;
 
-  // 重建器官按鈕
+  // 重建右側器官清單（支援依功能分組，如消化道／消化腺／儲存膽汁）
   const organList = $('organList');
   organList.innerHTML = '';
   organBtns = new Map();
-  for (const id of currentSystem.organIds) {
-    const o = currentOrgans[id];
-    if (!o) continue;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'organ-btn';
-    btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
-    btn.addEventListener('click', () => {
-      if (viewer) viewer.focusOrgan(id, { toggle: true });
-      else renderDetail(id);
-    });
-    organList.appendChild(btn);
-    organBtns.set(id, btn);
+  const hasGroups = Array.isArray(currentSystem.organGroups) && currentSystem.organGroups.length > 0;
+  organList.classList.toggle('is-grouped', hasGroups);
+  if (hasGroups) {
+    for (const grp of currentSystem.organGroups) {
+      const wrap = document.createElement('div');
+      wrap.className = 'organ-group';
+      const title = document.createElement('div');
+      title.className = 'organ-group-title';
+      title.textContent = grp.label;
+      const row = document.createElement('div');
+      row.className = 'organ-group-row';
+      for (const id of grp.ids) {
+        const btn = makeOrganButton(id);
+        if (btn) row.appendChild(btn);
+      }
+      wrap.appendChild(title);
+      wrap.appendChild(row);
+      organList.appendChild(wrap);
+    }
+  } else {
+    for (const id of currentSystem.organIds) {
+      const btn = makeOrganButton(id);
+      if (btn) organList.appendChild(btn);
+    }
+  }
+
+  // 重建手機版快速選擇構造下拉選單（緊貼 3D 模型正下方）
+  const mobileSel = $('mobileOrganSelect');
+  if (mobileSel) {
+    mobileSel.innerHTML = '';
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = '全部構造（點選聚焦單一器官）';
+    mobileSel.appendChild(ph);
+    if (hasGroups) {
+      for (const grp of currentSystem.organGroups) {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        for (const id of grp.ids) {
+          const o = currentOrgans[id];
+          if (!o) continue;
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = o.name;
+          og.appendChild(opt);
+        }
+        mobileSel.appendChild(og);
+      }
+    } else {
+      for (const id of currentSystem.organIds) {
+        const o = currentOrgans[id];
+        if (!o) continue;
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = o.name;
+        mobileSel.appendChild(opt);
+      }
+    }
   }
 
   // 重建情境切換按鈕
@@ -279,10 +391,25 @@ function rebuildSideAndStates(stateId, organId) {
     stateBtns.set(st.id, btn);
   }
 
-  applyState(stateId || currentSystem.states[0].id);
+  currentDetailOrganId = null;
+  applyState(stateId || currentSystem.states[0].id, { syncDetail: false });
   const hasExplicitOrgan = Boolean(organId && currentOrgans[organId]);
   const chosenOrgan = hasExplicitOrgan ? organId : (currentSystem.defaultOrgan || currentSystem.organIds[0]);
   renderDetail(chosenOrgan, { markActive: hasExplicitOrgan });
+}
+
+const mobileOrganSel = $('mobileOrganSelect');
+if (mobileOrganSel) {
+  mobileOrganSel.addEventListener('change', () => {
+    const id = mobileOrganSel.value;
+    if (!id) {
+      if (viewer) viewer.setViewPreset('overview');
+      else renderDetail(null);
+      return;
+    }
+    if (viewer) viewer.focusOrgan(id);
+    else renderDetail(id);
+  });
 }
 
 function switchSystem(sysId, { stateId = null, organId = null, immediateCamera = false, updateUrl = true } = {}) {
@@ -321,8 +448,9 @@ sysSelect.addEventListener('change', () => {
 // 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-bio7.glb',
+    modelUrl: './models/anatomy-bio7.glb?v=raw3',
     onSelect: (organId) => renderDetail(organId),
+    onNeedResetState: () => applyState(currentSystem.states[0].id, { skipCamera: true, syncDetail: false }),
     onProgress: (pct) => {
       $('loadingFill').style.width = `${Math.max(12, pct)}%`;
       $('loadingText').textContent = `正在載入真實人體 3D 解剖模型… ${pct}%`;
