@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>小蔡生物｜體溫的恆定 (v0.1)</title>
+<title>小蔡生物｜體溫的恆定</title>
+<meta name="app-version" content="0.1">
 <link rel="icon" type="image/png" href="../shared/logo.png">
 <style>
 :root{--ink:#1e293b;--muted:#52657d;--line:#dce5ef;--blue:#0284c7;--deep:#03699e;--ice:#f0f9ff;--hot:#c64e0b;--green:#047857;--paper:#f8fafc}
@@ -61,7 +62,9 @@ header .cluster{gap:11px}
 .switch input:checked+i{background:var(--blue)}
 .switch input:checked+i:after{transform:translateX(14px)}
 #saveTop{display:flex;align-items:center;gap:5px;padding:6px 9px;font-size:12px}
-header .account{font-size:12px;padding:6px 9px;white-space:nowrap}
+header .account{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:5px 9px;white-space:nowrap}
+.nav-3d{display:inline-flex;align-items:center;padding:5px 9px;border-radius:8px;border:1px solid #bae6fd;background:var(--ice);color:var(--deep);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.nav-3d:hover{background:#e0f2fe;border-color:#7dd3fc}
 #cloudSaveTop{color:var(--deep);border-color:#bae6fd}
 .account:disabled,#cloudSaveBtn:disabled{opacity:.65}
 .info{font-size:13px;color:var(--muted);margin-top:12px}
@@ -187,10 +190,14 @@ details.data{font-size:13px}
 #fallback{width:100%;min-height:160px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;color:white;background:#1e293b;border-radius:11px;padding:10px 18px;font-size:14px;pointer-events:none}
+@media(max-width:780px){
+ .track,.progressLabel,#saveTop span{display:none}#saveTop{padding:6px 7px}
+ header .cluster{gap:6px}
+}
 @media(max-width:680px){
  body{font-size:15px}.wrap{padding-inline:12px}main.wrap{padding-block:18px 64px}
- header .wrap{gap:6px;min-height:50px}header .cluster{gap:7px}h1{font-size:14px}.track{width:50px}
- .version,.progressLabel,#saveTop span{display:none}#saveTop{padding:6px}
+ header .wrap{gap:6px;min-height:50px}header .cluster{gap:6px}h1{font-size:14px}
+ .version{display:none}
  section,.extension{padding:16px}section+section,.extension{margin-top:20px}
  .lab{padding:13px;margin-top:17px}.lab>*+*,.stack>*+*{margin-top:12px}
  h2{font-size:20px;margin-bottom:12px}h3,h4,legend{font-size:14px}
@@ -218,13 +225,14 @@ details.data{font-size:13px}
 </style>
 </head>
 <body>
-<header>
+<header data-version="0.1">
   <div class="wrap row">
-    <div class="cluster"><a class="home-link" href="../index.html">← 首頁</a><h1>體溫的恆定 <span class="version">v0.1</span></h1></div>
+    <div class="cluster"><a class="home-link" href="../index.html">← 首頁</a><h1>體溫的恆定</h1></div>
     <div class="cluster">
       <div class="cluster mini"><span class="progressLabel">進度</span><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite">1/6</b></div>
       <label class="switch"><input type="checkbox" id="teacherModeToggle"><i></i>全展開</label>
-      <button class="account" id="headerLoginBtn" disabled>Google 登入</button>
+      <a class="nav-3d" href="../anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
+      <button class="account" id="headerLoginBtn" aria-label="使用 Google 登入" disabled><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.27C.46 8.24 0 10.07 0 12s.46 3.76 1.27 5.37l3.98-3.08z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.3 0 3.24 2.7 1.27 6.63l3.98 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/></svg><span>登入</span></button>
       <button class="account" id="cloudSaveTop" hidden>雲端儲存</button>
       <button class="account" id="headerLogoutBtn" hidden>登出</button>
       <button id="saveTop" aria-label="下載作答紀錄" title="下載作答紀錄"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下載紀錄</span></button>

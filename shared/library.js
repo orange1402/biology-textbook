@@ -294,7 +294,8 @@
     api.watch(async user => {
       const token = ++generation
       button.disabled = false
-      button.textContent = user ? '登出' : 'Google 登入'
+      button.textContent = user ? '登出' : '登入'
+      button.setAttribute('aria-label', user ? '登出' : '使用 Google 登入')
       button.classList.toggle('login', !user)
       $('notice').textContent = ''
       button.onclick = async () => {
