@@ -1007,7 +1007,7 @@
                 <div id="orgBloodStatus" class="text-xs font-medium text-red-800 mt-0.5">血糖：正常範圍</div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="orgHormoneBadge" class="vflow-badge hidden" style="background:#0284c7">胰島素 ↑</span>
+                <span id="orgHormoneBadge" class="vflow-badge hidden" style="background:#0284c7">胰島素（血糖 ↓）</span>
               </div>
             </div>
 
@@ -2295,7 +2295,7 @@
           deltaMuscle.textContent = '血糖 ▼';
           badge.classList.remove('hidden');
           badge.style.background = '#0284c7';
-          badge.textContent = '胰島素 ↑';
+          badge.textContent = '胰島素（血糖 ↓）';
           bloodStatus.textContent = '血糖偏高 → 葡萄糖移出血液、血糖回降';
           pancreasSub.textContent = '分泌胰島素（調節訊息）';
           liverSub.textContent = '葡萄糖轉變成肝醣儲存';
@@ -2318,7 +2318,7 @@
           deltaRelease.textContent = '血糖 ▲';
           badge.classList.remove('hidden');
           badge.style.background = '#d97706';
-          badge.textContent = '升糖素 ↑';
+          badge.textContent = '升糖素（血糖 ↑）';
           bloodStatus.textContent = '血糖偏低 → 肝臟釋出葡萄糖、血糖回升';
           pancreasSub.textContent = '分泌升糖素（調節訊息）';
           liverSub.textContent = '肝醣分解並釋出葡萄糖進入血液';
@@ -2344,7 +2344,7 @@
           deltaMuscle.textContent = '快速供能';
           badge.classList.remove('hidden');
           badge.style.background = '#dc2626';
-          badge.textContent = '腎上腺素 ↑↑';
+          badge.textContent = '腎上腺素（血糖 ↑↑）';
           bloodStatus.textContent = '緊急狀況 → 肝臟快速大量釋出葡萄糖';
           pancreasSub.textContent = '日常調節來不及反應';
           adrenalSub.textContent = '快速分泌腎上腺素';
