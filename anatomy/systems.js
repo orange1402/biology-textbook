@@ -112,15 +112,15 @@ export const ORGANS = {
   },
   muscle: {
     id: 'muscle',
-    name: '腿部骨骼肌',
+    name: '腿部肌肉',
     tag: '消耗與自用儲存構造',
     color: '#b8423b',
     meshes: ['quadriceps_l'],
     labelOffset: [0.16, 0.0, 0.08],
     camera: { azim: 0.36, polar: 1.54, dist: 0.92 },
-    position: '分布於全身四肢與軀幹骨骼旁；模型中以「大腿骨骼肌（股四頭肌）」作為代表。',
-    shape: '粗壯且富彈性的紅褐色肌束，附著在大腿骨骼前方，負責伸直膝蓋與奔跑發力。',
-    functionText: '骨骼肌細胞會持續消耗血液中的葡萄糖產生能量供運動使用；血糖偏高時，骨骼肌也在胰島素作用下將部分葡萄糖轉變成肝醣儲存。',
+    position: '分布於全身四肢與軀幹；模型中以「大腿肌肉」作為代表。',
+    shape: '粗壯且富彈性的紅褐色肌束，位於大腿前方，負責伸直膝蓋與奔跑發力。',
+    functionText: '肌肉細胞會持續消耗血液中的葡萄糖產生能量供運動使用；血糖偏高時，肌肉也在胰島素作用下將部分葡萄糖轉變成肝醣儲存。',
     tip: '肌肉儲存的肝醣主要供肌肉自己收縮使用，不會直接釋出葡萄糖來補充血液中的血糖（補充血糖靠的是肝臟肝醣）。'
   }
 };
@@ -131,7 +131,7 @@ export const SYSTEMS = {
     name: '血糖的恆定調節',
     unitTitle: '單元 01：血糖的恆定',
     backUrl: '../glucose/',
-    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、腿部骨骼肌、血管）與緊急調節（腦部、脊髓神經、腎上腺、肝臟、腿部骨骼肌），並區分腎臟與腎上腺的相對位置。',
+    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、腿部肌肉、血管）與緊急調節（腦部、脊髓神經、腎上腺、肝臟、腿部肌肉），並區分腎臟與腎上腺的相對位置。',
     organIds: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'muscle'],
     nerveMeshes: ['spinal_cord'],
     states: [
@@ -148,7 +148,7 @@ export const SYSTEMS = {
         active: ['pancreas', 'vessels', 'liver', 'muscle'],
         accent: '#0284c7',
         showNerve: false,
-        summary: '血糖偏高時：胰臟（胰島）分泌胰島素經由血管運送，促使肝臟與腿部骨骼肌將血液中的葡萄糖轉變成肝醣，並加速細胞消耗利用，使血糖回降。'
+        summary: '血糖偏高時：胰臟（胰島）分泌胰島素經由血管運送，促使肝臟與腿部肌肉將血液中的葡萄糖轉變成肝醣，並加速細胞消耗利用，使血糖回降。'
       },
       {
         id: 'low',
@@ -164,7 +164,7 @@ export const SYSTEMS = {
         active: ['brain', 'adrenal', 'vessels', 'liver', 'muscle'],
         accent: '#dc2626',
         showNerve: true,
-        summary: '突發緊急狀況時：腦部經由背側脊髓神經（亮金黃色路徑）促使腎上腺分泌腎上腺素，經由血管運至肝臟，促使肝臟快速分解肝醣釋出大量葡萄糖，供應腿部骨骼肌奔跑所需能量。'
+        summary: '突發緊急狀況時：腦部經由背側脊髓神經（亮金黃色路徑）促使腎上腺分泌腎上腺素，經由血管運至肝臟，促使肝臟快速分解肝醣釋出大量葡萄糖，供應腿部肌肉奔跑所需能量。'
       }
     ]
   }
