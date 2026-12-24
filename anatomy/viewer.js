@@ -1,12 +1,11 @@
-// 真實人體 3D 解剖檢視器（Three.js + GLTFLoader + MeshoptDecoder，零外部 CDN 相依）
-// 支援單次載入 GLB 後 0 秒原地切換系統，並依真實解剖座標動態建立輔助 3D 構造（甲狀腺、副甲狀腺、完整脊髓、周圍神經、肺動靜脈、心臟四腔室定位點）
+// 真實人體 3D 解剖檢視器（Three.js + GLTFLoader，零外部 CDN 相依）
+// 單一輕量整併檔（anatomy-bio7.glb）一次載入後 0 秒原地切換全部 8 套系統
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 
 export class AnatomyViewer3D {
-  constructor(canvas, overlayEl, { modelUrl, extraModelUrl = null, onSelect, onProgress, onReady, onError }) {
+  constructor(canvas, overlayEl, { modelUrl, onSelect, onProgress, onReady, onError }) {
     this.canvas = canvas;
     this.overlayEl = overlayEl;
     this.onSelect = onSelect;
@@ -45,7 +44,7 @@ export class AnatomyViewer3D {
     this._initThree();
     this._bindEvents();
     this._resize();
-    this._loadModels(modelUrl, extraModelUrl);
+    this._loadModel(modelUrl);
     this._loop();
   }
 
@@ -113,30 +112,15 @@ export class AnatomyViewer3D {
     this.raycaster = new THREE.Raycaster();
   }
 
-  _loadModels(modelUrl, extraModelUrl) {
+  _loadModel(modelUrl) {
     const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.load(
+      modelUrl,
+      (gltf) => {
+        const root = gltf.scene;
+        this.scene.add(root);
+        root.updateMatrixWorld(true);
 
-    const loadOne = (url, weightStart, weightSpan) => new Promise((resolve, reject) => {
-      loader.load(
-        url,
-        (gltf) => resolve(gltf),
-        (evt) => {
-          if (this.onProgress && evt.total) {
-            const frac = Math.min(1, evt.loaded / evt.total);
-            this.onProgress(Math.min(99, Math.round((weightStart + frac * weightSpan) * 100)));
-          }
-        },
-        (err) => reject(err)
-      );
-    });
-
-    const tasks = extraModelUrl
-      ? [loadOne(modelUrl, 0, 0.88), loadOne(extraModelUrl, 0.88, 0.12)]
-      : [loadOne(modelUrl, 0, 1)];
-
-    Promise.all(tasks)
-      .then((gltfs) => {
         const groupNames = new Set(['skin', 'skeleton', 'muscles', 'organs', 'vessels', 'nerves', 'Scene', 'RootNode']);
         const resolveCanonicalName = (obj) => {
           let cur = obj;
@@ -153,80 +137,64 @@ export class AnatomyViewer3D {
           return fallback || (obj.name || '');
         };
 
-        for (const gltf of gltfs) {
-          const root = gltf.scene;
-          this.scene.add(root);
-          root.updateMatrixWorld(true);
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const name = resolveCanonicalName(obj);
 
-          root.traverse((obj) => {
-            if (!obj.isMesh) return;
-            const name = resolveCanonicalName(obj);
+          if (name === 'skin') {
+            obj.visible = this.showShell;
+            obj.renderOrder = 10;
+            obj.material = new THREE.ShaderMaterial({
+              transparent: true,
+              depthWrite: false,
+              side: THREE.FrontSide,
+              uniforms: {
+                uEdgeColor: { value: new THREE.Color('#5a86ab') },
+                uFillColor: { value: new THREE.Color('#c8dff0') }
+              },
+              vertexShader: `
+                varying vec3 vNormalW;
+                varying vec3 vViewDir;
+                void main() {
+                  vec4 wp = modelMatrix * vec4(position, 1.0);
+                  vNormalW = normalize(mat3(modelMatrix) * normal);
+                  vViewDir = normalize(cameraPosition - wp.xyz);
+                  gl_Position = projectionMatrix * viewMatrix * wp;
+                }
+              `,
+              fragmentShader: `
+                uniform vec3 uEdgeColor;
+                uniform vec3 uFillColor;
+                varying vec3 vNormalW;
+                varying vec3 vViewDir;
+                void main() {
+                  float ndv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
+                  float rim = pow(1.0 - ndv, 2.35);
+                  float alpha = clamp(0.025 + rim * 0.42, 0.025, 0.44);
+                  vec3 col = mix(uFillColor, uEdgeColor, smoothstep(0.15, 0.85, rim));
+                  gl_FragColor = vec4(col, alpha);
+                }
+              `
+            });
+            this.skinMeshes.push(obj);
+            return;
+          }
 
-            if (name === 'skin') {
-              obj.visible = this.showShell;
-              obj.renderOrder = 10;
-              // Fresnel 邊緣輪廓材質：正面中央近乎全透明不遮擋內部器官，外緣保持清楚人體輪廓
-              obj.material = new THREE.ShaderMaterial({
-                transparent: true,
-                depthWrite: false,
-                side: THREE.FrontSide,
-                uniforms: {
-                  uEdgeColor: { value: new THREE.Color('#5a86ab') },
-                  uFillColor: { value: new THREE.Color('#c8dff0') }
-                },
-                vertexShader: `
-                  varying vec3 vNormalW;
-                  varying vec3 vViewDir;
-                  void main() {
-                    vec4 wp = modelMatrix * vec4(position, 1.0);
-                    vNormalW = normalize(mat3(modelMatrix) * normal);
-                    vViewDir = normalize(cameraPosition - wp.xyz);
-                    gl_Position = projectionMatrix * viewMatrix * wp;
-                  }
-                `,
-                fragmentShader: `
-                  uniform vec3 uEdgeColor;
-                  uniform vec3 uFillColor;
-                  varying vec3 vNormalW;
-                  varying vec3 vViewDir;
-                  void main() {
-                    float ndv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
-                    float rim = pow(1.0 - ndv, 2.35);
-                    float alpha = clamp(0.025 + rim * 0.42, 0.025, 0.44);
-                    vec3 col = mix(uFillColor, uEdgeColor, smoothstep(0.15, 0.85, rim));
-                    gl_FragColor = vec4(col, alpha);
-                  }
-                `
-              });
-              this.skinMeshes.push(obj);
-              return;
-            }
+          obj.visible = false;
+          obj.userData.canonicalName = name;
+          this.allGlbMeshes.push(obj);
+          if (!this.glbMeshesByName.has(name)) {
+            this.glbMeshesByName.set(name, []);
+          }
+          this.glbMeshesByName.get(name).push(obj);
+        });
 
-            if (name === 'veins_abdomen') {
-              this._stripStrayOrganShell(obj, 0.01);
-            }
-            if (name === 'lung_r') {
-              this._stripTrianglesBelowY(obj, 1.195);
-            }
-
-            obj.visible = false;
-            obj.userData.canonicalName = name;
-            this.allGlbMeshes.push(obj);
-            if (!this.glbMeshesByName.has(name)) {
-              this.glbMeshesByName.set(name, []);
-            }
-            this.glbMeshesByName.get(name).push(obj);
-          });
-        }
-
-        // 預先計算所有具名解剖構造的世界邊界盒，供輔助 3D 構造精準對齊
         for (const [name, list] of this.glbMeshesByName) {
           const box = new THREE.Box3();
           for (const m of list) box.expandByObject(m);
           if (!box.isEmpty()) this.glbBoundsByName.set(name, box);
         }
 
-        // 計算整具人體邊界與地面方位環位置
         const fullBox = new THREE.Box3();
         if (this.skinMeshes.length) {
           this.skinMeshes.forEach(m => fullBox.expandByObject(m));
@@ -245,100 +213,16 @@ export class AnatomyViewer3D {
         }
         if (this.onProgress) this.onProgress(100);
         if (this.onReady) this.onReady();
-      })
-      .catch((err) => {
+      },
+      (evt) => {
+        if (this.onProgress && evt.total) {
+          this.onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100)));
+        }
+      },
+      (err) => {
         if (this.onError) this.onError(err);
-      });
-  }
-
-  // 濾除開源模型 veins_abdomen 中誤打包的獨立大面積肝臟外殼（保留全部正常管狀靜脈分支）
-  _stripStrayOrganShell(mesh, maxAreaM2 = 0.01) {
-    const geom = mesh.geometry;
-    const idxAttr = geom && geom.index;
-    const posAttr = geom && geom.attributes && geom.attributes.position;
-    if (!idxAttr || !posAttr) return;
-
-    const idx = idxAttr.array;
-    const nVerts = posAttr.count;
-    const parent = new Int32Array(nVerts);
-    for (let i = 0; i < nVerts; i++) parent[i] = i;
-    const find = (x) => {
-      while (parent[x] !== x) {
-        parent[x] = parent[parent[x]];
-        x = parent[x];
       }
-      return x;
-    };
-    const union = (a, b) => {
-      a = find(a);
-      b = find(b);
-      if (a !== b) parent[a] = b;
-    };
-
-    for (let i = 0; i < idx.length; i += 3) {
-      union(idx[i], idx[i + 1]);
-      union(idx[i + 1], idx[i + 2]);
-    }
-
-    const v0 = new THREE.Vector3();
-    const v1 = new THREE.Vector3();
-    const v2 = new THREE.Vector3();
-    const e1 = new THREE.Vector3();
-    const e2 = new THREE.Vector3();
-    const cr = new THREE.Vector3();
-    const compArea = new Map();
-
-    for (let i = 0; i < idx.length; i += 3) {
-      const r = find(idx[i]);
-      v0.fromBufferAttribute(posAttr, idx[i]).applyMatrix4(mesh.matrixWorld);
-      v1.fromBufferAttribute(posAttr, idx[i + 1]).applyMatrix4(mesh.matrixWorld);
-      v2.fromBufferAttribute(posAttr, idx[i + 2]).applyMatrix4(mesh.matrixWorld);
-      e1.subVectors(v1, v0);
-      e2.subVectors(v2, v0);
-      cr.crossVectors(e1, e2);
-      compArea.set(r, (compArea.get(r) || 0) + 0.5 * cr.length());
-    }
-
-    const badRoots = new Set();
-    for (const [r, area] of compArea) {
-      if (area > maxAreaM2) badRoots.add(r);
-    }
-    if (!badRoots.size) return;
-
-    const kept = [];
-    for (let i = 0; i < idx.length; i += 3) {
-      if (!badRoots.has(find(idx[i]))) {
-        kept.push(idx[i], idx[i + 1], idx[i + 2]);
-      }
-    }
-    const NextArray = idx instanceof Uint32Array ? Uint32Array : Uint16Array;
-    geom.setIndex(new THREE.BufferAttribute(new NextArray(kept), 1));
-    geom.computeBoundingBox();
-    geom.computeBoundingSphere();
-  }
-
-  // 濾除開源模型 lung_r 底部低於肺下緣的游離殘留小枝
-  _stripTrianglesBelowY(mesh, minY) {
-    const geom = mesh.geometry;
-    const idxAttr = geom && geom.index;
-    const posAttr = geom && geom.attributes && geom.attributes.position;
-    if (!idxAttr || !posAttr) return;
-    const idx = idxAttr.array;
-    const v = new THREE.Vector3();
-    const kept = [];
-    for (let i = 0; i < idx.length; i += 3) {
-      let below = false;
-      for (let k = 0; k < 3; k++) {
-        v.fromBufferAttribute(posAttr, idx[i + k]).applyMatrix4(mesh.matrixWorld);
-        if (v.y < minY) { below = true; break; }
-      }
-      if (!below) kept.push(idx[i], idx[i + 1], idx[i + 2]);
-    }
-    if (kept.length === idx.length) return;
-    const NextArray = idx instanceof Uint32Array ? Uint32Array : Uint16Array;
-    geom.setIndex(new THREE.BufferAttribute(new NextArray(kept), 1));
-    geom.computeBoundingBox();
-    geom.computeBoundingSphere();
+    );
   }
 
   // 原地切換 3D 人體系統（不重載 GLB 模型，0 秒切換）
@@ -600,10 +484,10 @@ export class AnatomyViewer3D {
     }
 
     if (kind === 'thyroid') {
-      const tBox = this.glbBoundsByName.get('trachea');
-      const tCtr = tBox ? tBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.418, -0.007);
-      const yBase = tBox ? tBox.max.y - 0.018 : 1.455;
-      const zFront = tBox ? tBox.max.z + 0.003 : 0.012;
+      const tBox = this.glbBoundsByName.get('hra_trachea') || this.glbBoundsByName.get('trachea');
+      const tCtr = tBox ? tBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.420, -0.006);
+      const yBase = tBox ? tBox.max.y - 0.024 : 1.455;
+      const zFront = tBox ? tBox.max.z - 0.004 : 0.014;
 
       // 左右葉（包覆氣管前外側的柔和蝴蝶翼狀）
       for (const sign of [-1, 1]) {
@@ -627,10 +511,10 @@ export class AnatomyViewer3D {
     }
 
     if (kind === 'parathyroid') {
-      const tBox = this.glbBoundsByName.get('trachea');
-      const tCtr = tBox ? tBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.418, -0.007);
-      const yBase = tBox ? tBox.max.y - 0.018 : 1.455;
-      const zBack = tBox ? tBox.max.z - 0.014 : -0.005;
+      const tBox = this.glbBoundsByName.get('hra_trachea') || this.glbBoundsByName.get('trachea');
+      const tCtr = tBox ? tBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.420, -0.006);
+      const yBase = tBox ? tBox.max.y - 0.024 : 1.455;
+      const zBack = tBox ? tBox.max.z - 0.022 : -0.004;
 
       // 四顆副甲狀腺（左右各上下兩顆，嵌於甲狀腺背面）
       const offsets = [
