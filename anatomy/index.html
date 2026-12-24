@@ -489,7 +489,7 @@ sysSelect.addEventListener('change', () => {
 // 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: ['./models/anatomy-bio7.glb?v=raw4', './models/anatomy-bronchi-clean.glb?v=raw6'],
+    modelUrl: ['./models/anatomy-bio7.glb?v=raw4', './models/anatomy-bronchi-clean.glb?v=raw7'],
     onSelect: (organId) => renderDetail(organId),
     onNeedResetState: () => applyState(currentSystem.states[0].id, { skipCamera: true, syncDetail: false }),
     onProgress: (pct) => {
