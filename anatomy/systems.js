@@ -61,8 +61,7 @@ export const ORGANS = {
     name: '脊髓',
     tag: '軀幹四肢反射與傳導中樞',
     color: '#d97706',
-    meshes: ['spinal_cord'],
-    procedural: 'spinalCord',
+    meshes: ['hra_spinal_cord'],
     labelOffset: [-0.16, 0.04, -0.05],
     camera: { azim: 2.85, polar: 1.48, dist: 1.15 },
     position: '由腦幹向下延伸，位於背部中央的脊椎管內，從頸部一路向下延伸至腰部。',
@@ -279,13 +278,11 @@ export const ORGANS = {
     name: '右心房',
     tag: '接收全身靜脈血',
     color: '#2563eb',
-    meshes: [],
-    procedural: 'heartChamber',
-    chamberOffset: [-0.30, 0.24, 0.08],
+    meshes: ['hra_heart_ra'],
     labelOffset: [-0.12, 0.04, 0.04],
     camera: { azim: -0.35, polar: 1.44, dist: 0.44 },
     position: '位於心臟右上方（面對人體時的左上方），直接連接上腔靜脈與下腔靜脈。',
-    shape: '心臟右上腔室（模型中以藍色圓點標示其相對位置，代表此處承接缺氧血）。',
+    shape: '心臟右上腔室（模型以藍色呈現其真實 3D 腔室形狀，代表承接缺氧血）。',
     functionText: '右心房負責接收由上腔靜脈與下腔靜脈送回的全身缺氧血，再將血液往下送到右心室。',
     tip: '記憶口訣：「房收血、室壓血」——上腔與下腔靜脈把全身的血送回右心房。'
   },
@@ -294,13 +291,11 @@ export const ORGANS = {
     name: '右心室',
     tag: '將缺氧血壓往肺部',
     color: '#1d4ed8',
-    meshes: [],
-    procedural: 'heartChamber',
-    chamberOffset: [-0.18, -0.22, 0.28],
+    meshes: ['hra_heart_rv'],
     labelOffset: [-0.12, -0.05, 0.06],
     camera: { azim: -0.15, polar: 1.52, dist: 0.44 },
     position: '位於心臟右下方偏前側，在右心房下方，向上連接肺動脈。',
-    shape: '心臟右下腔室（模型中以深藍色圓點標示位置，內為缺氧血）。',
+    shape: '心臟右下腔室（模型以深藍色呈現其真實 3D 腔室形狀，內為缺氧血）。',
     functionText: '右心室收縮時將缺氧血壓入肺動脈，送往左、右肺進行氣體交換，是「肺循環」的起點。',
     tip: '右心室與肺動脈相連，只需把血液送到旁邊的肺部，因此心肌厚度較左心室薄。'
   },
@@ -309,13 +304,11 @@ export const ORGANS = {
     name: '左心房',
     tag: '接收肺部充氧血',
     color: '#ef4444',
-    meshes: [],
-    procedural: 'heartChamber',
-    chamberOffset: [0.22, 0.24, -0.18],
+    meshes: ['hra_heart_la'],
     labelOffset: [0.12, 0.04, 0.02],
     camera: { azim: 2.35, polar: 1.44, dist: 0.44 },
     position: '位於心臟左上方偏背側，直接連接來自左、右肺的四條肺靜脈。',
-    shape: '心臟左上腔室（模型中以鮮紅色圓點標示位置，內為充氧血）。',
+    shape: '心臟左上腔室（模型以鮮紅色呈現其真實 3D 腔室形狀，內為充氧血）。',
     functionText: '左心房接收由肺靜脈送回的充氧血，再將血液往下送到左心室。',
     tip: '轉到「背面」或「左側」能清楚看見肺靜脈從背後匯入左心房！'
   },
@@ -324,13 +317,11 @@ export const ORGANS = {
     name: '左心室',
     tag: '將充氧血壓往全身',
     color: '#dc2626',
-    meshes: [],
-    procedural: 'heartChamber',
-    chamberOffset: [0.26, -0.20, 0.16],
+    meshes: ['hra_heart_lv'],
     labelOffset: [0.12, -0.05, 0.06],
     camera: { azim: 0.48, polar: 1.52, dist: 0.44 },
     position: '位於心臟左下方（心尖位置），在左心房下方，向上連接主動脈。',
-    shape: '心臟左下腔室（模型中以紅色圓點標示位置），心肌壁是四個腔室中最厚的。',
+    shape: '心臟左下腔室（模型以紅色呈現其真實 3D 腔室形狀），心肌壁是四個腔室中最厚的。',
     functionText: '左心室強力收縮將充氧血壓入主動脈，送往頭頸、軀幹與四肢全身細胞，是「體循環」的起點。',
     tip: '因為左心室要把血液送到最遠的頭部與腳趾，所以左心室的肌肉壁最厚實。'
   },
@@ -379,9 +370,7 @@ export const ORGANS = {
     name: '肺動脈',
     tag: '心臟 → 肺部（缺氧血）',
     color: '#3b82f6',
-    meshes: [],
-    procedural: 'pulmonaryArtery',
-    labelTargetMesh: 'pulmonary_trunk',
+    meshes: ['hra_pulmonary_artery'],
     labelOffset: [0.13, 0.08, 0.06],
     camera: { azim: 0.15, polar: 1.40, dist: 0.56 },
     position: '由右心室前上方發出，向上穿過主動脈下方後分岔為左、右兩支，分別進入左、右肺。',
@@ -394,9 +383,7 @@ export const ORGANS = {
     name: '肺靜脈',
     tag: '肺部 → 心臟（充氧血）',
     color: '#ef4444',
-    meshes: [],
-    procedural: 'pulmonaryVein',
-    labelTargetMesh: 'pulmonary_vein_1',
+    meshes: ['hra_pulmonary_vein'],
     labelOffset: [0.14, -0.02, -0.06],
     camera: { azim: 2.75, polar: 1.48, dist: 0.56 },
     position: '由左、右肺內側各分出兩條，朝中央後方匯入心臟的左心房。',
@@ -445,6 +432,19 @@ export const ORGANS = {
   },
 
   // === 呼吸系統相關 ===
+  larynx: {
+    id: 'larynx',
+    name: '喉',
+    tag: '發聲與呼吸道入口',
+    color: '#93c5fd',
+    meshes: ['hra_larynx'],
+    labelOffset: [0.14, 0.02, 0.05],
+    camera: { azim: 0.35, polar: 1.45, dist: 0.48 },
+    position: '位於頸部前方、咽的下方、氣管的正上方（喉結位置）。',
+    shape: '由軟骨構成的短管狀構造，內部具有聲帶。',
+    functionText: '喉連接咽與氣管，讓空氣通過進入氣管；呼氣時氣流震動喉內聲帶可發出聲音，吞嚥時上方構造會蓋住喉口避免食物嗆入。',
+    tip: '空氣經過的順序是：鼻腔 → 咽 → 喉 → 氣管 → 支氣管 → 肺。'
+  },
   trachea: {
     id: 'trachea',
     name: '氣管',
@@ -456,32 +456,34 @@ export const ORGANS = {
     position: '位於頸部前側正中央、食道的前方，上接咽喉、下端在胸腔分岔成支氣管。',
     shape: '筆直的淡藍色圓管，管壁具有軟骨支撐以保持呼吸道暢通。',
     functionText: '氣管是空氣進出肺部的必經管道，內壁纖毛與黏液可阻擋並清除吸入的灰塵與異物。',
-    tip: '從側面觀察：氣管位在食道的「前方」，吞嚥時會厭會蓋住氣管入口避免嗆到。'
+    tip: '從側面觀察：氣管位在食道的「前方」，吞嚥時會蓋住氣管入口避免嗆到。'
   },
   bronchi: {
     id: 'bronchi',
     name: '支氣管',
     tag: '分支進入左右肺',
     color: '#3b82f6',
-    meshes: ['bronchi'],
+    meshes: ['bronchi', 'lung_l', 'lung_r'],
+    labelTargetMesh: 'bronchi',
     labelOffset: [0.15, 0.10, 0.05],
-    camera: { azim: 0.25, polar: 1.46, dist: 0.58 },
-    position: '位於胸腔上部中央，由氣管下端分岔出左、右兩支分別伸入左、右肺中。',
-    shape: '如倒立樹幹分岔般的管狀構造，進入肺內後繼續越分越細，末端連接大量肺泡。',
+    camera: { azim: 0.25, polar: 1.46, dist: 0.64 },
+    position: '位於胸腔上部中央，由氣管下端分岔出左、右兩支並深入左、右肺內部持續分枝。',
+    shape: '如倒立樹幹般越分越細的樹枝狀管道，末端連接大量微小肺泡。',
     functionText: '支氣管將氣管送來的空氣分流導入左、右肺內的肺泡，同時將肺泡排出的二氧化碳導回氣管呼出。',
-    tip: '支氣管藏在兩側肺臟中央深處，點選「空氣進出路線」就能透視看清分岔結構。'
+    tip: '透過半透明的粉紅色肺葉，可以清楚看見支氣管深入左右肺裡越分越細的立體分支！'
   },
   lungs: {
     id: 'lungs',
     name: '肺',
     tag: '氣體交換的主要器官',
     color: '#f29cb0',
-    meshes: ['lung_l', 'lung_r'],
-    labelTargetMesh: 'lung_l',
+    meshes: ['hra_lung_l', 'hra_lung_r'],
+    labelTargetMesh: 'hra_lung_l',
     labelOffset: [0.18, -0.04, 0.06],
+    defaultOpacity: 0.55,
     camera: { azim: 0.30, polar: 1.46, dist: 0.88 },
     position: '左右各一個，位於胸腔內、心臟兩側，外圍受肋骨保護，底部緊貼橫膈。',
-    shape: '海綿狀、富有彈性的粉紅色大型圓錐狀器官，內部充滿數億個微小的肺泡。',
+    shape: '海綿狀、富有彈性的粉紅色大型圓錐狀器官（左肺兩葉、右肺三葉），內部充滿支氣管分支與數億個肺泡。',
     functionText: '肺是氣體交換的場所：吸入的氧氣經肺泡進入微血管中的血液，血液中的二氧化碳則進入肺泡隨呼氣排出。',
     tip: '肺本身沒有肌肉，不會自己主動擴張或收縮，必須靠肋骨與橫膈改變胸腔體積來帶動空氣進出！'
   },
@@ -680,8 +682,8 @@ export const ORGANS = {
     name: '神經',
     tag: '緊急訊息傳導通道',
     color: '#eab308',
-    meshes: ['spinal_cord'],
-    procedural: 'adrenalNerves',
+    meshes: ['hra_spinal_cord'],
+    procedural: 'adrenalBranches',
     defaultOpacity: 0.5,
     labelOffset: [-0.20, 0.18, -0.06],
     camera: { azim: 2.85, polar: 1.46, dist: 1.15 },
@@ -833,9 +835,9 @@ export const SYSTEMS = {
     organIds: ['heart', 'heart_ra', 'heart_rv', 'heart_la', 'heart_lv', 'aorta', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_artery', 'pulmonary_vein'],
     organOverrides: {
       heart: {
-        defaultOpacity: 0.52,
+        defaultOpacity: 0.22,
         labelOffset: [0.02, -0.14, 0.08],
-        functionText: '心臟內部分為右心房、右心室、左心房與左心室四個腔室，心臟已半透明呈現，方便對照四個腔室定位點（藍＝缺氧血、紅＝充氧血）與進出大血管的連接關係。',
+        functionText: '心臟內部分為右心房、右心室、左心房與左心室四個真實 3D 腔室；外層心肌已半透明淡化，方便直接觀察內部四個腔室（藍＝缺氧血、紅＝充氧血）與進出大血管的連接關係。',
         tip: '點選右側四個腔室或旋轉至背面，就能看清上／下腔靜脈接右心房、肺靜脈接左心房、右心室接肺動脈、左心室接主動脈！'
       },
       heart_la: {
@@ -853,7 +855,7 @@ export const SYSTEMS = {
         id: 'all',
         label: '全部構造',
         active: ['heart', 'heart_ra', 'heart_rv', 'heart_la', 'heart_lv', 'aorta', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_artery', 'pulmonary_vein'],
-        summary: '心臟為半透明呈現，內部圓點標示四個腔室相對位置：右側（藍色）流過缺氧血、左側（紅色）流過充氧血；可旋轉至背面觀察肺靜脈匯入左心房。'
+        summary: '心臟外層已半透明呈現，內部為真實 3D 四個腔室：右側（藍色）流過缺氧血、左側（紅色）流過充氧血；可旋轉至背面觀察四條肺靜脈匯入左心房。'
       },
       {
         id: 'arteries',
@@ -889,27 +891,27 @@ export const SYSTEMS = {
     group: 'main',
     defaultOrgan: 'lungs',
     defaultView: { target: [0, 1.32, 0.01], dist: 1.12, frontAzim: 0.16, polar: 1.48 },
-    description: '觀察空氣由咽、氣管、支氣管進入肺部的立體路徑，以及包覆胸腔的肋骨、胸腔肌肉與肺部下方圓頂狀橫膈的相對位置。',
-    organIds: ['pharynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
+    description: '觀察空氣由咽、喉、氣管、支氣管進入左、右肺葉的立體路徑，以及包覆胸腔的肋骨、胸腔肌肉與肺部下方圓頂狀橫膈的相對位置。',
+    organIds: ['pharynx', 'larynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
     states: [
       {
         id: 'all',
         label: '全部構造',
-        active: ['pharynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
-        summary: '呼吸系統包含空氣經過的呼吸道與進行氣體交換的肺；外圍肋骨與胸腔肌肉已半透明呈現，方便透視胸腔內的肺與底部的圓頂狀橫膈。'
+        active: ['pharynx', 'larynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
+        summary: '呼吸系統包含空氣經過的呼吸道與進行氣體交換的肺；肺葉與肋骨皆適度半透明呈現，方便透視肺內越分越細的支氣管分支與底部的圓頂狀橫膈。'
       },
       {
         id: 'airway',
         label: '空氣進出路線',
-        active: ['pharynx', 'trachea', 'bronchi', 'lungs'],
-        opacityOverrides: { lungs: 0.55 },
+        active: ['pharynx', 'larynx', 'trachea', 'bronchi', 'lungs'],
+        opacityOverrides: { lungs: 0.42 },
         summary: '吸氣時空氣依序經過：鼻腔 → 咽 → 喉 → 氣管 → 支氣管 → 肺（肺泡進行氣體交換）；呼氣時氣體則沿相反路徑排出體外。'
       },
       {
         id: 'breathing',
         label: '呼吸運動構造（橫膈與肋骨）',
         active: ['lungs', 'diaphragm', 'ribs'],
-        opacityOverrides: { ribs: 0.82, lungs: 0.45 },
+        opacityOverrides: { ribs: 0.82, lungs: 0.50 },
         summary: '肺本身沒有肌肉，靠肋骨與橫膈改變胸腔體積：吸氣時「肋骨上舉＋橫膈下降」使胸腔擴大、空氣進入肺；呼氣時「肋骨下降＋橫膈上升」使胸腔縮小、空氣排出。'
       }
     ]

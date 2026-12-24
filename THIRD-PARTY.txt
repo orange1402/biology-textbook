@@ -20,25 +20,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Open Anatomy 3D / BodyParts3D (anatomy/models/anatomy-male.glb)
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/legalcode
-
-Anatomy: BodyParts3D © The Database Center for Life Science (DBCLS), CC BY 4.0.
-Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
-Displayed and styled for 7th-grade biology education.
-
-
-Three.js r169 (anatomy/vendor/three.module.min.js, OrbitControls.js, GLTFLoader.js, BufferGeometryUtils.js)
-MIT License
-Copyright © 2010-2024 three.js authors
-
-
-meshoptimizer (anatomy/vendor/meshopt_decoder.module.js)
-MIT License
-Copyright (c) 2016-2024 Arseny Kapoulkine
-
-
 Tailwind CSS 3.4.17
 MIT License
 
@@ -70,6 +51,17 @@ https://creativecommons.org/licenses/by/4.0/legalcode
 Anatomy: BodyParts3D © The Database Center for Life Science (DBCLS), CC BY 4.0.
 Modified by open-anatomy-3d (https://github.com/MervinR07/open-anatomy-3d), CC BY 4.0.
 Displayed and styled for 7th-grade biology education.
+
+
+HuBMAP Human Reference Atlas 3D Reference Organs (anatomy/models/anatomy-hra-extras.glb)
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Derived from Human Reference Atlas (HRA) 3D Reference Object Library (lung-male v1.4,
+heart-male v1.3, blood-vasculature-male v1.3, spinal-cord-male v1.1, larynx-male v1.1),
+HuBMAP / Cyberinfrastructure for Network Science Center, Indiana University, CC BY 4.0.
+https://humanatlas.io/3d-reference-library
+Simplified and aligned to BodyParts3D coordinates for 7th-grade biology education.
 
 
 Three.js r169 (anatomy/vendor/three.module.min.js, OrbitControls.js, GLTFLoader.js, BufferGeometryUtils.js)

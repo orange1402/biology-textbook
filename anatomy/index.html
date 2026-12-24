@@ -194,7 +194,7 @@ main{padding:18px 0 36px}
     </aside>
   </div>
   <p class="credit-bar">
-    3D 解剖模型來源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0），經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理（CC BY 4.0）；甲狀腺、副甲狀腺、部分神經路徑、肺部血管與心臟腔室定位點係依真實解剖座標疊加之教學示意構造。
+    3D 解剖模型來源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0，經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理）與 <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP Human Reference Atlas</a> 3D Reference Organs（CC BY 4.0，肺葉、喉、心臟四腔室、肺動靜脈與脊髓）；甲狀腺、副甲狀腺與部分周圍神經路徑為依真實座標疊加之教學示意構造。
   </p>
 </main>
 
@@ -322,6 +322,7 @@ sysSelect.addEventListener('change', () => {
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
     modelUrl: './models/anatomy-male.glb',
+    extraModelUrl: './models/anatomy-hra-extras.glb',
     onSelect: (organId) => renderDetail(organId),
     onProgress: (pct) => {
       $('loadingFill').style.width = `${Math.max(12, pct)}%`;
