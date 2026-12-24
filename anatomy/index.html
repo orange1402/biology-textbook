@@ -27,14 +27,14 @@ h1{margin:0;font-size:16px;font-weight:700;color:#0f172a}
 main{padding:14px 0 28px}
 .system-intro{margin:0 0 12px;font-size:13.5px;color:#334155;line-height:1.6}
 .grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.88fr);gap:16px;align-items:start}
-.stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column}
-/* 情境按鈕與解說合併同一區塊 */
-.stage-state-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:var(--ice)}
-.state-pills{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
-.pill-btn{padding:4px 11px;border-radius:999px;border:1px solid #bae6fd;background:white;color:#0c4a6e;font-size:12.5px;font-weight:600;transition:all .15s}
+.stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column;min-width:0}
+/* 情境按鈕與解說合併同一區塊（自動換行，絕不截斷或水平捲動） */
+.stage-state-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:var(--ice);min-width:0;max-width:100%}
+.state-pills{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0;max-width:100%}
+.pill-btn{padding:4px 11px;border-radius:999px;border:1px solid #bae6fd;background:white;color:#0c4a6e;font-size:12.5px;font-weight:600;transition:all .15s;max-width:100%}
 .pill-btn:hover{border-color:var(--blue);background:#e0f2fe}
 .pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
-.state-inline-text{flex:1 1 220px;margin:0;font-size:12.5px;color:#0c4a6e;line-height:1.5}
+.state-inline-text{flex:1 1 240px;min-width:0;margin:0;font-size:12.5px;color:#0c4a6e;line-height:1.5}
 .stage-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
 .view-btn{padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
 .view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
@@ -46,7 +46,7 @@ main{padding:14px 0 28px}
 .viewport canvas{display:block;width:100%;height:100%;cursor:grab}
 .viewport canvas:active{cursor:grabbing}
 .overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.overlay.hide-pins .pin-label,.overlay.hide-pins .pin-lines,.overlay.hide-pins .knee-cue{display:none}
+.overlay.hide-pins .pin-label,.overlay.hide-pins .pin-lines,.overlay.hide-pins .knee-cue,.overlay.hide-pins .ref-pin{display:none}
 .pin-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .pin-leader{stroke-linecap:round}
 .pin-dot{stroke:#ffffff;stroke-width:1.4}
@@ -60,6 +60,7 @@ main{padding:14px 0 28px}
 .anat-side-badge{position:absolute;top:0;left:0;font-size:11px;font-weight:700;color:#334155;background:rgba(255,255,255,.84);border:1px solid rgba(148,163,184,.55);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .15s;z-index:3}
 .knee-cue{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#7c2d12;background:rgba(255,247,237,.94);border:1px solid #fdba74;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(15,23,42,.10);transition:opacity .15s;z-index:4}
 .knee-cue i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ref-pin{position:absolute;top:0;left:0;font-size:11px;font-weight:700;color:#475569;background:rgba(241,245,249,.92);border:1px dashed #94a3b8;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .15s;z-index:3}
 /* 折疊最小化的操作說明列 */
 .stage-help{border-top:1px solid var(--line);background:#f8fafc;font-size:12px;color:#64748b}
 .stage-help summary{list-style:none;cursor:pointer;padding:6px 14px;display:flex;align-items:center;gap:6px;font-weight:600;color:#64748b;user-select:none}
@@ -236,8 +237,8 @@ main{padding:14px 0 28px}
 </main>
 
 <script type="module">
-import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw5';
-import { AnatomyViewer3D } from './viewer.js?v=raw5';
+import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw6';
+import { AnatomyViewer3D } from './viewer.js?v=raw6';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -247,6 +248,7 @@ const initOrganParam = params.get('organ');
 
 let currentSystem = SYSTEMS[initSysId];
 let currentOrgans = getSystemOrgans(initSysId);
+let currentStateCfg = currentSystem.states[0];
 let currentDetailOrganId = null;
 let organBtns = new Map();
 let stateBtns = new Map();
@@ -257,6 +259,13 @@ function renderDetail(organId, { markActive = true } = {}) {
   if (!organId) {
     for (const [, btn] of organBtns) btn.setAttribute('aria-pressed', 'false');
     if (organSel) organSel.value = '';
+    // 取消選取時同步恢復目前情境的預設說明對象
+    const fallbackId = (currentStateCfg && currentStateCfg.defaultDetailOrgan)
+      || currentSystem.defaultOrgan
+      || currentSystem.organIds[0];
+    if (fallbackId && fallbackId !== currentDetailOrganId && currentOrgans[fallbackId]) {
+      renderDetail(fallbackId, { markActive: false });
+    }
     return;
   }
   const o = currentOrgans[organId];
@@ -286,16 +295,17 @@ function renderDetail(organId, { markActive = true } = {}) {
 
 function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
   const cfg = currentSystem.states.find(s => s.id === stateId) || currentSystem.states[0];
+  currentStateCfg = cfg;
   const activeSet = new Set(cfg.active || currentSystem.organIds);
   for (const [id, btn] of stateBtns) btn.setAttribute('aria-pressed', String(id === cfg.id));
   for (const [id, btn] of organBtns) btn.classList.toggle('is-dimmed', !activeSet.has(id));
   $('stateSummary').textContent = cfg.summary;
   if (viewer) viewer.setSystemState(cfg, { skipCamera });
 
+  // 各情境獨立設定預設說明對象，不沿用前一情境的選取器官，也不觸發單一器官鏡頭聚焦
   if (syncDetail) {
-    const keepCurrent = currentDetailOrganId && activeSet.has(currentDetailOrganId);
-    const nextOrgan = keepCurrent
-      ? currentDetailOrganId
+    const nextOrgan = (cfg.defaultDetailOrgan && currentOrgans[cfg.defaultDetailOrgan])
+      ? cfg.defaultDetailOrgan
       : (activeSet.has(currentSystem.defaultOrgan) ? currentSystem.defaultOrgan : (cfg.active && cfg.active[0]) || currentSystem.organIds[0]);
     renderDetail(nextOrgan, { markActive: false });
   }
@@ -433,7 +443,7 @@ if (organSelectEl) {
   organSelectEl.addEventListener('change', () => {
     const id = organSelectEl.value;
     if (!id) {
-      if (viewer) viewer.setViewPreset('overview');
+      if (viewer) viewer.clearSelection({ restoreCamera: true });
       else renderDetail(null);
       return;
     }
@@ -479,7 +489,7 @@ sysSelect.addEventListener('change', () => {
 // 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-bio7.glb?v=raw5',
+    modelUrl: ['./models/anatomy-bio7.glb?v=raw4', './models/anatomy-bronchi-clean.glb?v=raw6'],
     onSelect: (organId) => renderDetail(organId),
     onNeedResetState: () => applyState(currentSystem.states[0].id, { skipCamera: true, syncDetail: false }),
     onProgress: (pct) => {
