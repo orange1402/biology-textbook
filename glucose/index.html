@@ -167,6 +167,154 @@
       color: #03699e;
       text-decoration: underline;
     }
+    .s1-pred-box {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .s1-pred-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .s1-pred-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .s1-pred-btn:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .s1-pred-btn[aria-pressed="true"] {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #03699e;
+    }
+    @media (max-width: 640px) {
+      .s1-pred-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .organ-card {
+      background: #ffffff;
+      border: 1px solid #dce5ef;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .organ-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .organ-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .organ-pill:hover {
+      border-color: #0284c7;
+      color: #03699e;
+    }
+    .organ-pill[aria-pressed="true"] {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .organ-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 10px;
+    }
+    .organ-node {
+      transition: opacity 0.25s, filter 0.25s;
+    }
+    .organ-flow {
+      transition: opacity 0.25s, stroke-width 0.25s;
+    }
+    .unit-summary {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .loop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .loop-step {
+      background: #ffffff;
+      border: 1px solid #dce5ef;
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .loop-step .loop-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #03699e;
+      background: #e0f2fe;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    @media (max-width: 720px) {
+      .loop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 440px) {
+      .loop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .next-unit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #dce5ef;
+    }
+    .next-unit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: #047857;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .next-unit-btn:hover {
+      background: #065f46;
+    }
     [hidden]{display:none!important}button:disabled{opacity:.55;cursor:wait}
     #reusePanel,#reuseStatus,#sec5{scroll-margin-top:7rem}
     #reusePanel{border-left:4px solid #036b9f}
@@ -313,16 +461,28 @@
 
       <!-- 互動 1：基本進出量模擬器 -->
       <div class="mt-6 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-sm font-bold text-slate-800">互動模擬 1｜基本進出量模型</h3>
           <div class="flex items-center gap-2">
-            <button id="s1ToggleBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
-              暫停
+            <button id="s1ToggleBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition shadow-sm">
+              開始模擬
             </button>
             <button id="s1ResetBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
               重設
             </button>
           </div>
+        </div>
+
+        <div id="s1PredBox" class="s1-pred-box">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">
+            先預測：維持「進食進入量 = 0」、細胞持續消耗（移出量 = 3），按下開始後血糖會怎麼變？
+          </p>
+          <div class="s1-pred-grid" role="group" aria-label="基本進出量模擬前預測">
+            <button type="button" class="s1-pred-btn" data-s1pred="up" aria-pressed="false">A. 持續上升</button>
+            <button type="button" class="s1-pred-btn" data-s1pred="flat" aria-pressed="false">B. 維持在正常範圍不動</button>
+            <button type="button" class="s1-pred-btn" data-s1pred="down" aria-pressed="false">C. 一路下降到過低</button>
+          </div>
+          <p id="s1PredNote" class="text-xs text-sky-700 font-medium mt-2 hidden" role="status"></p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-4">
@@ -548,6 +708,90 @@
 
         <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
           <canvas id="canvas3" height="220" role="img" aria-label="日常血糖條件規則模擬曲線圖"></canvas>
+        </div>
+
+        <!-- 器官連動構造圖（同步 3A 與 3B） -->
+        <div id="glucoseOrganCard" class="organ-card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-800">體內構造連動示意圖｜觀察哪些器官正在啟動</h4>
+            <div id="glucoseOrganPills" class="organ-pills" role="group" aria-label="切換生理調節狀態">
+              <button type="button" class="organ-pill" data-state="idle" aria-pressed="true">待命</button>
+              <button type="button" class="organ-pill" data-state="high" aria-pressed="false">血糖偏高</button>
+              <button type="button" class="organ-pill" data-state="low" aria-pressed="false">血糖偏低</button>
+              <button type="button" class="organ-pill" data-state="emergency" aria-pressed="false">緊急狀況</button>
+            </div>
+          </div>
+          <svg id="glucoseOrganSvg" class="organ-svg" viewBox="0 0 680 245" role="img" aria-label="腦部、腎上腺、血管、胰臟胰島、肝臟與肌肉的血糖調節連動構造圖">
+            <defs>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#0284c7" />
+              </marker>
+              <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#d97706" />
+              </marker>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#dc2626" />
+              </marker>
+              <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#cbd5e1" />
+              </marker>
+            </defs>
+            <!-- 中央血液循環帶 -->
+            <rect id="orgBlood" x="242" y="16" width="150" height="214" rx="18" fill="#fef2f2" stroke="#fca5a5" stroke-width="2" />
+            <text x="317" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">血液（循環系統）</text>
+            <text id="orgBloodStatus" x="317" y="61" text-anchor="middle" font-size="11.5" fill="#7f1d1d">血糖：正常範圍</text>
+            <!-- 腦部 -->
+            <g id="orgBrain" class="organ-node">
+              <rect x="18" y="18" width="158" height="58" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="97" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">腦部</text>
+              <text x="97" y="61" text-anchor="middle" font-size="11" fill="#64748b">察覺緊張或危險</text>
+            </g>
+            <!-- 腎上腺 -->
+            <g id="orgAdrenal" class="organ-node">
+              <rect x="18" y="102" width="158" height="58" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="97" y="126" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">腎上腺</text>
+              <text x="97" y="145" text-anchor="middle" font-size="11" fill="#64748b">分泌腎上腺素</text>
+            </g>
+            <!-- 胰臟（胰島） -->
+            <g id="orgPancreas" class="organ-node">
+              <rect x="18" y="176" width="158" height="54" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="97" y="199" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">胰臟（胰島）</text>
+              <text id="orgPancreasSub" x="97" y="218" text-anchor="middle" font-size="11" fill="#64748b">偵測血糖濃度</text>
+            </g>
+            <!-- 肝臟 -->
+            <g id="orgLiver" class="organ-node">
+              <rect x="468" y="24" width="194" height="84" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="565" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">肝臟（肝醣倉庫）</text>
+              <text id="orgLiverSub" x="565" y="76" text-anchor="middle" font-size="11.5" fill="#64748b">血糖 ↔ 肝醣 互相轉換</text>
+            </g>
+            <!-- 肌肉與全身細胞 -->
+            <g id="orgMuscle" class="organ-node">
+              <rect x="468" y="138" width="194" height="84" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="565" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">肌肉與全身細胞</text>
+              <text id="orgMuscleSub" x="565" y="190" text-anchor="middle" font-size="11.5" fill="#64748b">呼吸作用消耗／儲存肝醣</text>
+            </g>
+            <!-- 路徑箭頭 -->
+            <path id="flowBrainAdrenal" class="organ-flow" d="M97 76 L97 98" stroke="#cbd5e1" stroke-width="2.2" fill="none" marker-end="url(#arrMuted)" />
+            <path id="flowAdrenalBlood" class="organ-flow" d="M176 131 L238 131" stroke="#cbd5e1" stroke-width="2.2" fill="none" marker-end="url(#arrMuted)" />
+            <path id="flowPancreasBlood" class="organ-flow" d="M176 203 L238 203" stroke="#cbd5e1" stroke-width="2.2" fill="none" marker-end="url(#arrMuted)" />
+            <!-- 血液 -> 肝臟 (儲存) -->
+            <path id="flowStoreLiver" class="organ-flow" d="M392 52 L464 52" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
+            <text id="lblStoreLiver" x="428" y="45" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">存成肝醣</text>
+            <!-- 肝臟 -> 血液 (釋出) -->
+            <path id="flowReleaseLiver" class="organ-flow" d="M464 84 L396 84" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
+            <text id="lblReleaseLiver" x="430" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">釋出血糖</text>
+            <!-- 血液 -> 肌肉細胞 (利用) -->
+            <path id="flowUseMuscle" class="organ-flow" d="M392 180 L464 180" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
+            <text id="lblUseMuscle" x="428" y="172" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">細胞利用</text>
+            <!-- 中央激素徽章 -->
+            <g id="orgHormoneBadge" opacity="0">
+              <rect id="orgHormoneBg" x="257" y="114" width="120" height="32" rx="16" fill="#0284c7" />
+              <text id="orgHormoneTxt" x="317" y="135" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">胰島素</text>
+            </g>
+          </svg>
+          <p id="glucoseOrganCaption" class="text-xs text-slate-600 mt-2 leading-relaxed" aria-live="polite">
+            設定上方規則並點擊「進行模擬」，或直接切換上方狀態按鈕，觀察體內對應器官與箭頭流向。
+          </p>
         </div>
 
         <!-- 3B：突發緊急狀況（獨立互動圖表，無「模擬緊急狀況」按鈕） -->
@@ -853,6 +1097,37 @@
         <h2 class="text-lg sm:text-2xl font-bold text-slate-900">整理你的發現與下一個問題</h2>
       </div>
 
+      <!-- 單元重點整理與通用恆定迴路 -->
+      <div id="unitSummaryCard" class="unit-summary space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">本單元重點整理｜血糖恆定的共同調節架構</h3>
+          <span class="text-xs font-semibold text-sky-700 bg-white px-2.5 py-0.5 rounded-full border border-sky-200">考前速覽</span>
+        </div>
+        <div class="loop-grid" role="list" aria-label="血糖恆定四步驟調節迴路">
+          <div class="loop-step" role="listitem">
+            <span class="loop-tag">1 狀態偏離</span>
+            <p class="text-slate-700">進食吸收使血糖偏高，或未進食持續消耗使血糖偏低。</p>
+          </div>
+          <div class="loop-step" role="listitem">
+            <span class="loop-tag">2 偵測構造</span>
+            <p class="text-slate-700"><strong>胰臟（胰島）</strong>直接偵測血糖；突發危險由<strong>腦部</strong>察覺。</p>
+          </div>
+          <div class="loop-step" role="listitem">
+            <span class="loop-tag">3 調節進出量</span>
+            <p class="text-slate-700"><strong>胰島素</strong>促血糖→肝醣與利用；<strong>升糖素／腎上腺素</strong>促肝醣→血糖。</p>
+          </div>
+          <div class="loop-step" role="listitem">
+            <span class="loop-tag">4 動態平衡</span>
+            <p class="text-slate-700">不斷反向微調，使血糖在正常範圍內微幅波動而非靜止不動。</p>
+          </div>
+        </div>
+        <ul class="text-xs sm:text-sm text-slate-700 list-disc pl-5 space-y-1">
+          <li>血糖濃度取決於<strong>進入血液的量</strong>與<strong>移出血液的量</strong>之差。</li>
+          <li><strong>肝臟與肌肉中的肝醣</strong>是緩衝倉庫，讓睡眠 8 小時未進食時血糖也不會歸零。</li>
+          <li>緊急狀況時，腦部透過神經促使腎上腺分泌<strong>腎上腺素</strong>，快速補充肌肉所需葡萄糖。</li>
+        </ul>
+      </div>
+
       <!-- 1. 想法修正檢核 -->
       <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-3">
         <h3 class="text-sm font-bold text-slate-900">1. 想法修正檢核（可複選）</h3>
@@ -956,6 +1231,16 @@
 
         <p class="text-sm text-slate-600">只儲存已提交的題組。請勿在文字中填寫姓名、信箱等個人資料。</p>
         <div id="saveResultBox" class="hidden rounded-xl bg-white border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1"></div>
+      </div>
+
+      <div class="next-unit-bar">
+        <div class="text-xs sm:text-sm text-slate-700">
+          <strong class="text-slate-900">學完血糖的恆定了嗎？</strong> 用同一套進出量與調節模型，接著挑戰體溫！
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="../index.html#constellation" class="text-xs sm:text-sm font-semibold text-sky-700 underline">在星空圖比較兩單元</a>
+          <a href="../temperature/" class="next-unit-btn">前往下一單元：體溫的恆定 →</a>
+        </div>
       </div>
     </section>
 
@@ -1127,10 +1412,12 @@
       }
 
       // =====================================================================
-      // 區塊一：基本進出量模擬器 (Canvas 1)
+      // 區塊一：基本進出量模擬器 (Canvas 1) — 先預測、再播放
       // =====================================================================
       const s1State = {
-        running: true,
+        running: false,
+        started: false,
+        prediction: null,
         inRate: 0,
         outRate: 3,
         level: 95,
@@ -1141,6 +1428,32 @@
 
       const s1InSlider = document.getElementById('s1InSlider');
       const s1OutSlider = document.getElementById('s1OutSlider');
+      const s1ToggleBtn = document.getElementById('s1ToggleBtn');
+      const s1PredBtns = Array.from(document.querySelectorAll('[data-s1pred]'));
+      const s1PredNote = document.getElementById('s1PredNote');
+
+      s1PredBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          s1State.prediction = btn.dataset.s1pred;
+          s1PredBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          if (s1PredNote) {
+            s1PredNote.textContent = s1State.started
+              ? '已更新你的預測，繼續觀察曲線變化！'
+              : '已記錄你的預測！按下「開始模擬」觀察血糖曲線實際怎麼走。';
+            s1PredNote.classList.remove('hidden');
+          }
+        });
+      });
+
+      function updateS1ToggleStyle() {
+        if (!s1State.started) {
+          s1ToggleBtn.textContent = '開始模擬';
+          s1ToggleBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition shadow-sm';
+        } else {
+          s1ToggleBtn.textContent = s1State.running ? '暫停' : '繼續';
+          s1ToggleBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+        }
+      }
 
       function revealS1Unlock() {
         if (!s1State.unlockedNext) {
@@ -1186,9 +1499,10 @@
         s1State.outRate = Number(e.target.value);
         updateS1Metrics();
       });
-      document.getElementById('s1ToggleBtn').addEventListener('click', (e) => {
+      s1ToggleBtn.addEventListener('click', () => {
+        s1State.started = true;
         s1State.running = !s1State.running;
-        e.target.textContent = s1State.running ? '暫停' : '繼續';
+        updateS1ToggleStyle();
       });
       document.getElementById('s1ResetBtn').addEventListener('click', () => {
         s1State.inRate = 0;
@@ -1197,8 +1511,10 @@
         s1OutSlider.value = 3;
         s1State.level = 95;
         s1State.history = Array(120).fill(95);
-        s1State.running = true;
-        document.getElementById('s1ToggleBtn').textContent = '暫停';
+        s1State.elapsedFrames = 0;
+        s1State.running = false;
+        s1State.started = false;
+        updateS1ToggleStyle();
         updateS1Metrics();
         drawCanvas1();
       });
@@ -1441,10 +1757,122 @@
       });
 
       // =====================================================================
-      // 區塊三：自動調節規則 (3A) 與突發緊急狀況 (3B)
+      // 區塊三：自動調節規則 (3A)、器官連動構造圖與突發緊急狀況 (3B)
       // =====================================================================
       const s3State = { series: [], mode: 'idle', animProgress: 0 };
       const s3bState = { series: [], mode: 'emerg_fail', animProgress: 0 };
+      const organPills = Array.from(document.querySelectorAll('#glucoseOrganPills .organ-pill'));
+
+      function setGlucoseOrganState(state) {
+        organPills.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.state === state)));
+        const setBox = (id, fill, stroke, op = '1') => {
+          const g = document.getElementById(id);
+          if (!g) return;
+          g.style.opacity = op;
+          const rect = g.querySelector('rect');
+          if (rect) { rect.setAttribute('fill', fill); rect.setAttribute('stroke', stroke); }
+        };
+        const setFlow = (id, stroke, width, marker, op = '1') => {
+          const p = document.getElementById(id);
+          if (!p) return;
+          p.setAttribute('stroke', stroke);
+          p.setAttribute('stroke-width', String(width));
+          p.setAttribute('marker-end', `url(#${marker})`);
+          p.style.opacity = op;
+        };
+        const setLbl = (id, fill) => {
+          const t = document.getElementById(id);
+          if (t) t.setAttribute('fill', fill);
+        };
+
+        // Reset neutral
+        setBox('orgBrain', '#f8fafc', '#cbd5e1', '0.7');
+        setBox('orgAdrenal', '#f8fafc', '#cbd5e1', '0.7');
+        setBox('orgPancreas', '#f8fafc', '#cbd5e1', '0.85');
+        setBox('orgLiver', '#f8fafc', '#cbd5e1', '0.85');
+        setBox('orgMuscle', '#f8fafc', '#cbd5e1', '0.85');
+        setFlow('flowBrainAdrenal', '#cbd5e1', 2, 'arrMuted', '0.4');
+        setFlow('flowAdrenalBlood', '#cbd5e1', 2, 'arrMuted', '0.4');
+        setFlow('flowPancreasBlood', '#cbd5e1', 2, 'arrMuted', '0.5');
+        setFlow('flowStoreLiver', '#cbd5e1', 2, 'arrMuted', '0.4');
+        setFlow('flowReleaseLiver', '#cbd5e1', 2, 'arrMuted', '0.4');
+        setFlow('flowUseMuscle', '#cbd5e1', 2, 'arrMuted', '0.4');
+        setLbl('lblStoreLiver', '#94a3b8');
+        setLbl('lblReleaseLiver', '#94a3b8');
+        setLbl('lblUseMuscle', '#94a3b8');
+        const badge = document.getElementById('orgHormoneBadge');
+        const badgeBg = document.getElementById('orgHormoneBg');
+        const badgeTxt = document.getElementById('orgHormoneTxt');
+        const bloodStatus = document.getElementById('orgBloodStatus');
+        const caption = document.getElementById('glucoseOrganCaption');
+        const pancreasSub = document.getElementById('orgPancreasSub');
+        const liverSub = document.getElementById('orgLiverSub');
+        const muscleSub = document.getElementById('orgMuscleSub');
+
+        if (state === 'high') {
+          setBox('orgPancreas', '#e0f2fe', '#0284c7', '1');
+          setBox('orgLiver', '#e0f2fe', '#0284c7', '1');
+          setBox('orgMuscle', '#e0f2fe', '#0284c7', '1');
+          setFlow('flowPancreasBlood', '#0284c7', 3.4, 'arrBlue', '1');
+          setFlow('flowStoreLiver', '#0284c7', 3.6, 'arrBlue', '1');
+          setFlow('flowUseMuscle', '#0284c7', 3.4, 'arrBlue', '1');
+          setLbl('lblStoreLiver', '#03699e');
+          setLbl('lblUseMuscle', '#03699e');
+          badge.setAttribute('opacity', '1');
+          badgeBg.setAttribute('fill', '#0284c7');
+          badgeTxt.textContent = '胰島素 ↑';
+          bloodStatus.textContent = '血糖偏高 → 移出血液';
+          pancreasSub.textContent = '分泌胰島素';
+          liverSub.textContent = '血糖轉變成肝醣儲存';
+          muscleSub.textContent = '加速吸收利用葡萄糖';
+          caption.textContent = '飯後血糖偏高：胰臟（胰島）分泌胰島素，促使肝臟與肌肉將多餘血糖轉變成肝醣，並加速細胞利用，讓血糖降回正常範圍。';
+        } else if (state === 'low') {
+          setBox('orgPancreas', '#ffedd5', '#d97706', '1');
+          setBox('orgLiver', '#ffedd5', '#d97706', '1');
+          setBox('orgMuscle', '#f8fafc', '#cbd5e1', '0.85');
+          setFlow('flowPancreasBlood', '#d97706', 3.4, 'arrOrange', '1');
+          setFlow('flowReleaseLiver', '#d97706', 3.6, 'arrOrange', '1');
+          setLbl('lblReleaseLiver', '#b45309');
+          badge.setAttribute('opacity', '1');
+          badgeBg.setAttribute('fill', '#d97706');
+          badgeTxt.textContent = '升糖素 ↑';
+          bloodStatus.textContent = '血糖偏低 → 補充進入';
+          pancreasSub.textContent = '分泌升糖素';
+          liverSub.textContent = '肝醣轉變成血糖釋出';
+          muscleSub.textContent = '持續消耗血糖維生';
+          caption.textContent = '未進食血糖偏低：胰臟（胰島）分泌升糖素，促使肝臟將儲存的肝醣轉變成血糖釋放進血液，讓血糖回升至正常範圍。';
+        } else if (state === 'emergency') {
+          setBox('orgBrain', '#fee2e2', '#dc2626', '1');
+          setBox('orgAdrenal', '#fee2e2', '#dc2626', '1');
+          setBox('orgLiver', '#ffedd5', '#dc2626', '1');
+          setBox('orgMuscle', '#ffedd5', '#dc2626', '1');
+          setFlow('flowBrainAdrenal', '#dc2626', 3.4, 'arrRed', '1');
+          setFlow('flowAdrenalBlood', '#dc2626', 3.4, 'arrRed', '1');
+          setFlow('flowReleaseLiver', '#dc2626', 3.8, 'arrRed', '1');
+          setFlow('flowUseMuscle', '#dc2626', 3.8, 'arrRed', '1');
+          setLbl('lblReleaseLiver', '#b91c1c');
+          setLbl('lblUseMuscle', '#b91c1c');
+          badge.setAttribute('opacity', '1');
+          badgeBg.setAttribute('fill', '#dc2626');
+          badgeTxt.textContent = '腎上腺素 ↑';
+          bloodStatus.textContent = '緊急供應大量血糖';
+          pancreasSub.textContent = '日常調節來不及';
+          liverSub.textContent = '肝醣快速大量轉血糖';
+          muscleSub.textContent = '即時獲得大量能量';
+          caption.textContent = '突發緊急狀況：腦部透過神經促使腎上腺分泌腎上腺素，讓肝醣在短時間內大量轉變成血糖，經血液緊急供應肌肉能量。';
+        } else {
+          badge.setAttribute('opacity', '0');
+          bloodStatus.textContent = '血糖：正常範圍';
+          pancreasSub.textContent = '偵測血糖濃度';
+          liverSub.textContent = '血糖 ↔ 肝醣 互相轉換';
+          muscleSub.textContent = '呼吸作用消耗／儲存肝醣';
+          caption.textContent = '設定上方規則並點擊「進行模擬」，或直接切換上方狀態按鈕，觀察體內對應器官與箭頭流向。';
+        }
+      }
+
+      organPills.forEach(btn => {
+        btn.addEventListener('click', () => setGlucoseOrganState(btn.dataset.state));
+      });
 
       function evaluateS3Rules() {
         const c1 = document.getElementById('r1Cond').value;
@@ -1506,6 +1934,7 @@
           fb.className = 'text-sm font-medium text-sciGreen leading-relaxed';
           fb.textContent = '緊急狀況調節啟動：腦部促使腎上腺分泌腎上腺素，使肝醣快速轉變成血糖，血糖迅速上升供應肌肉能量，隨後回復正常範圍。';
           document.getElementById('s3PostContent').classList.remove('hidden');
+          if (animateCurve) setGlucoseOrganState('emergency');
         } else {
           s3bState.mode = 'emerg_fail';
           fb.className = 'text-sm font-medium text-sciOrange leading-relaxed';
@@ -1549,9 +1978,11 @@
           }
 
           document.getElementById('s3StageB').classList.remove('hidden');
+          setGlucoseOrganState('high');
           setTimeout(() => updateS3Emergency(false), 30);
         } else {
           s3State.mode = 'normal_fail';
+          setGlucoseOrganState('idle');
           fb.className = 'text-sm font-medium text-sciRed';
           if (!hasHighStore && !hasLowRelease) {
             fb.textContent = '模擬失控：進食與未進食時段皆無法拉回正常範圍，請檢查規則方向。';
@@ -1862,8 +2293,13 @@
           fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
           fb.innerHTML = '<strong class="text-sciGreen">判斷正確。</strong> 乙在進食後血糖大幅上升，代表小腸吸收（進入量）正常；但後續 3 小時仍降不下來，表示「移出血液」的路徑受阻（胰島素分泌不足或作用失效，無法有效促使血糖轉變成肝醣與細胞利用）。';
         } else {
+          const diagQ1 = {
+            A: '<strong class="text-sciRed">再核對 0→1 小時的曲線。</strong> 乙在進食後 1 小時血糖從 115 大幅上升到 205，代表小腸其實有正常吸收葡萄糖進入血液。異常之處是飯後 1～4 小時降不下來——是「進入量」還是「移出量」受阻？',
+            C: '<strong class="text-sciRed">檢查看看升糖素的作用方向。</strong> 升糖素的功能是促使「肝醣轉變成血糖」（讓血糖上升）；但乙現在是血糖過高降不下來，缺乏的應是促使血糖移出、降低血糖的機制。',
+            D: '<strong class="text-sciRed">再看一次 2～4 小時的數值。</strong> 如果細胞呼吸作用在 2 小時內就耗盡葡萄糖，乙的曲線應該掉到低點；但乙在 4 小時後仍高達 185，表示葡萄糖並沒有被有效移出血液。'
+          };
           fb.className = 'text-sm p-3.5 rounded-xl border bg-red-50 border-red-200 text-slate-800';
-          fb.innerHTML = '<strong class="text-sciRed">再對照進出量模型。</strong> 乙在進食後血糖確實有上升（進入量正常），異常處在於上升後無法降回正常範圍，代表將血糖移出血液的調節機制（胰島素作用）不足。';
+          fb.innerHTML = diagQ1[sel.value] || '<strong class="text-sciRed">再對照進出量模型。</strong> 乙在進食後血糖確實有上升，異常在於無法降回正常範圍。';
         }
         checkUnlockSection6();
       });
@@ -1891,8 +2327,23 @@
           fb.className = 'text-sm p-3.5 rounded-xl border bg-green-50 border-green-200 text-slate-800';
           fb.innerHTML = '<strong class="text-sciGreen">推論正確。</strong> 沒有進食（外部進入量為 0），需靠「肝醣轉變成血糖」補充。中午未進食偏低血糖促使胰島分泌<strong>升糖素</strong>；上台演講緊張經由腦部促使腎上腺分泌<strong>腎上腺素</strong>，兩者共同促使血糖上升。';
         } else {
+          const hints = [];
+          if (!okA) {
+            hints.push('<strong>第 1 小題提示：</strong>中午沒進食，外部進入量為 0；若再把血糖轉變成肝醣（移出血液），血糖會掉得更低。需要哪個方向才能補充血糖？');
+          }
+          if (!okB) {
+            if (q2b.includes('insulin')) {
+              hints.push('<strong>第 2 小題提示：</strong>你勾選了「胰島素」——胰島素是血糖偏高時促使血糖減少的激素；但本題未進食又緊張，需要的是讓血糖增加的兩種激素。');
+            } else if (q2b.length === 1 && q2b.includes('glucagon')) {
+              hints.push('<strong>第 2 小題提示：</strong>你找到了未進食時的「升糖素」；別忘了題目還有「突然被點名上台演講、非常緊張」，腦部會額外啟動哪一種緊急激素？');
+            } else if (q2b.length === 1 && q2b.includes('adrenaline')) {
+              hints.push('<strong>第 2 小題提示：</strong>你找到了緊張時的「腎上腺素」；別忘了題目還有「中午沒有進食」，日常血糖偏低時胰島還會分泌哪一種激素？');
+            } else {
+              hints.push('<strong>第 2 小題提示：</strong>請依情境選出對應「未進食（日常低血糖）」與「突然緊張（緊急狀況）」的 2 種激素。');
+            }
+          }
           fb.className = 'text-sm p-3.5 rounded-xl border bg-red-50 border-red-200 text-slate-800';
-          fb.innerHTML = '<strong class="text-sciRed">再檢視情境條件。</strong> (1) 中午未進食 → 觸發日常低血糖調節（<strong>升糖素</strong>）；(2) 突然緊張 → 觸發緊急調節（<strong>腎上腺素</strong>）。兩者皆促使「肝醣轉變成血糖」。';
+          fb.innerHTML = hints.join('<br />');
         }
         checkUnlockSection6();
       });
@@ -2081,7 +2532,11 @@
         }
 
         if (s3State.series.length > 0 && s3State.animProgress < s3State.series.length) {
+          const prevProg = s3State.animProgress;
           s3State.animProgress += 2.2;
+          if (s3State.mode === 'normal_ok' && prevProg < 48 && s3State.animProgress >= 48) {
+            setGlucoseOrganState('low');
+          }
           drawCanvas3();
         }
 
