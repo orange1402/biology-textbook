@@ -238,17 +238,158 @@
       border-color: #0284c7;
       color: #ffffff;
     }
-    .organ-svg {
-      display: block;
-      width: 100%;
-      height: auto;
+    .vflow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
       margin-top: 10px;
     }
-    .organ-node {
-      transition: opacity 0.25s, filter 0.25s;
+    .vflow-tier {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
     }
-    .organ-flow {
-      transition: opacity 0.25s, stroke-width 0.25s;
+    .vflow-tier.single-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .vflow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .vflow-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 11px;
+      text-align: center;
+      transition: background-color 0.2s, border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .vflow-box .vb-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+    .vflow-box .vb-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .vflow-box.is-blue { background: #e0f2fe; border-color: #0284c7; }
+    .vflow-box.is-blue .vb-sub { color: #03699e; font-weight: 600; }
+    .vflow-box.is-orange { background: #ffedd5; border-color: #d97706; }
+    .vflow-box.is-orange .vb-sub { color: #b45309; font-weight: 600; }
+    .vflow-box.is-red { background: #fee2e2; border-color: #dc2626; }
+    .vflow-box.is-red .vb-sub { color: #b91c1c; font-weight: 600; }
+    .vflow-box.is-dim { opacity: 0.45; }
+    .vflow-blood {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+    .vflow-blood.is-blue { border-color: #0284c7; background: #f0f9ff; }
+    .vflow-blood.is-orange { border-color: #d97706; background: #fffbeb; }
+    .vflow-blood.is-red { border-color: #dc2626; background: #fef2f2; }
+    .vflow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .vflow-msg-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      gap: 2px;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: color 0.2s, opacity 0.2s;
+    }
+    .vflow-msg-arrow.is-blue { color: #03699e; }
+    .vflow-msg-arrow.is-orange { color: #b45309; }
+    .vflow-msg-arrow.is-red { color: #b91c1c; }
+    .vflow-msg-arrow.is-dim { opacity: 0.38; }
+    .vflow-matter-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .vflow-matter-cell {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .vflow-arrow-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+      padding: 4px 2px;
+      border-radius: 10px;
+      transition: background-color 0.2s, opacity 0.2s, transform 0.2s;
+    }
+    .vflow-arrow-item.is-dim { opacity: 0.36; }
+    .vflow-arrow-item.is-blue { background: #f0f9ff; }
+    .vflow-arrow-item.is-orange { background: #fff7ed; }
+    .vflow-arrow-item.is-red { background: #fef2f2; }
+    .vflow-delta {
+      display: inline-block;
+      max-width: 100%;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      background: #f1f5f9;
+      color: #64748b;
+      white-space: normal;
+    }
+    @media (max-width: 520px) {
+      .vflow-matter-cell { gap: 4px; }
+      .vflow-matter-row, .vflow-tier { gap: 8px; }
+    }
+    .vflow-arrow-item.is-blue .vflow-delta { background: #0284c7; color: #ffffff; }
+    .vflow-arrow-item.is-orange .vflow-delta { background: #d97706; color: #ffffff; }
+    .vflow-arrow-item.is-red .vflow-delta { background: #dc2626; color: #ffffff; }
+    .vflow-act {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .vflow-arrow-item.is-blue .vflow-act { color: #03699e; }
+    .vflow-arrow-item.is-orange .vflow-act { color: #b45309; }
+    .vflow-arrow-item.is-red .vflow-act { color: #b91c1c; }
+    .vflow-arrow-svg {
+      display: block;
+      width: 28px;
+      height: 36px;
+      overflow: visible;
     }
     .unit-summary {
       background: #f8fafc;
@@ -811,75 +952,112 @@
             </div>
           </div>
           <div class="organ-legend">
-            <span><i></i>葡萄糖移動（物質流）</span>
-            <span><i class="dashed"></i>調節訊息傳遞（神經／激素）</span>
+            <span><i></i>葡萄糖移動（實線，粗細表示增減強度）</span>
+            <span><i class="dashed"></i>調節訊息傳遞（虛線，神經／激素）</span>
           </div>
-          <svg id="glucoseOrganSvg" class="organ-svg" viewBox="0 0 680 245" role="img" aria-label="血液、肝臟、肌肉與調節構造的血糖調節示意圖">
-            <defs>
-              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 1 L10 5 L0 9 Z" fill="#0284c7" />
-              </marker>
-              <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 1 L10 5 L0 9 Z" fill="#d97706" />
-              </marker>
-              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 1 L10 5 L0 9 Z" fill="#dc2626" />
-              </marker>
-              <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 1 L10 5 L0 9 Z" fill="#cbd5e1" />
-              </marker>
-            </defs>
-            <!-- 中央血液循環帶 -->
-            <rect id="orgBlood" x="242" y="16" width="150" height="214" rx="18" fill="#fef2f2" stroke="#fca5a5" stroke-width="2" />
-            <text x="317" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">血液（循環系統）</text>
-            <text id="orgBloodStatus" x="317" y="61" text-anchor="middle" font-size="11.5" fill="#7f1d1d">血糖：正常範圍</text>
-            <!-- 腦部（3B 解鎖前隱藏） -->
-            <g id="orgBrain" class="organ-node" opacity="0">
-              <rect x="18" y="18" width="158" height="58" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <text x="97" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">腦部</text>
-              <text x="97" y="61" text-anchor="middle" font-size="11" fill="#64748b">察覺緊張或危險</text>
-            </g>
-            <!-- 腎上腺（3B 解鎖前隱藏） -->
-            <g id="orgAdrenal" class="organ-node" opacity="0">
-              <rect x="18" y="102" width="158" height="58" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <text x="97" y="126" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">腎上腺</text>
-              <text x="97" y="145" text-anchor="middle" font-size="11" fill="#64748b">分泌腎上腺素</text>
-            </g>
-            <!-- 胰臟（3A 成功後顯示） -->
-            <g id="orgPancreas" class="organ-node" opacity="0">
-              <rect x="18" y="176" width="158" height="54" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <text x="97" y="199" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">胰臟（胰島）</text>
-              <text id="orgPancreasSub" x="97" y="218" text-anchor="middle" font-size="11" fill="#64748b">偵測血糖濃度</text>
-            </g>
-            <!-- 肝臟 -->
-            <g id="orgLiver" class="organ-node">
-              <rect x="468" y="24" width="194" height="84" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <text x="565" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">肝臟</text>
-              <text id="orgLiverSub" x="565" y="76" text-anchor="middle" font-size="11.5" fill="#64748b">儲存肝醣，亦可釋出補血糖</text>
-            </g>
-            <!-- 肌肉與全身細胞 -->
-            <g id="orgMuscle" class="organ-node">
-              <rect x="468" y="138" width="194" height="84" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-              <text x="565" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">肌肉與全身細胞</text>
-              <text id="orgMuscleSub" x="565" y="190" text-anchor="middle" font-size="11.5" fill="#64748b">利用葡萄糖；肌肉肝醣自用</text>
-            </g>
-            <!-- 虛線：調節訊息傳遞（神經／激素） -->
-            <path id="flowBrainAdrenal" class="organ-flow" d="M97 76 L97 98" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity="0" marker-end="url(#arrMuted)" />
-            <path id="flowAdrenalBlood" class="organ-flow" d="M176 131 L238 131" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity="0" marker-end="url(#arrMuted)" />
-            <path id="flowPancreasBlood" class="organ-flow" d="M176 203 L238 203" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity="0" marker-end="url(#arrMuted)" />
-            <!-- 實線：葡萄糖移動（物質流） -->
-            <path id="flowStoreLiver" class="organ-flow" d="M392 52 L464 52" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
-            <text id="lblStoreLiver" x="428" y="45" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">存成肝醣</text>
-            <path id="flowReleaseLiver" class="organ-flow" d="M464 84 L396 84" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
-            <text id="lblReleaseLiver" x="430" y="100" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">釋出血糖</text>
-            <path id="flowUseMuscle" class="organ-flow" d="M392 180 L464 180" stroke="#cbd5e1" stroke-width="2.4" fill="none" marker-end="url(#arrMuted)" />
-            <text id="lblUseMuscle" x="428" y="172" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94a3b8">利用／自存</text>
-            <!-- 中央激素徽章 -->
-            <g id="orgHormoneBadge" opacity="0">
-              <rect id="orgHormoneBg" x="257" y="114" width="120" height="32" rx="16" fill="#0284c7" />
-              <text id="orgHormoneTxt" x="317" y="135" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">胰島素</text>
-            </g>
-          </svg>
+
+          <!-- 全裝置統一縱向三層流程圖（上：偵測分泌 → 中：血液 → 下：肝臟／肌肉） -->
+          <div id="glucoseOrganDiagram" class="vflow" role="region" aria-label="血液、肝臟、肌肉與調節構造的血糖調節縱向示意圖">
+            <!-- 第一層：偵測與調節構造（3A 解鎖胰臟；3B 解鎖腦部與腎上腺） -->
+            <div id="vTierTop" class="vflow-tier single-col hidden">
+              <div id="vColDaily" class="vflow-col">
+                <div id="orgPancreas" class="vflow-box">
+                  <div class="vb-title">胰臟（胰島）</div>
+                  <div id="orgPancreasSub" class="vb-sub">偵測血糖濃度</div>
+                </div>
+                <div id="vMsgPancreas" class="vflow-msg-arrow">
+                  <svg width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+                    <line x1="10" y1="2" x2="10" y2="21" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3" />
+                    <path d="M5 18 L10 26 L15 18 Z" fill="currentColor" />
+                  </svg>
+                  <span id="vMsgPancreasTxt">激素訊息</span>
+                </div>
+              </div>
+
+              <div id="vColEmergency" class="vflow-col hidden">
+                <div id="orgBrain" class="vflow-box">
+                  <div class="vb-title">腦部</div>
+                  <div class="vb-sub">察覺緊張或危險</div>
+                </div>
+                <div id="vMsgBrain" class="vflow-msg-arrow" style="padding:2px 0">
+                  <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true">
+                    <line x1="10" y1="1" x2="10" y2="15" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 3" />
+                    <path d="M5 13 L10 20 L15 13 Z" fill="currentColor" />
+                  </svg>
+                  <span>神經訊息</span>
+                </div>
+                <div id="orgAdrenal" class="vflow-box">
+                  <div class="vb-title">腎上腺</div>
+                  <div id="orgAdrenalSub" class="vb-sub">分泌腎上腺素</div>
+                </div>
+                <div id="vMsgAdrenal" class="vflow-msg-arrow">
+                  <svg width="20" height="28" viewBox="0 0 20 28" aria-hidden="true">
+                    <line x1="10" y1="2" x2="10" y2="21" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3" />
+                    <path d="M5 18 L10 26 L15 18 Z" fill="currentColor" />
+                  </svg>
+                  <span id="vMsgAdrenalTxt">激素訊息</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第二層：血液（循環系統） -->
+            <div id="orgBlood" class="vflow-blood">
+              <div>
+                <div class="text-sm font-bold text-red-900">血液（循環系統）</div>
+                <div id="orgBloodStatus" class="text-xs font-medium text-red-800 mt-0.5">血糖：正常範圍</div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="orgHormoneBadge" class="vflow-badge hidden" style="background:#0284c7">胰島素 ↑</span>
+              </div>
+            </div>
+
+            <!-- 第三層：實線物質流箭頭（呈現血糖增加／減少的方向與強度） -->
+            <div class="vflow-matter-row">
+              <!-- 左：血液 ⇄ 肝臟 -->
+              <div class="vflow-matter-cell">
+                <div id="vFlowStoreLiver" class="vflow-arrow-item">
+                  <span id="vDeltaStore" class="vflow-delta">血糖 −</span>
+                  <svg class="vflow-arrow-svg" viewBox="0 0 28 36" aria-hidden="true">
+                    <line id="vLineStore" x1="14" y1="2" x2="14" y2="26" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round" />
+                    <path id="vHeadStore" d="M6 21 L14 33 L22 21 Z" fill="#cbd5e1" />
+                  </svg>
+                  <span id="lblStoreLiver" class="vflow-act">存成肝醣</span>
+                </div>
+                <div id="vFlowReleaseLiver" class="vflow-arrow-item">
+                  <span id="vDeltaRelease" class="vflow-delta">血糖 ＋</span>
+                  <svg class="vflow-arrow-svg" viewBox="0 0 28 36" aria-hidden="true">
+                    <line id="vLineRelease" x1="14" y1="34" x2="14" y2="10" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round" />
+                    <path id="vHeadRelease" d="M6 15 L14 3 L22 15 Z" fill="#cbd5e1" />
+                    <path id="vHeadRelease2" d="M7 23 L14 13 L21 23" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0" />
+                  </svg>
+                  <span id="lblReleaseLiver" class="vflow-act">釋出葡萄糖</span>
+                </div>
+              </div>
+              <!-- 右：血液 → 肌肉與全身細胞（單向） -->
+              <div class="vflow-matter-cell">
+                <div id="vFlowUseMuscle" class="vflow-arrow-item">
+                  <span id="vDeltaMuscle" class="vflow-delta">血糖 −</span>
+                  <svg class="vflow-arrow-svg" viewBox="0 0 28 36" aria-hidden="true">
+                    <line id="vLineMuscle" x1="14" y1="2" x2="14" y2="26" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round" />
+                    <path id="vHeadMuscle" d="M6 21 L14 33 L22 21 Z" fill="#cbd5e1" />
+                  </svg>
+                  <span id="lblUseMuscle" class="vflow-act">細胞利用／自存</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第四層：執行器官（肝臟 vs. 肌肉與全身細胞） -->
+            <div class="vflow-tier">
+              <div id="orgLiver" class="vflow-box">
+                <div class="vb-title">肝臟</div>
+                <div id="orgLiverSub" class="vb-sub">儲存肝醣，亦可釋出補充血糖</div>
+              </div>
+              <div id="orgMuscle" class="vflow-box">
+                <div class="vb-title">肌肉與全身細胞</div>
+                <div id="orgMuscleSub" class="vb-sub">利用葡萄糖；肌肉肝醣主要供自用</div>
+              </div>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
             <p id="glucoseOrganCaption" class="text-xs text-slate-600 leading-relaxed flex-1 min-w-[200px]" aria-live="polite">
               先設定上方條件規則並點擊「進行模擬」，成功建立規則後將顯示負責偵測與調節的構造。
@@ -2000,12 +2178,20 @@
       const organPills = Array.from(document.querySelectorAll('#glucoseOrganPills .organ-pill'));
       const emergencyPill = organPillsWrap ? organPillsWrap.querySelector('[data-state="emergency"]') : null;
       let organStage = 0; // 0: 基本構造, 2: 日常調節已建立, 3: 緊急調節已啟動
+      let currentOrganState = 'idle';
 
       function unlockOrganStage(stage, anchorEl = null) {
         organStage = Math.max(organStage, stage);
-        if (organStage >= 2 && organPillsWrap) organPillsWrap.classList.remove('hidden');
+        const vTierTop = document.getElementById('vTierTop');
+        const vColEmergency = document.getElementById('vColEmergency');
+        if (organStage >= 2) {
+          if (organPillsWrap) organPillsWrap.classList.remove('hidden');
+          if (vTierTop) vTierTop.classList.remove('hidden');
+        }
         if (organStage >= 3) {
           if (emergencyPill) emergencyPill.classList.remove('hidden');
+          if (vColEmergency) vColEmergency.classList.remove('hidden');
+          if (vTierTop) vTierTop.classList.remove('single-col');
           if (organTitle) organTitle.textContent = '圖 4｜日常與緊急血糖調節示意圖（已加入緊急調節途徑）';
           // 啟動 3B 緊急途徑後，將構造圖移至 3B 下方，並維持原操作元件視窗位置不跳動
           if (organCard && organSlot3B && organCard.parentElement !== organSlot3B) {
@@ -2021,126 +2207,164 @@
             }
           }
         }
+        setGlucoseOrganState(currentOrganState);
       }
 
       function setGlucoseOrganState(state) {
+        currentOrganState = state;
         organPills.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.state === state)));
         const anatomyBtn = document.getElementById('openAnatomy3dBtn');
         if (anatomyBtn) {
           const st = ['idle', 'high', 'low', 'emergency'].includes(state) ? state : 'idle';
           anatomyBtn.href = `../anatomy/?system=glucose&state=${st}`;
         }
-        const setBox = (id, fill, stroke, op = '1') => {
-          const g = document.getElementById(id);
-          if (!g) return;
-          g.style.opacity = op;
-          const rect = g.querySelector('rect');
-          if (rect) { rect.setAttribute('fill', fill); rect.setAttribute('stroke', stroke); }
+
+        const setBoxTone = (id, tone = '') => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('is-blue', 'is-orange', 'is-red', 'is-dim');
+          if (tone) el.classList.add(tone);
         };
-        const setFlow = (id, stroke, width, marker, op = '1') => {
-          const p = document.getElementById(id);
-          if (!p) return;
-          p.setAttribute('stroke', stroke);
-          p.setAttribute('stroke-width', String(width));
-          p.setAttribute('marker-end', `url(#${marker})`);
-          p.style.opacity = op;
+        const setMsgTone = (id, tone = '') => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('is-blue', 'is-orange', 'is-red', 'is-dim');
+          if (tone) el.classList.add(tone);
         };
-        const setLbl = (id, fill) => {
-          const t = document.getElementById(id);
-          if (t) t.setAttribute('fill', fill);
+        const setArrow = (wrapId, lineId, headId, tone, strokeColor, width) => {
+          const wrap = document.getElementById(wrapId);
+          const line = document.getElementById(lineId);
+          const head = document.getElementById(headId);
+          if (wrap) {
+            wrap.classList.remove('is-blue', 'is-orange', 'is-red', 'is-dim');
+            if (tone) wrap.classList.add(tone);
+          }
+          if (line) {
+            line.setAttribute('stroke', strokeColor);
+            line.setAttribute('stroke-width', String(width));
+          }
+          if (head) head.setAttribute('fill', strokeColor);
         };
 
-        const showPancreas = organStage >= 2 || state === 'high' || state === 'low';
-        const showEmergency = organStage >= 3 || state === 'emergency';
-
-        setBox('orgBrain', '#f8fafc', '#cbd5e1', showEmergency ? '0.65' : '0');
-        setBox('orgAdrenal', '#f8fafc', '#cbd5e1', showEmergency ? '0.65' : '0');
-        setBox('orgPancreas', '#f8fafc', '#cbd5e1', showPancreas ? '0.85' : '0');
-        setBox('orgLiver', '#f8fafc', '#cbd5e1', '0.9');
-        setBox('orgMuscle', '#f8fafc', '#cbd5e1', '0.9');
-        setFlow('flowBrainAdrenal', '#cbd5e1', 2, 'arrMuted', showEmergency ? '0.4' : '0');
-        setFlow('flowAdrenalBlood', '#cbd5e1', 2, 'arrMuted', showEmergency ? '0.4' : '0');
-        setFlow('flowPancreasBlood', '#cbd5e1', 2, 'arrMuted', showPancreas ? '0.5' : '0');
-        setFlow('flowStoreLiver', '#cbd5e1', 2, 'arrMuted', '0.45');
-        setFlow('flowReleaseLiver', '#cbd5e1', 2, 'arrMuted', '0.45');
-        setFlow('flowUseMuscle', '#cbd5e1', 2, 'arrMuted', '0.45');
-        setLbl('lblStoreLiver', '#94a3b8');
-        setLbl('lblReleaseLiver', '#94a3b8');
-        setLbl('lblUseMuscle', '#94a3b8');
-        const badge = document.getElementById('orgHormoneBadge');
-        const badgeBg = document.getElementById('orgHormoneBg');
-        const badgeTxt = document.getElementById('orgHormoneTxt');
+        const bloodBox = document.getElementById('orgBlood');
         const bloodStatus = document.getElementById('orgBloodStatus');
+        const badge = document.getElementById('orgHormoneBadge');
         const caption = document.getElementById('glucoseOrganCaption');
         const pancreasSub = document.getElementById('orgPancreasSub');
+        const adrenalSub = document.getElementById('orgAdrenalSub');
         const liverSub = document.getElementById('orgLiverSub');
         const muscleSub = document.getElementById('orgMuscleSub');
+        const msgPanTxt = document.getElementById('vMsgPancreasTxt');
+        const msgAdrTxt = document.getElementById('vMsgAdrenalTxt');
+        const deltaStore = document.getElementById('vDeltaStore');
+        const deltaRelease = document.getElementById('vDeltaRelease');
+        const deltaMuscle = document.getElementById('vDeltaMuscle');
+        const headRelease2 = document.getElementById('vHeadRelease2');
+
+        // 先重置為中性基本狀態
+        bloodBox.classList.remove('is-blue', 'is-orange', 'is-red');
+        ['orgPancreas', 'orgBrain', 'orgAdrenal', 'orgLiver', 'orgMuscle'].forEach(id => setBoxTone(id, ''));
+        ['vMsgPancreas', 'vMsgBrain', 'vMsgAdrenal'].forEach(id => setMsgTone(id, ''));
+        setArrow('vFlowStoreLiver', 'vLineStore', 'vHeadStore', '', '#cbd5e1', 2.4);
+        setArrow('vFlowReleaseLiver', 'vLineRelease', 'vHeadRelease', '', '#cbd5e1', 2.4);
+        setArrow('vFlowUseMuscle', 'vLineMuscle', 'vHeadMuscle', '', '#cbd5e1', 2.4);
+        if (headRelease2) headRelease2.setAttribute('opacity', '0');
+        deltaStore.textContent = '血糖 −';
+        deltaRelease.textContent = '血糖 ＋';
+        deltaMuscle.textContent = '血糖 −';
+        document.getElementById('lblReleaseLiver').textContent = '釋出葡萄糖';
+        msgPanTxt.textContent = '激素訊息';
+        msgAdrTxt.textContent = '激素訊息';
+        adrenalSub.textContent = '分泌腎上腺素';
 
         if (state === 'high') {
-          setBox('orgPancreas', '#e0f2fe', '#0284c7', '1');
-          setBox('orgLiver', '#e0f2fe', '#0284c7', '1');
-          setBox('orgMuscle', '#e0f2fe', '#0284c7', '1');
-          setFlow('flowPancreasBlood', '#0284c7', 3.2, 'arrBlue', '1');
-          setFlow('flowStoreLiver', '#0284c7', 3.6, 'arrBlue', '1');
-          setFlow('flowUseMuscle', '#0284c7', 3.4, 'arrBlue', '1');
-          setLbl('lblStoreLiver', '#03699e');
-          setLbl('lblUseMuscle', '#03699e');
-          badge.setAttribute('opacity', '1');
-          badgeBg.setAttribute('fill', '#0284c7');
-          badgeTxt.textContent = '胰島素 ↑';
-          bloodStatus.textContent = '血糖偏高 → 移出血液';
-          pancreasSub.textContent = '分泌胰島素（訊息）';
+          bloodBox.classList.add('is-blue');
+          setBoxTone('orgPancreas', 'is-blue');
+          setBoxTone('orgBrain', 'is-dim');
+          setBoxTone('orgAdrenal', 'is-dim');
+          setBoxTone('orgLiver', 'is-blue');
+          setBoxTone('orgMuscle', 'is-blue');
+          setMsgTone('vMsgPancreas', 'is-blue');
+          setMsgTone('vMsgBrain', 'is-dim');
+          setMsgTone('vMsgAdrenal', 'is-dim');
+          msgPanTxt.textContent = '胰島素訊號 ↓';
+          setArrow('vFlowStoreLiver', 'vLineStore', 'vHeadStore', 'is-blue', '#0284c7', 5.2);
+          setArrow('vFlowReleaseLiver', 'vLineRelease', 'vHeadRelease', 'is-dim', '#cbd5e1', 1.8);
+          setArrow('vFlowUseMuscle', 'vLineMuscle', 'vHeadMuscle', 'is-blue', '#0284c7', 4.8);
+          deltaStore.textContent = '血糖 ▼';
+          deltaMuscle.textContent = '血糖 ▼';
+          badge.classList.remove('hidden');
+          badge.style.background = '#0284c7';
+          badge.textContent = '胰島素 ↑';
+          bloodStatus.textContent = '血糖偏高 → 葡萄糖移出血液、血糖回降';
+          pancreasSub.textContent = '分泌胰島素（調節訊息）';
           liverSub.textContent = '葡萄糖轉變成肝醣儲存';
-          muscleSub.textContent = '加速利用並自存肌肉肝醣';
-          caption.textContent = '血糖偏高：胰臟（胰島）送出胰島素訊息（虛線），促使肝臟與肌肉儲存肝醣並加速細胞利用（實線），讓血糖回降。';
+          muscleSub.textContent = '加速消耗利用並自存肌肉肝醣';
+          caption.textContent = '血糖偏高：胰臟（胰島）送出胰島素訊息（虛線），促使肝臟與肌肉儲存肝醣並加速細胞利用（粗實線向下），使血糖減少回降。';
         } else if (state === 'low') {
-          setBox('orgPancreas', '#ffedd5', '#d97706', '1');
-          setBox('orgLiver', '#ffedd5', '#d97706', '1');
-          setBox('orgMuscle', '#f8fafc', '#cbd5e1', '0.85');
-          setFlow('flowPancreasBlood', '#d97706', 3.2, 'arrOrange', '1');
-          setFlow('flowReleaseLiver', '#d97706', 3.6, 'arrOrange', '1');
-          setLbl('lblReleaseLiver', '#b45309');
-          badge.setAttribute('opacity', '1');
-          badgeBg.setAttribute('fill', '#d97706');
-          badgeTxt.textContent = '升糖素 ↑';
-          bloodStatus.textContent = '血糖偏低 → 肝臟補充';
-          pancreasSub.textContent = '分泌升糖素（訊息）';
-          liverSub.textContent = '肝醣分解釋出葡萄糖';
-          muscleSub.textContent = '肌肉肝醣供肌肉自用';
-          caption.textContent = '血糖偏低：胰臟（胰島）送出升糖素訊息（虛線），促使肝臟將肝醣分解成葡萄糖釋入血液（實線），讓血糖回升。';
+          bloodBox.classList.add('is-orange');
+          setBoxTone('orgPancreas', 'is-orange');
+          setBoxTone('orgBrain', 'is-dim');
+          setBoxTone('orgAdrenal', 'is-dim');
+          setBoxTone('orgLiver', 'is-orange');
+          setBoxTone('orgMuscle', 'is-dim');
+          setMsgTone('vMsgPancreas', 'is-orange');
+          setMsgTone('vMsgBrain', 'is-dim');
+          setMsgTone('vMsgAdrenal', 'is-dim');
+          msgPanTxt.textContent = '升糖素訊號 ↓';
+          setArrow('vFlowStoreLiver', 'vLineStore', 'vHeadStore', 'is-dim', '#cbd5e1', 1.8);
+          setArrow('vFlowReleaseLiver', 'vLineRelease', 'vHeadRelease', 'is-orange', '#d97706', 5.2);
+          setArrow('vFlowUseMuscle', 'vLineMuscle', 'vHeadMuscle', 'is-dim', '#cbd5e1', 1.8);
+          deltaRelease.textContent = '血糖 ▲';
+          badge.classList.remove('hidden');
+          badge.style.background = '#d97706';
+          badge.textContent = '升糖素 ↑';
+          bloodStatus.textContent = '血糖偏低 → 肝臟釋出葡萄糖、血糖回升';
+          pancreasSub.textContent = '分泌升糖素（調節訊息）';
+          liverSub.textContent = '肝醣分解並釋出葡萄糖進入血液';
+          muscleSub.textContent = '肌肉肝醣僅供自用，不直接補充血糖';
+          caption.textContent = '血糖偏低：胰臟（胰島）送出升糖素訊息（虛線），促使肝臟分解肝醣釋出葡萄糖進入血液（粗實線向上），使血糖增加回升。';
         } else if (state === 'emergency') {
-          setBox('orgBrain', '#fee2e2', '#dc2626', '1');
-          setBox('orgAdrenal', '#fee2e2', '#dc2626', '1');
-          setBox('orgLiver', '#ffedd5', '#dc2626', '1');
-          setBox('orgMuscle', '#ffedd5', '#dc2626', '1');
-          setFlow('flowBrainAdrenal', '#dc2626', 3.2, 'arrRed', '1');
-          setFlow('flowAdrenalBlood', '#dc2626', 3.2, 'arrRed', '1');
-          setFlow('flowReleaseLiver', '#dc2626', 3.8, 'arrRed', '1');
-          setFlow('flowUseMuscle', '#dc2626', 3.8, 'arrRed', '1');
-          setLbl('lblReleaseLiver', '#b91c1c');
-          setLbl('lblUseMuscle', '#b91c1c');
-          badge.setAttribute('opacity', '1');
-          badgeBg.setAttribute('fill', '#dc2626');
-          badgeTxt.textContent = '腎上腺素 ↑';
-          bloodStatus.textContent = '緊急增加葡萄糖供給';
-          pancreasSub.textContent = '日常調節來不及';
-          liverSub.textContent = '肝醣快速大量轉成葡萄糖';
-          muscleSub.textContent = '獲得大量葡萄糖供奔跑';
-          caption.textContent = '突發緊急狀況：腦部經由神經促使腎上腺分泌腎上腺素（虛線），促使肝臟快速釋出葡萄糖，經血液供應肌肉（實線）。';
+          bloodBox.classList.add('is-red');
+          setBoxTone('orgPancreas', 'is-dim');
+          setBoxTone('orgBrain', 'is-red');
+          setBoxTone('orgAdrenal', 'is-red');
+          setBoxTone('orgLiver', 'is-red');
+          setBoxTone('orgMuscle', 'is-red');
+          setMsgTone('vMsgPancreas', 'is-dim');
+          setMsgTone('vMsgBrain', 'is-red');
+          setMsgTone('vMsgAdrenal', 'is-red');
+          msgAdrTxt.textContent = '腎上腺素訊號 ↓';
+          setArrow('vFlowStoreLiver', 'vLineStore', 'vHeadStore', 'is-dim', '#cbd5e1', 1.8);
+          setArrow('vFlowReleaseLiver', 'vLineRelease', 'vHeadRelease', 'is-red', '#dc2626', 6.0);
+          if (headRelease2) headRelease2.setAttribute('opacity', '1');
+          setArrow('vFlowUseMuscle', 'vLineMuscle', 'vHeadMuscle', 'is-red', '#dc2626', 5.4);
+          deltaRelease.textContent = '血糖 ▲▲';
+          document.getElementById('lblReleaseLiver').textContent = '大量釋出葡萄糖';
+          deltaMuscle.textContent = '快速供能';
+          badge.classList.remove('hidden');
+          badge.style.background = '#dc2626';
+          badge.textContent = '腎上腺素 ↑↑';
+          bloodStatus.textContent = '緊急狀況 → 肝臟快速大量釋出葡萄糖';
+          pancreasSub.textContent = '日常調節來不及反應';
+          adrenalSub.textContent = '快速分泌腎上腺素';
+          liverSub.textContent = '肝醣快速大量轉變成葡萄糖';
+          muscleSub.textContent = '獲得大量葡萄糖供奔跑消耗';
+          caption.textContent = '突發緊急狀況：腦部經由神經促使腎上腺分泌腎上腺素（虛線），促使肝臟快速大量釋出葡萄糖（雙箭頭粗實線向上），經血液供應肌肉能量。';
         } else if (state === 'fail') {
-          badge.setAttribute('opacity', '0');
-          bloodStatus.textContent = '血糖離開正常範圍';
+          badge.classList.add('hidden');
+          bloodStatus.textContent = '血糖離開正常範圍（規則方向有誤）';
           liverSub.textContent = '儲存或釋出方向有誤';
           muscleSub.textContent = '血糖無法回到 70～120';
           caption.textContent = '規則方向有誤，血糖無法被拉回 70～120。請檢查偏高與偏低時對應的物質移動方向。';
         } else {
-          badge.setAttribute('opacity', '0');
+          badge.classList.add('hidden');
           bloodStatus.textContent = '血糖：正常範圍';
           pancreasSub.textContent = '偵測血糖濃度';
-          liverSub.textContent = '儲存肝醣，亦可釋出補血糖';
-          muscleSub.textContent = '利用葡萄糖；肌肉肝醣自用';
+          liverSub.textContent = '儲存肝醣，亦可釋出補充血糖';
+          muscleSub.textContent = '利用葡萄糖；肌肉肝醣主要供自用';
           caption.textContent = organStage >= 2
-            ? '可切換上方狀態按鈕，比較不同情境下的訊息傳遞（虛線）與葡萄糖移動（實線）。'
+            ? '可切換上方狀態按鈕，比較不同情境下的訊息傳遞（虛線）與葡萄糖增減方向（實線粗細）。'
             : '先設定上方條件規則並點擊「進行模擬」，成功建立規則後將顯示負責偵測與調節的構造。';
         }
       }
