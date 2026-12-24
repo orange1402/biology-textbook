@@ -19,7 +19,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .bar,nav,.brand,.heading,#account button,.connection,.arrow,.place,.unit-title,.term summary,#concepts summary{display:flex;align-items:center}
 .bar{min-height:76px;gap:clamp(18px,4.25vw,60px)}
 .brand{gap:11px;color:var(--ink);font-size:20px;font-weight:750;letter-spacing:.02em;white-space:nowrap}
-.brand:before{content:"";width:34px;height:31px;background:linear-gradient(90deg,#087cb6 48%,transparent 48% 53%,#0e877d 53%);clip-path:polygon(0 5%,24% 7%,50% 18%,76% 7%,100% 5%,100% 88%,73% 90%,50% 100%,27% 90%,0 88%)}
+.brand:before{content:"";width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#fff url("./logo.png") center/cover no-repeat}
 nav{gap:28px;align-self:stretch}
 nav a{display:flex;align-items:center;position:relative;align-self:stretch;color:var(--muted);font-size:15px;white-space:nowrap}
 nav a[aria-current],nav a:hover{color:var(--blue)}
@@ -135,7 +135,7 @@ footer.site-footer a:hover{text-decoration:underline}
   .wrap{width:calc(100% - 32px)}
   .bar{flex-wrap:wrap;gap:0;min-height:0}
   .brand{font-size:17px;gap:8px;min-height:60px}
-  .brand:before{width:27px;height:25px}
+  .brand:before{width:32px;height:32px}
   nav{order:3;width:100%;height:45px;gap:26px}
   #account button{font-size:13px;padding:5px 10px;gap:6px}
   main{padding:26px 0 60px}
@@ -178,7 +178,7 @@ footer.site-footer a:hover{text-decoration:underline}
 @media(max-width:365px){
   .wrap{width:calc(100% - 24px)}
   .brand{font-size:15px;gap:5px}
-  .brand:before{width:22px;height:22px}
+  .brand:before{width:26px;height:26px}
   .lesson{padding:18px 15px}
   #account button{padding-inline:7px}
 }
