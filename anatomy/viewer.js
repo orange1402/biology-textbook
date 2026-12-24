@@ -493,13 +493,13 @@ export class AnatomyViewer3D {
       const salCtr = salBox ? salBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.528, 0.040);
 
       // 雙側視神經：眼 → 大腦底部視覺路徑
-      for (const side of ['eye_l', 'eye_r']) {
-        const eBox = this.glbBoundsByName.get(side);
+      for (const side of ['hra_eye_l', 'hra_eye_r']) {
+        const eBox = this.glbBoundsByName.get(side) || this.glbBoundsByName.get(side.replace('hra_', ''));
         if (!eBox) continue;
         const eCtr = eBox.getCenter(new THREE.Vector3());
-        const sign = side === 'eye_l' ? 1 : -1;
-        const p0 = new THREE.Vector3(sign * 0.030, eCtr.y, eBox.min.z + 0.008);
-        const p1 = new THREE.Vector3(sign * 0.011, eCtr.y + 0.008, 0.006);
+        const sign = side.endsWith('_l') ? 1 : -1;
+        const p0 = new THREE.Vector3(eCtr.x, eCtr.y, eBox.min.z + 0.004);
+        const p1 = new THREE.Vector3(sign * 0.011, eCtr.y + 0.008, 0.008);
         const p2 = new THREE.Vector3(sign * 0.022, brainCtr.y - 0.020, brainCtr.z - 0.022);
         const opticCurve = new THREE.CatmullRomCurve3([p0, p1, p2]);
         const mesh = new THREE.Mesh(
