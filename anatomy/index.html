@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 .nav-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#f1f5f9;color:var(--deep);font-size:12.5px;font-weight:600;white-space:nowrap}
 .nav-pill:hover{background:#e0f2fe;border-color:#7dd3fc}
 h1{margin:0;font-size:16px;font-weight:700;color:#0f172a}
-.sys-select{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:white;font-size:13px;font-weight:600;color:#0f172a}
+.sys-select{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:white;font-size:13px;font-weight:600;color:#0f172a;max-width:260px}
 main{padding:18px 0 36px}
 .state-pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill-btn{padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12.5px;font-weight:600;transition:all .15s}
@@ -85,6 +85,7 @@ main{padding:18px 0 36px}
 @media(max-width:520px){
   .wrap{padding:0 12px}
   h1{font-size:14.5px}
+  .sys-select{max-width:210px;font-size:12.5px}
   .viewport{height:380px}
   .pin-label{font-size:10.5px;padding:2px 7px}
 }
@@ -100,14 +101,20 @@ main{padding:18px 0 36px}
     <div class="cluster">
       <label for="systemSelect" style="font-size:12.5px;font-weight:600;color:#475569">學習系統</label>
       <select id="systemSelect" class="sys-select" aria-label="選擇人體功能系統或前往互動單元">
-        <optgroup label="3D 系統探索">
+        <optgroup label="人體主要系統">
+          <option value="digestive">消化系統</option>
+          <option value="circulation">循環系統｜體循環與肺循環</option>
+          <option value="heart">循環系統｜心臟構造與周邊大血管</option>
+          <option value="respiratory">呼吸系統</option>
+          <option value="nervous">神經系統</option>
+          <option value="endocrine">內分泌系統</option>
+        </optgroup>
+        <optgroup label="恆定性專題">
           <option value="glucose">血糖的恆定調節</option>
-          <option value="__future_temp" disabled>體溫的恆定調節（規劃中）</option>
-          <option value="__future_water" disabled>水分的恆定調節（規劃中）</option>
-          <option value="__future_resp" disabled>呼吸與氣體交換（規劃中）</option>
+          <option value="water">水分的恆定調節</option>
         </optgroup>
         <optgroup label="前往互動單元">
-          <option value="nav:../glucose/">← 返回血糖的恆定</option>
+          <option value="nav:../glucose/">← 前往血糖的恆定</option>
           <option value="nav:../temperature/">← 前往體溫的恆定</option>
         </optgroup>
       </select>
@@ -120,7 +127,7 @@ main{padding:18px 0 36px}
     <div class="stage-card">
       <div class="stage-toolbar">
         <div class="toolbar-row">
-          <div class="state-pills" id="statePills" role="group" aria-label="切換調節情境"></div>
+          <div class="state-pills" id="statePills" role="group" aria-label="切換觀察情境"></div>
         </div>
         <div class="toolbar-row">
           <div class="cluster" role="group" aria-label="快捷觀察視角">
@@ -149,7 +156,7 @@ main{padding:18px 0 36px}
       </div>
 
       <div class="stage-foot">
-        <p class="stage-desc" id="systemDesc">透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、肌肉、血管）與緊急調節（腦部、神經、腎上腺、肝臟、肌肉），並區分腎臟與腎上腺的相對位置。</p>
+        <p class="stage-desc" id="systemDesc"></p>
         <div class="stage-foot-meta">
           <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放、右鍵平移；點選模型中的器官或標籤可自動聚焦。</span>
           <span>真實解剖空間位置模型（教學展示用）</span>
@@ -165,8 +172,8 @@ main{padding:18px 0 36px}
 
       <div class="panel" id="detailCard" aria-live="polite">
         <div class="detail-head">
-          <h3><span class="detail-dot" id="detailDot"></span><span id="detailName">胰臟（含胰島）</span></h3>
-          <span class="tag" id="detailTag">日常血糖偵測與分泌</span>
+          <h3><span class="detail-dot" id="detailDot"></span><span id="detailName"></span></h3>
+          <span class="tag" id="detailTag"></span>
         </div>
         <dl class="detail-rows" style="margin:0">
           <div class="detail-item">
@@ -187,89 +194,28 @@ main{padding:18px 0 36px}
     </aside>
   </div>
   <p class="credit-bar">
-    3D 解剖模型來源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0），經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理（CC BY 4.0），本教材僅選取教學相關構造並加入互動標註。
+    3D 解剖模型來源：<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0），經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理（CC BY 4.0）；甲狀腺、副甲狀腺、部分神經路徑、肺部血管與心臟腔室定位點係依真實解剖座標疊加之教學示意構造。
   </p>
 </main>
 
 <script type="module">
-import { ORGANS, SYSTEMS } from './systems.js';
+import { SYSTEMS, getSystemOrgans } from './systems.js';
 import { AnatomyViewer3D } from './viewer.js';
 
-const params = new URLSearchParams(location.search);
-const sysId = SYSTEMS[params.get('system')] ? params.get('system') : 'glucose';
-const system = SYSTEMS[sysId];
-
 const $ = id => document.getElementById(id);
-const sysSelect = $('systemSelect');
-sysSelect.value = system.id;
-sysSelect.addEventListener('change', () => {
-  const val = sysSelect.value;
-  if (val.startsWith('nav:')) {
-    location.href = val.slice(4);
-    return;
-  }
-  if (SYSTEMS[val]) {
-    location.href = `./?system=${encodeURIComponent(val)}`;
-  }
-});
-$('systemDesc').textContent = system.description;
+const params = new URLSearchParams(location.search);
+const initSysId = SYSTEMS[params.get('system')] ? params.get('system') : 'digestive';
+const initStateParam = params.get('state');
+const initOrganParam = params.get('organ');
 
-const systemOrgans = Object.fromEntries(system.organIds.map(id => [id, ORGANS[id]]));
-const initState = params.get('state') || 'idle';
-const initOrgan = systemOrgans[params.get('organ')] ? params.get('organ') : 'pancreas';
-
+let currentSystem = SYSTEMS[initSysId];
+let currentOrgans = getSystemOrgans(initSysId);
+let organBtns = new Map();
+let stateBtns = new Map();
 let viewer = null;
-try {
-  viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-male.glb',
-    organs: systemOrgans,
-    nerveMeshes: system.nerveMeshes || [],
-    onSelect: (organId) => renderDetail(organId),
-    onProgress: (pct) => {
-      $('loadingFill').style.width = `${Math.max(12, pct)}%`;
-      $('loadingText').textContent = `正在載入真實人體 3D 解剖模型… ${pct}%`;
-    },
-    onReady: () => {
-      $('loadingMask').hidden = true;
-      applyState(initState);
-      if (params.get('organ') && systemOrgans[params.get('organ')]) {
-        viewer.focusOrgan(initOrgan);
-      }
-    },
-    onError: () => {
-      $('loadingMask').hidden = true;
-      $('anatomyCanvas').hidden = true;
-      $('pinOverlay').hidden = true;
-      $('webglFallback').hidden = false;
-    }
-  });
-} catch {
-  $('loadingMask').hidden = true;
-  $('anatomyCanvas').hidden = true;
-  $('pinOverlay').hidden = true;
-  $('webglFallback').hidden = false;
-}
-
-// 建立器官清單按鈕
-const organList = $('organList');
-const organBtns = new Map();
-for (const id of system.organIds) {
-  const o = ORGANS[id];
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'organ-btn';
-  btn.setAttribute('aria-pressed', 'false');
-  btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
-  btn.addEventListener('click', () => {
-    if (viewer) viewer.focusOrgan(id);
-    else renderDetail(id);
-  });
-  organList.appendChild(btn);
-  organBtns.set(id, btn);
-}
 
 function renderDetail(organId) {
-  const o = ORGANS[organId];
+  const o = currentOrgans[organId];
   if (!o) return;
   for (const [id, btn] of organBtns) btn.setAttribute('aria-pressed', String(id === organId));
   $('detailDot').style.background = o.color;
@@ -281,26 +227,122 @@ function renderDetail(organId) {
   $('detailTip').textContent = '學習小提醒：' + o.tip;
 }
 
-// 建立情境切換按鈕
-const statePills = $('statePills');
-const stateBtns = new Map();
 function applyState(stateId) {
-  const cfg = system.states.find(s => s.id === stateId) || system.states[0];
+  const cfg = currentSystem.states.find(s => s.id === stateId) || currentSystem.states[0];
   for (const [id, btn] of stateBtns) btn.setAttribute('aria-pressed', String(id === cfg.id));
   $('stateSummary').textContent = cfg.summary;
   if (viewer) viewer.setSystemState(cfg);
 }
 
-for (const st of system.states) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'pill-btn';
-  btn.textContent = st.label;
-  btn.setAttribute('aria-pressed', 'false');
-  btn.addEventListener('click', () => applyState(st.id));
-  statePills.appendChild(btn);
-  stateBtns.set(st.id, btn);
+function rebuildSideAndStates(stateId, organId) {
+  $('systemDesc').textContent = currentSystem.description;
+  document.title = `小蔡生物｜${currentSystem.name}（人體 3D）`;
+
+  // 重建器官按鈕
+  const organList = $('organList');
+  organList.innerHTML = '';
+  organBtns = new Map();
+  for (const id of currentSystem.organIds) {
+    const o = currentOrgans[id];
+    if (!o) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'organ-btn';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
+    btn.addEventListener('click', () => {
+      if (viewer) viewer.focusOrgan(id);
+      else renderDetail(id);
+    });
+    organList.appendChild(btn);
+    organBtns.set(id, btn);
+  }
+
+  // 重建情境切換按鈕
+  const statePills = $('statePills');
+  statePills.innerHTML = '';
+  stateBtns = new Map();
+  for (const st of currentSystem.states) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pill-btn';
+    btn.textContent = st.label;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', () => applyState(st.id));
+    statePills.appendChild(btn);
+    stateBtns.set(st.id, btn);
+  }
+
+  applyState(stateId || currentSystem.states[0].id);
+  const chosenOrgan = (organId && currentOrgans[organId]) ? organId : (currentSystem.defaultOrgan || currentSystem.organIds[0]);
+  renderDetail(chosenOrgan);
 }
+
+function switchSystem(sysId, { stateId = null, organId = null, immediateCamera = false, updateUrl = true } = {}) {
+  if (!SYSTEMS[sysId]) return;
+  currentSystem = SYSTEMS[sysId];
+  currentOrgans = getSystemOrgans(sysId);
+  $('systemSelect').value = sysId;
+
+  if (updateUrl && history.replaceState) {
+    const nextUrl = `./?system=${encodeURIComponent(sysId)}`;
+    history.replaceState(null, '', nextUrl);
+  }
+
+  if (viewer) {
+    viewer.setSystem(currentSystem, currentOrgans, { immediateCamera });
+  }
+  rebuildSideAndStates(stateId, organId);
+  if (viewer && organId && currentOrgans[organId]) {
+    viewer.focusOrgan(organId);
+  }
+}
+
+const sysSelect = $('systemSelect');
+sysSelect.value = initSysId;
+sysSelect.addEventListener('change', () => {
+  const val = sysSelect.value;
+  if (val.startsWith('nav:')) {
+    location.href = val.slice(4);
+    return;
+  }
+  if (SYSTEMS[val]) {
+    switchSystem(val, { immediateCamera: false, updateUrl: true });
+  }
+});
+
+// 初始化 3D 檢視器（只載入 GLB 一次，後續切換系統皆 0 秒瞬切）
+try {
+  viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
+    modelUrl: './models/anatomy-male.glb',
+    onSelect: (organId) => renderDetail(organId),
+    onProgress: (pct) => {
+      $('loadingFill').style.width = `${Math.max(12, pct)}%`;
+      $('loadingText').textContent = `正在載入真實人體 3D 解剖模型… ${pct}%`;
+    },
+    onReady: () => {
+      $('loadingMask').hidden = true;
+      applyState(initStateParam || currentSystem.states[0].id);
+      if (initOrganParam && currentOrgans[initOrganParam]) {
+        viewer.focusOrgan(initOrganParam);
+      }
+    },
+    onError: () => {
+      $('loadingMask').hidden = true;
+      $('anatomyCanvas').hidden = true;
+      $('pinOverlay').hidden = true;
+      $('webglFallback').hidden = false;
+    }
+  });
+  viewer.setSystem(currentSystem, currentOrgans, { immediateCamera: true });
+} catch {
+  $('loadingMask').hidden = true;
+  $('anatomyCanvas').hidden = true;
+  $('pinOverlay').hidden = true;
+  $('webglFallback').hidden = false;
+}
+
+rebuildSideAndStates(initStateParam, initOrganParam);
 
 // 快捷視角與顯示開關
 document.querySelectorAll('[data-view]').forEach(btn => {
@@ -314,10 +356,6 @@ $('toggleShell').addEventListener('change', (e) => {
 $('toggleLabels').addEventListener('change', (e) => {
   if (viewer) viewer.setLabelsVisible(e.target.checked);
 });
-
-// 初始狀態（支援 URL 參數 ?state=high&organ=pancreas）
-applyState(initState);
-renderDetail(initOrgan);
 </script>
 </body>
 </html>
