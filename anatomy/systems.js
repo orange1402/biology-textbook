@@ -69,7 +69,7 @@ export const ORGANS = {
   },
   vessels: {
     id: 'vessels',
-    name: '部分主要血管',
+    name: '血管',
     tag: '物質與激素運輸通道',
     color: '#dc2626',
     meshes: [
@@ -113,7 +113,7 @@ export const ORGANS = {
   },
   nerves: {
     id: 'nerves',
-    name: '相關神經',
+    name: '神經',
     tag: '緊急訊息傳導通道',
     color: '#eab308',
     meshes: ['spinal_cord'],
@@ -123,18 +123,18 @@ export const ORGANS = {
     camera: { azim: 2.85, polar: 1.46, dist: 1.15 },
     position: '由腦部向下沿背部中央脊椎內延伸（脊髓），再分出神經連向位於背部兩側的腎上腺。',
     shape: '淡黃色長條索狀與細分支結構，沿背部中線向下延伸並分枝連接腎上腺。',
-    functionText: '當腦部察覺危險或緊張等緊急狀況時，腦部會透過相關神經快速將訊號傳遞至腎上腺，促使腎上腺立即分泌腎上腺素。',
+    functionText: '當腦部察覺危險或緊張等緊急狀況時，腦部會透過神經快速將訊號傳遞至腎上腺，促使腎上腺立即分泌腎上腺素。',
     tip: '切換到「背面」視角能清楚看到腦部沿背部神經連向腎上腺的傳導路徑；神經與血管在畫面中皆以半透明淡化，方便觀察內臟構造。'
   },
   muscle: {
     id: 'muscle',
-    name: '腿部肌肉',
+    name: '肌肉',
     tag: '消耗與自用儲存構造',
     color: '#b8423b',
     meshes: ['quadriceps_l'],
     labelOffset: [0.16, 0.0, 0.08],
     camera: { azim: 0.36, polar: 1.54, dist: 0.92 },
-    position: '分布於全身四肢與軀幹；模型中以「大腿肌肉」作為代表。',
+    position: '分布於全身四肢與軀幹；模型中以大腿處的肌肉作為代表。',
     shape: '粗壯且富彈性的紅褐色肌束，位於大腿前方，負責伸直膝蓋與奔跑發力。',
     functionText: '肌肉細胞會持續消耗血液中的葡萄糖產生能量供運動使用；血糖偏高時，肌肉也在胰島素作用下將部分葡萄糖轉變成肝醣儲存。',
     tip: '肌肉儲存的肝醣主要供肌肉自己收縮使用，不會直接釋出葡萄糖來補充血液中的血糖（補充血糖靠的是肝臟肝醣）。'
@@ -147,7 +147,7 @@ export const SYSTEMS = {
     name: '血糖的恆定調節',
     unitTitle: '單元 01：血糖的恆定',
     backUrl: '../glucose/',
-    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、腿部肌肉、血管）與緊急調節（腦部、相關神經、腎上腺、肝臟、腿部肌肉），並區分腎臟與腎上腺的相對位置。',
+    description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、肌肉、血管）與緊急調節（腦部、神經、腎上腺、肝臟、肌肉），並區分腎臟與腎上腺的相對位置。',
     organIds: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'nerves', 'muscle'],
     states: [
       {
@@ -160,7 +160,7 @@ export const SYSTEMS = {
         id: 'high',
         label: '血糖偏高（胰島素）',
         active: ['pancreas', 'vessels', 'liver', 'muscle'],
-        summary: '血糖偏高時：胰臟（胰島）分泌胰島素經由血管運送，促使肝臟與腿部肌肉將血液中的葡萄糖轉變成肝醣，並加速細胞消耗利用，使血糖回降。'
+        summary: '血糖偏高時：胰臟（胰島）分泌胰島素經由血管運送，促使肝臟與肌肉將血液中的葡萄糖轉變成肝醣，並加速細胞消耗利用，使血糖回降。'
       },
       {
         id: 'low',
@@ -172,7 +172,7 @@ export const SYSTEMS = {
         id: 'emergency',
         label: '緊急狀況（腎上腺素）',
         active: ['brain', 'nerves', 'adrenal', 'vessels', 'liver', 'muscle'],
-        summary: '突發緊急狀況時：腦部透過背側相關神經快速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素並經由血管運至肝臟，使肝臟快速分解肝醣釋出大量葡萄糖，供應腿部肌肉奔跑所需能量。'
+        summary: '突發緊急狀況時：腦部透過背側神經快速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素並經由血管運至肝臟，使肝臟快速分解肝醣釋出大量葡萄糖，供應肌肉奔跑所需能量。'
       }
     ]
   }
