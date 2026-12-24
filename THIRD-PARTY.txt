@@ -59,6 +59,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode
 
 Derived from Human Reference Atlas (HRA) 3D Reference Object Library (lung-male v1.4,
 heart-male v1.3, blood-vasculature-male v1.3, spinal-cord-male v1.1, larynx-male v1.1,
+trachea-male v1.1, main-bronchus-male, mouth-male salivary glands, kidney-male-left/right,
 eye-male-left/right), HuBMAP / Cyberinfrastructure for Network Science Center,
 Indiana University, CC BY 4.0.
 https://humanatlas.io/3d-reference-library
