@@ -795,10 +795,11 @@
           <canvas id="canvas3" height="220" role="img" aria-label="圖 3 日常血糖條件規則模擬曲線圖"></canvas>
         </div>
 
-        <!-- 器官連動構造圖（分階段解鎖，區分實線物質移動與虛線訊息傳遞） -->
+        <!-- 器官連動構造圖插槽（3A 時顯示於此；3B 啟動緊急途徑後平滑移至 3B 下方） -->
+        <div id="organSlot3A">
         <div id="glucoseOrganCard" class="organ-card">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs sm:text-sm font-bold text-slate-800">圖 4｜體內構造與物質移動示意圖</h4>
+            <h4 id="glucoseOrganTitle" class="text-xs sm:text-sm font-bold text-slate-800">圖 4｜體內構造與物質移動示意圖</h4>
             <div id="glucoseOrganPills" class="organ-pills hidden" role="group" aria-label="切換生理調節狀態">
               <button type="button" class="organ-pill" data-state="idle" aria-pressed="true">基本構造</button>
               <button type="button" class="organ-pill" data-state="high" aria-pressed="false">血糖偏高</button>
@@ -880,6 +881,7 @@
             先設定上方條件規則並點擊「進行模擬」，成功建立規則後將顯示負責偵測與調節的構造。
           </p>
         </div>
+        </div>
 
         <!-- 3B：突發緊急狀況（銜接日常模型限制） -->
         <div id="s3StageB" class="hidden pt-5 border-t border-slate-200 space-y-4">
@@ -905,6 +907,7 @@
           </div>
 
           <div id="s3EmergencyFeedback" class="text-sm font-medium leading-relaxed"></div>
+          <div id="organSlot3B"></div>
         </div>
       </div>
 
@@ -1982,15 +1985,34 @@
       // =====================================================================
       const s3State = { series: [], mode: 'idle', animProgress: 0 };
       const s3bState = { series: [], mode: 'emerg_fail', animProgress: 0 };
+      const organCard = document.getElementById('glucoseOrganCard');
+      const organTitle = document.getElementById('glucoseOrganTitle');
+      const organSlot3B = document.getElementById('organSlot3B');
       const organPillsWrap = document.getElementById('glucoseOrganPills');
       const organPills = Array.from(document.querySelectorAll('#glucoseOrganPills .organ-pill'));
       const emergencyPill = organPillsWrap ? organPillsWrap.querySelector('[data-state="emergency"]') : null;
       let organStage = 0; // 0: 基本構造, 2: 日常調節已建立, 3: 緊急調節已啟動
 
-      function unlockOrganStage(stage) {
+      function unlockOrganStage(stage, anchorEl = null) {
         organStage = Math.max(organStage, stage);
         if (organStage >= 2 && organPillsWrap) organPillsWrap.classList.remove('hidden');
-        if (organStage >= 3 && emergencyPill) emergencyPill.classList.remove('hidden');
+        if (organStage >= 3) {
+          if (emergencyPill) emergencyPill.classList.remove('hidden');
+          if (organTitle) organTitle.textContent = '圖 4｜日常與緊急血糖調節示意圖（已加入緊急調節途徑）';
+          // 啟動 3B 緊急途徑後，將構造圖移至 3B 下方，並維持原操作元件視窗位置不跳動
+          if (organCard && organSlot3B && organCard.parentElement !== organSlot3B) {
+            const beforeTop = anchorEl ? anchorEl.getBoundingClientRect().top : null;
+            organSlot3B.appendChild(organCard);
+            if (beforeTop !== null) {
+              const afterTop = anchorEl.getBoundingClientRect().top;
+              window.scrollBy(0, afterTop - beforeTop);
+            }
+            if (anchorEl) {
+              organCard.classList.add('ring-2', 'ring-red-200');
+              setTimeout(() => organCard.classList.remove('ring-2', 'ring-red-200'), 1800);
+            }
+          }
+        }
       }
 
       function setGlucoseOrganState(state) {
@@ -2174,7 +2196,7 @@
           fb.className = 'text-sm font-medium text-sciGreen leading-relaxed';
           fb.textContent = '緊急狀況調節啟動：腦部促使腎上腺分泌腎上腺素，促使肝臟將肝醣快速轉變成血糖，迅速供應肌肉能量並回到正常範圍。';
           document.getElementById('s3PostContent').classList.remove('hidden');
-          unlockOrganStage(3);
+          unlockOrganStage(3, animateCurve ? document.getElementById('r3Enable') : null);
           if (animateCurve) setGlucoseOrganState('emergency');
         } else {
           s3bState.mode = 'emerg_fail';
