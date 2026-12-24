@@ -454,7 +454,7 @@
   <!-- 主要內容區 -->
   <main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-7 pb-24">
 
-    <nav id="sectionNav" aria-label="單元區塊導覽" hidden>
+    <nav id="sectionNav" aria-label="單元區塊導覽">
       <button type="button" data-jump="sec1">1 進出量</button>
       <button type="button" data-jump="sec2">2 曲線預測</button>
       <button type="button" data-jump="sec3">3 調節規則</button>
@@ -1457,7 +1457,7 @@
       function updateSectionNav() {
         if (!sectionNav) return;
         const visibleCount = teacherMode ? 6 : maxUnlockedSection;
-        sectionNav.hidden = visibleCount < 2;
+        sectionNav.hidden = false;
         sectionNavBtns.forEach((btn, idx) => {
           btn.hidden = idx + 1 > visibleCount;
         });
@@ -2043,11 +2043,11 @@
 
       function setGlucoseOrganState(state) {
         organPills.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.state === state)));
-        const st = ['idle', 'high', 'low', 'emergency'].includes(state) ? state : 'idle';
-        ['openAnatomy3dBtn', 'navAnatomy3dBtn'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.href = `../anatomy/?system=glucose&state=${st}`;
-        });
+        const anatomyBtn = document.getElementById('openAnatomy3dBtn');
+        if (anatomyBtn) {
+          const st = ['idle', 'high', 'low', 'emergency'].includes(state) ? state : 'idle';
+          anatomyBtn.href = `../anatomy/?system=glucose&state=${st}`;
+        }
         const setBox = (id, fill, stroke, op = '1') => {
           const g = document.getElementById(id);
           if (!g) return;
