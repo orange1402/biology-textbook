@@ -108,6 +108,25 @@ section>p{color:#334155}
 .feedback:empty{display:none}
 .feedback.good,.green{color:var(--green)}
 .feedback:not(:empty){margin-top:10px}
+.diag{margin-top:10px;padding:12px 14px;border-radius:11px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13.5px;line-height:1.65}
+.diag p+p{margin-top:6px}
+.skin-card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.skin-card svg{display:block;width:100%;height:auto}
+.rule-body-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px}
+.rule-body-summary>div{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.unit-summary{background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%);border:1px solid #a7f3d0;border-radius:14px;padding:18px;margin-top:18px}
+.unit-summary h3{margin:0;font-size:15px;color:#0f172a}
+.unit-summary .tag-pill{font-size:12px;font-weight:600;color:#047857;background:white;padding:2px 10px;border-radius:999px;border:1px solid #a7f3d0}
+.loop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.loop-step{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:13px;line-height:1.55;color:#334155}
+.loop-step .loop-tag{display:inline-block;font-size:11px;font-weight:700;color:#047857;background:#d1fae5;padding:1px 7px;border-radius:999px;margin-bottom:5px}
+.unit-summary ul{margin:12px 0 0;padding-left:1.3em;font-size:13.5px;color:#334155;line-height:1.65}
+.unit-summary li+li{margin-top:4px}
+.next-unit-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:13.5px}
+.next-unit-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;background:var(--blue);color:white;font-weight:600;text-decoration:none}
+.next-unit-btn:hover{background:#0369a1}
+@media(max-width:720px){.loop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.loop-grid,.rule-body-summary{grid-template-columns:1fr}}
 .note{background:var(--ice);border-color:#bae6fd;padding:14px 16px;color:#164465}
 .note strong,.term,.blue{color:var(--deep)}
 .term{font-weight:700;border-bottom:2px solid #7dd3fc}
@@ -379,6 +398,56 @@ details.data{font-size:13px}
     <div id="pBody" class="choices"></div>
     <div class="stack" id="bodyLab" hidden>
       <div class="cluster" id="effects" role="group" aria-label="比較單一反應"><button>皮膚的血流量增加</button><button>排汗增加</button><button>肌肉發抖</button></div>
+      <div class="skin-card">
+        <svg id="skinDiagram" viewBox="0 0 640 205" role="img" aria-label="皮膚剖面、微血管、汗腺與骨骼肌的體溫調節連動構造圖">
+          <defs>
+            <marker id="tArrHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 Z" fill="#dc2626" />
+            </marker>
+            <marker id="tArrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 Z" fill="#0284c7" />
+            </marker>
+          </defs>
+          <!-- 空氣區 -->
+          <rect x="8" y="6" width="624" height="52" rx="10" fill="#f0f9ff" />
+          <text x="22" y="26" font-size="12" font-weight="700" fill="#03699e">體外空氣（較皮膚涼）</text>
+          <text id="skinAirBadge" x="618" y="26" text-anchor="end" font-size="12" font-weight="700" fill="#dc2626">向外散熱 ↑</text>
+          <!-- 散熱箭頭（血管擴張時亮起） -->
+          <g id="skinHeatArrows" opacity="1">
+            <path d="M165 56 Q155 42 165 28 Q175 18 165 12" fill="none" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tArrHot)" />
+            <path d="M245 56 Q235 42 245 28 Q255 18 245 12" fill="none" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tArrHot)" />
+            <path d="M325 56 Q315 42 325 28 Q335 18 325 12" fill="none" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tArrHot)" />
+          </g>
+          <!-- 汗水蒸發水蒸氣（排汗增加時亮起） -->
+          <g id="skinEvapArrows" opacity="0.15">
+            <ellipse cx="478" cy="56" rx="10" ry="5" fill="#38bdf8" />
+            <ellipse cx="514" cy="56" rx="8" ry="4" fill="#38bdf8" />
+            <path d="M478 48 Q470 34 478 16" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="4 3" marker-end="url(#tArrBlue)" />
+            <path d="M514 48 Q522 34 514 16" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="4 3" marker-end="url(#tArrBlue)" />
+            <text x="536" y="42" font-size="11.5" font-weight="700" fill="#03699e">汗水蒸發帶走熱</text>
+          </g>
+          <!-- 皮膚表層與真皮 -->
+          <rect x="8" y="58" width="624" height="16" fill="#fde6d2" stroke="#f3c5a2" />
+          <rect x="8" y="74" width="624" height="68" fill="#fff4eb" stroke="#f3d6be" />
+          <text x="22" y="92" font-size="12" font-weight="700" fill="#7c2d12">皮膚與微血管</text>
+          <!-- 微血管（動態粗細） -->
+          <path id="skinVessel" d="M24 116 C110 92, 190 92, 270 112 C340 128, 390 100, 430 112" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round" />
+          <text id="skinVesselTxt" x="225" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">血管擴張（血流量增加）</text>
+          <!-- 汗腺 -->
+          <g id="skinSweatGland">
+            <path id="skinSweatDuct" d="M478 58 L478 106 C478 122 496 126 502 114 C508 102 490 98 486 112 C483 122 498 132 508 124" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" />
+            <text id="skinSweatTxt" x="556" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">汗腺</text>
+          </g>
+          <!-- 深層骨骼肌 -->
+          <rect id="skinMuscleBox" x="8" y="146" width="624" height="52" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+          <text x="22" y="177" font-size="12.5" font-weight="700" fill="#334155">深層骨骼肌</text>
+          <g id="skinShiverLines" opacity="0.15">
+            <path d="M165 164 L173 172 L165 180 M181 164 L189 172 L181 180" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M475 164 L467 172 L475 180 M459 164 L451 172 L459 180" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <text id="skinMuscleTxt" x="320" y="177" text-anchor="middle" font-size="12" font-weight="600" fill="#64748b">維持基礎代謝</text>
+        </svg>
+      </div>
       <table>
         <caption>每次只改變一項反應（相對單位）</caption>
         <thead><tr><th scope="col">狀態</th><th scope="col">產生的熱量</th><th scope="col">散失的熱量</th></tr></thead>
@@ -401,6 +470,7 @@ details.data{font-size:13px}
         <div class="legend"><span class="blue">你的設定</span><span class="dash" style="color:#64748b">沒有調節</span><b class="green">目標範圍</b></div>
         <div id="rulePlot"></div>
       </div>
+      <div id="ruleBodySummary" class="rule-body-summary" aria-live="polite"></div>
       <p id="trialLimit" class="hint" hidden>體溫超出模型範圍，模擬已停止。</p>
       <p id="ruleTip" class="note" role="status"></p>
     </div>
@@ -474,6 +544,7 @@ details.data{font-size:13px}
     <fieldset><legend>1A　哪一種動物較可能主要靠自己產生的熱量維持體溫？</legend><div class="options" id="q1a"></div></fieldset>
     <fieldset><legend>1B　環境溫度降低時，甲的耗氧量增加，最合理的解釋為何？</legend><div class="options" id="q1b"></div></fieldset>
     <button class="primary" id="verify1">提交題組 1</button><p id="score1" class="feedback" role="status"></p>
+    <div id="diag1" class="diag" hidden></div>
     <div id="ex1" class="note" hidden>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C。圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲靠增加呼吸作用來補回散失的熱。</div>
   </div>
   <div id="quiz2" class="lab">
@@ -485,6 +556,7 @@ details.data{font-size:13px}
     <fieldset><legend>2A　哪一位選手的體溫較可能持續上升？</legend><div class="options" id="q2a"></div></fieldset>
     <fieldset><legend>2B　下列哪些推論合理？（複選）</legend><div class="options" id="q2b"></div></fieldset>
     <button class="primary" id="verify2">提交題組 2</button><p id="score2" class="feedback" role="status"></p>
+    <div id="diag2" class="diag" hidden></div>
     <div id="ex2" class="note" hidden>甲每分鐘散失 60＋40＝100 單位的熱，與甲每分鐘產生的熱量相同。乙散失 30＋40＝70 單位，每分鐘留下 30 單位。乙流的汗比較多，從皮膚蒸發帶走的熱卻比較少。</div>
   </div>
   <div class="next" hidden><button class="primary" data-next="6">整理學習紀錄 →</button></div>
@@ -493,6 +565,20 @@ details.data{font-size:13px}
 <section id="sec6" hidden>
   <div class="step"><b>6</b>學習回饋與存檔</div>
   <h2>整理你的發現與下一個問題</h2>
+  <div id="unitSummaryCard" class="unit-summary">
+    <div class="row"><h3>本單元重點整理｜體溫恆定的共同調節架構</h3><span class="tag-pill">考前速覽</span></div>
+    <div class="loop-grid" role="list" aria-label="體溫恆定四步驟調節迴路">
+      <div class="loop-step" role="listitem"><span class="loop-tag">1 狀態偏離</span><p>運動或炎熱使體溫偏高，或處於寒冷環境使體溫偏低。</p></div>
+      <div class="loop-step" role="listitem"><span class="loop-tag">2 偵測構造</span><p>腦部的<strong>體溫調節中樞</strong>偵測體溫與調節目標的差異。</p></div>
+      <div class="loop-step" role="listitem"><span class="loop-tag">3 調節收支</span><p>偏熱：<strong>血管擴張、排汗蒸發</strong>增散熱；偏冷：<strong>血管收縮、肌肉發抖</strong>減散熱並增產熱。</p></div>
+      <div class="loop-step" role="listitem"><span class="loop-tag">4 動態平衡</span><p>使同一段時間內<strong>產生的熱量 ≈ 散失的熱量</strong>，體溫維持在約 37°C。</p></div>
+    </div>
+    <ul>
+      <li>棉被只能減慢散熱、不會自己產熱；人體恆溫靠細胞呼吸作用持續補回散失的熱量。</li>
+      <li>流汗必須<strong>蒸發變成水蒸氣</strong>才會帶走熱量，高濕度時排汗多也不等於散熱多。</li>
+      <li><strong>內溫動物</strong>（如沙鼠、人）主要靠自身產熱維持體溫，天冷時耗氧量與食物需求增加；<strong>外溫動物</strong>（如蜥蜴、青蛙）主要靠環境供熱。</li>
+    </ul>
+  </div>
   <div class="lab">
     <h3>1. 哪些發現和你原來想的不一樣？（可複選）</h3>
     <div id="shifts" class="options"></div>
@@ -517,6 +603,13 @@ details.data{font-size:13px}
     <p id="cloudResult" class="hint" role="status"></p>
   </div>
   <div id="manualCopy" hidden class="stack"><p>瀏覽器未允許直接複製，請複製下方已選取的文字。</p><textarea id="fallback" readonly aria-label="可手動複製的文字"></textarea></div>
+  <div class="next-unit-bar">
+    <div><strong>學完體溫的恆定了嗎？</strong> 可以回頭對照血糖調節，或在星空圖比較兩個單元的共同模型。</div>
+    <div class="cluster">
+      <a href="../glucose/">← 回顧單元 01：血糖的恆定</a>
+      <a href="../index.html#constellation" class="next-unit-btn">前往星空圖比較兩單元 →</a>
+    </div>
+  </div>
 </section>
 
 <details id="extension" class="extension" hidden>
@@ -737,6 +830,36 @@ function plot(id, config) {
     render(el, config);
   }
 }
+// 單調三次曲線（Fritsch–Carlson）：平滑通過所有數據點且不產生超出或假凸起
+function smoothPath(coords) {
+  const n = coords.length;
+  if (!n) return '';
+  if (n === 1) return `M${coords[0][0]},${coords[0][1]}`;
+  if (n === 2) return `M${coords[0][0]},${coords[0][1]}L${coords[1][0]},${coords[1][1]}`;
+  const dx = [], m = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = coords[i + 1][0] - coords[i][0];
+    m[i] = dx[i] ? (coords[i + 1][1] - coords[i][1]) / dx[i] : 0;
+  }
+  const t = new Array(n);
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; }
+    else {
+      const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+      if (s > 9) { const k = 3 / Math.sqrt(s); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+    }
+  }
+  let d = `M${coords[0][0].toFixed(2)},${coords[0][1].toFixed(2)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const step = dx[i] / 3;
+    const c1x = coords[i][0] + step, c1y = coords[i][1] + t[i] * step;
+    const c2x = coords[i + 1][0] - step, c2y = coords[i + 1][1] - t[i + 1] * step;
+    d += `C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${coords[i + 1][0].toFixed(2)},${coords[i + 1][1].toFixed(2)}`;
+  }
+  return d;
+}
 function render(el, c) {
   const w = Math.max(200, el.clientWidth), h = c.height || (w < 480 ? 200 : 238);
   const left = 33, right = w - (c.endValues ? 42 : 20);
@@ -764,8 +887,8 @@ function render(el, c) {
   for (const series of c.lines) {
     const pts = series.values.map((v,i) => Array.isArray(v) ? v : [i,v]);
     const color = series.color;
-    const points = pts.map(([t,v]) => x(t)+','+y(v)).join(' ');
-    s += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${series.width || 2.7}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${series.dash ? '6 5' : 'none'}"/>`;
+    const coords = pts.map(([t,v]) => [x(t), y(v)]);
+    s += `<path d="${smoothPath(coords)}" fill="none" stroke="${color}" stroke-width="${series.width || 2.7}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${series.dash ? '6 5' : 'none'}"/>`;
     pts.forEach(([t,v],i) => {
       if (!(series.dots || (series.last && i === pts.length-1))) return;
       const r = series.drag && i ? 6.3 : 3.8;
@@ -925,12 +1048,49 @@ const effects = [
   [5,8,'空氣乾燥時，多排出的汗能蒸發，帶走更多熱。'],
   [8,5,'發抖時，肌肉反覆收縮，產生更多熱量。']
 ];
+function updateSkinDiagram(i) {
+  const vessel = $('skinVessel'), vesselTxt = $('skinVesselTxt');
+  const heatArrows = $('skinHeatArrows'), evapArrows = $('skinEvapArrows');
+  const sweatDuct = $('skinSweatDuct'), sweatTxt = $('skinSweatTxt');
+  const muscleBox = $('skinMuscleBox'), muscleTxt = $('skinMuscleTxt'), shiverLines = $('skinShiverLines');
+  const airBadge = $('skinAirBadge');
+  if (!vessel) return;
+  if (i === 0) {
+    vessel.setAttribute('stroke', '#dc2626'); vessel.setAttribute('stroke-width', '13');
+    vesselTxt.textContent = '皮膚血管擴張（血流量增加）'; vesselTxt.setAttribute('fill', '#b91c1c');
+    heatArrows.setAttribute('opacity', '1'); evapArrows.setAttribute('opacity', '0.12');
+    sweatDuct.setAttribute('stroke', '#94a3b8'); sweatTxt.setAttribute('fill', '#64748b'); sweatTxt.textContent = '汗腺（平靜）';
+    muscleBox.setAttribute('fill', '#f8fafc'); muscleBox.setAttribute('stroke', '#cbd5e1');
+    muscleTxt.textContent = '維持基礎代謝'; muscleTxt.setAttribute('fill', '#64748b');
+    shiverLines.setAttribute('opacity', '0.1');
+    airBadge.textContent = '體表散熱 ↑（散失熱量增加）'; airBadge.setAttribute('fill', '#dc2626');
+  } else if (i === 1) {
+    vessel.setAttribute('stroke', '#f87171'); vessel.setAttribute('stroke-width', '8');
+    vesselTxt.textContent = '微血管（正常血流）'; vesselTxt.setAttribute('fill', '#64748b');
+    heatArrows.setAttribute('opacity', '0.2'); evapArrows.setAttribute('opacity', '1');
+    sweatDuct.setAttribute('stroke', '#0284c7'); sweatTxt.setAttribute('fill', '#03699e'); sweatTxt.textContent = '汗腺排汗 ↑';
+    muscleBox.setAttribute('fill', '#f8fafc'); muscleBox.setAttribute('stroke', '#cbd5e1');
+    muscleTxt.textContent = '維持基礎代謝'; muscleTxt.setAttribute('fill', '#64748b');
+    shiverLines.setAttribute('opacity', '0.1');
+    airBadge.textContent = '汗水蒸發 ↑（散失熱量大幅增加）'; airBadge.setAttribute('fill', '#03699e');
+  } else {
+    vessel.setAttribute('stroke', '#94a3b8'); vessel.setAttribute('stroke-width', '4.5');
+    vesselTxt.textContent = '血管維持平穩或收縮'; vesselTxt.setAttribute('fill', '#64748b');
+    heatArrows.setAttribute('opacity', '0.12'); evapArrows.setAttribute('opacity', '0.1');
+    sweatDuct.setAttribute('stroke', '#cbd5e1'); sweatTxt.setAttribute('fill', '#94a3b8'); sweatTxt.textContent = '汗腺（不排汗）';
+    muscleBox.setAttribute('fill', '#fff7ed'); muscleBox.setAttribute('stroke', '#ea580c');
+    muscleTxt.textContent = '肌肉反覆快速收縮（發抖）→ 產生熱量 ↑'; muscleTxt.setAttribute('fill', '#c2410c');
+    shiverLines.setAttribute('opacity', '1');
+    airBadge.textContent = '體內產熱 ↑（補回散失熱量）'; airBadge.setAttribute('fill', '#c2410c');
+  }
+}
 function effect(i) {
   mark('effects',i);
   const [prod, loss, note] = effects[i];
   put('reactionName',list('effects')[i].textContent);
   put('demoProd',prod); put('demoLoss',loss);
   put('effectNote',note);
+  updateSkinDiagram(i);
 }
 predict('pBody','皮膚的血流量增加',['產生的熱量','散失的熱量','兩者都不變'],()=>{
   effect(0);
@@ -1008,6 +1168,10 @@ $('testRules').onclick = () => {
   const success=firstOutside<0;
   visible('trialLimit',trial.length<61);
   visible('ruleResult'); drawTrial(trial);
+  const [hiFlow,loFlow]=rules[0],[hiSweat,loSweat]=rules[1],[hiShiv,loShiv]=rules[2];
+  $('ruleBodySummary').innerHTML =
+    `<div><strong class="hot">跑步偏熱時，你的身體反應：</strong><br>皮膚血管${reactions[0][hiFlow]}、排汗量${reactions[1][hiSweat]}、肌肉${reactions[2][hiShiv]}</div>` +
+    `<div><strong class="blue">冷房偏冷時，你的身體反應：</strong><br>皮膚血管${reactions[0][loFlow]}、排汗量${reactions[1][loSweat]}、肌肉${reactions[2][loShiv]}</div>`;
   status('ruleMessage',success?'體溫全程維持在綠帶內。':
     `第 ${firstOutside} 分鐘，體溫${trial[firstOutside].t>37?'高於':'低於'}綠帶。`,success);
   visible('ruleTip',!success);
@@ -1076,9 +1240,50 @@ options('q2a',['甲','乙','兩者都會','兩者都不會']);
 options('q2b',['乙排出的汗比較多，因此散失的熱量也比較多。','甲產生的熱量與散失的熱量相等。','乙每分鐘有 30 單位的熱累積在體內。','只看排汗量，無法判斷身體實際散失的熱量。'],true);
 const firstQuiz={}, lastQuiz={}, submitted=new Set();
 const key={q1a:'0',q1b:'1',q2a:'1',q2b:'1,2,3'};
+function buildQuizDiag(n) {
+  const hints = [];
+  if (n === 1) {
+    const a = lastQuiz.q1a.choice, b = lastQuiz.q1b.choice;
+    if (!lastQuiz.q1a.correct) {
+      const m = {
+        '1': '1A 提示：看圖一，氣溫從 30°C 降到 10°C 時，乙的體溫從 31°C 一路降到 12°C，幾乎跟著環境溫度改變；哪一種動物能始終維持 38°C？',
+        '2': '1A 提示：圖一中乙的體溫明顯隨環境降低，且圖二耗氧量反而下降，並不符合靠自身產熱維持體溫的特徵。',
+        '3': '1A 提示：把圖一（體溫是否恆定）和圖二（天冷時耗氧量是否增加）一起對照，已有足夠證據區分甲、乙。'
+      };
+      if (m[a]) hints.push(m[a]);
+    }
+    if (!lastQuiz.q1b.correct) {
+      const m = {
+        '0': '1B 提示：周圍變冷且無陽光直射，外界無法提供更多熱；甲消耗更多氧氣，代表體內哪一項作用加快？',
+        '2': '1B 提示：回看圖一，甲的體溫一直維持在 38°C，並沒有降低喔！增加耗氧量是為了補回散失的熱。',
+        '3': '1B 提示：細胞呼吸作用消耗氧氣並產生熱量；圖二顯示氣溫越低、甲的耗氧量越高（30 → 85），代表產熱增加而非停止。'
+      };
+      if (m[b]) hints.push(m[b]);
+    }
+  } else {
+    const a = lastQuiz.q2a.choice, b = lastQuiz.q2b.choice;
+    if (!lastQuiz.q2a.correct) {
+      const m = {
+        '0': '2A 提示：算算選手甲的熱量收支：產生 100，散失 60＋40＝100，收支剛好相等（100－100＝0），體溫會維持穩定。再算算選手乙！',
+        '2': '2A 提示：選手甲每分鐘產生 100、散失 60＋40＝100，並沒有多餘熱量留在體內喔！',
+        '3': '2A 提示：選手乙每分鐘產生 100，但蒸發散熱 30＋其他散熱 40＝70，每分鐘有 30 單位的熱累積在體內，體溫會怎麼變？'
+      };
+      if (m[a]) hints.push(m[a]);
+    }
+    if (!lastQuiz.q2b.correct) {
+      const picked = b ? b.split(',') : [];
+      if (picked.includes('0')) {
+        hints.push('2B 提示：你勾選了「乙排出的汗比較多，因此散失的熱量也比較多」——對照表格，乙排汗量較高（15 > 10），但蒸發帶走的熱只有 30（遠低於甲的 60），排汗多不等於蒸發散熱多！');
+      } else {
+        hints.push('2B 提示：你避開了「排汗多＝散熱多」的陷阱！這題是複選題，再逐項核對表格中甲的收支（100＝60＋40）與乙每分鐘累積的熱量（100－70＝30）。');
+      }
+    }
+  }
+  return hints;
+}
 for (const n of [1,2]) {
   $('quiz'+n).onchange=()=>{
-    visible('ex'+n,false); status('score'+n,'');
+    visible('ex'+n,false); visible('diag'+n,false); status('score'+n,'');
     submitted.delete(n); nextReady(5,false); summary();
   };
   $('verify'+n).onclick=()=>{
@@ -1098,6 +1303,14 @@ for (const n of [1,2]) {
     const correct=ids.every(id=>lastQuiz[id].correct);
     const grades=ids.map(id=>id.slice(1).toUpperCase()+(lastQuiz[id].correct?' 正確':' 需要再想一想'));
     status('score'+n,grades.join('　'),correct);
+    const diagEl = $('diag'+n);
+    const hints = buildQuizDiag(n);
+    if (hints.length) {
+      diagEl.replaceChildren(...hints.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+      visible('diag'+n, true);
+    } else {
+      visible('diag'+n, false);
+    }
     visible('ex'+n);
     submitted.add(n); nextReady(5,submitted.size===2);
     put('verify'+n,'重新提交題組 '+n);
