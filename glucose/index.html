@@ -930,7 +930,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 區塊四：血糖維持穩定，代表血糖沒有變化嗎？（雙尺度比較圖） -->
+    <!-- 區塊四：血糖維持穩定，代表血糖沒有變化嗎？（動態縱軸放大鏡） -->
     <!-- =================================================================== -->
     <section id="sec4" class="section-card hidden-section bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8">
       <div class="flex items-center gap-2 text-xs font-semibold text-sciBlue tracking-wider mb-2">
@@ -941,11 +941,8 @@
 
       <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] sm:text-base">
         <p>
-          觀察下方圖 6，從整天 0～200 的尺度來看，平穩區段的血糖曲線幾乎是一條水平直線。
+          從整天 0～200 的大尺度來看，平穩區段的血糖曲線幾乎像是一條水平直線。
         </p>
-        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
-          <canvas id="canvas4Wide" height="175" role="img" aria-label="圖 6 縱軸 0 至 200 尺度下的平穩區段血糖曲線，看起來接近水平直線"></canvas>
-        </div>
         <p class="font-medium text-slate-900">
           這代表血糖固定不動，而且激素暫停運作了嗎？
         </p>
@@ -961,43 +958,58 @@
         </button>
       </div>
 
-      <!-- 預測後並排呈現兩張相同資料、不同縱軸尺度的曲線圖 -->
+      <!-- 互動 4：動態縱軸放大鏡 -->
       <div id="s4ZoomArea" class="hidden mt-5 bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-5 space-y-4">
-        <h3 class="text-sm font-bold text-slate-800">相同資料、不同縱軸尺度的比較</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div class="bg-white rounded-xl border border-slate-200 p-2.5">
-            <p class="text-xs font-semibold text-slate-700 mb-1.5">圖 6A｜大縱軸範圍（0～200，看整體變化）</p>
-            <canvas id="canvas4A" height="185" role="img" aria-label="圖 6A 縱軸 0 至 200 的血糖曲線"></canvas>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">圖 6｜動態縱軸放大鏡</h3>
+            <p id="s4RangeText" class="text-xs text-slate-500 mt-0.5 tabular-nums">目前縱軸範圍：0 ～ 190（整體尺度）</p>
           </div>
-          <div class="bg-white rounded-xl border border-sky-200 p-2.5">
-            <p class="text-xs font-semibold text-sciBlue mb-1.5">圖 6B｜小縱軸範圍（80～100，看細微變化）</p>
-            <canvas id="canvas4B" height="185" role="img" aria-label="圖 6B 縱軸 80 至 100 放大後的相同血糖曲線，可見上下微幅波動"></canvas>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <label for="s4ZoomSlider" class="text-xs font-semibold text-slate-700 whitespace-nowrap">縱軸放大倍率</label>
+            <input id="s4ZoomSlider" type="range" min="1" max="10" step="0.1" value="1" class="flex-1 sm:w-36 cursor-pointer" />
+            <span id="s4ZoomVal" class="text-sm font-bold text-sciBlue tabular-nums w-11 text-right">1.0x</span>
           </div>
         </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 space-y-1.5">
-          <p><strong>想一想：</strong>兩張圖使用完全相同的資料，為什麼看起來差這麼多？</p>
-          <p>血糖看起來很穩定時，細胞還有沒有持續消耗葡萄糖？</p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="s4Preset1x" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">1x 整體尺度</button>
+            <button id="s4Preset8x" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sciBlue text-white hover:bg-sky-700 transition">8x 放大看動態微調</button>
+          </div>
+          <button id="s4PauseBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">暫停波動</button>
         </div>
+
+        <div class="canvas-container bg-white rounded-xl border border-slate-200 p-2">
+          <canvas id="canvas4" height="210" role="img" aria-label="圖 6 縱軸放大觀察平穩區段血糖上下動態微調曲線圖"></canvas>
+        </div>
+
+        <!-- 兩張即時連動亮框的激素微調卡 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3.5 rounded-xl border border-orange-200 bg-orange-50/50">
+          <div id="s4GlucagonBox" class="p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200">
             <div class="text-sm font-bold text-slate-800">血糖略低於平均值</div>
-            <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+            <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
               <strong class="text-sciOrange">升糖素</strong>：促使肝臟中的肝醣轉變成血糖（血糖回升）
             </p>
           </div>
-          <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/50">
+          <div id="s4InsulinBox" class="p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200">
             <div class="text-sm font-bold text-slate-800">血糖略高於平均值</div>
-            <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-              <strong class="text-sciBlue">胰島素</strong>：促使血糖轉變成肝醣與細胞利用（血糖回降）
+            <p class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+              <strong class="text-sciBlue">胰島素</strong>：促使肝臟與肌肉將血糖轉變成肝醣，並促進細胞利用葡萄糖（血糖回降）
             </p>
           </div>
         </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-3 text-xs sm:text-sm text-slate-700 space-y-1">
+          <p><strong>觀察與思考：</strong>向右拖曳「縱軸放大倍率」（或點「8x 放大看動態微調」），注意紅點上下移動時哪一張激素卡片會亮起來。</p>
+          <p class="text-slate-600">血糖看起來很穩定時，細胞還有沒有持續消耗葡萄糖？</p>
+        </div>
       </div>
 
-      <!-- 收斂動態平衡與恆定 -->
+      <!-- 放大觀察後展開 -->
       <div id="s4PostContent" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-4 text-slate-700 leading-relaxed text-[15px] sm:text-base">
         <p>
-          縮小縱軸範圍後可以發現，所謂的「平穩」並不是一條固定不動的直線，而是血糖不斷在一個範圍內<strong>上上下下微調</strong>的結果。細胞仍持續消耗葡萄糖，升糖素與胰島素也會持續反向微調。
+          放大後可以發現，所謂的「平穩」並不是一條固定不動的直線，而是血糖不斷在一個範圍內<strong>上上下下動態微調</strong>的結果。細胞仍持續消耗葡萄糖，當血糖略低於平均值時，升糖素促使肝臟釋出葡萄糖；略高於平均值時，胰島素促使細胞利用並儲存肝醣。
         </p>
         <p>
           像這樣透過不斷偵測與反向微調，使體內環境維持在特定範圍內的<strong class="text-slate-900">動態平衡</strong>狀態，稱為<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">恆定</strong>。
@@ -2324,73 +2336,28 @@
       }
 
       // =====================================================================
-      // 區塊四：相同資料、不同縱軸尺度比較 (Canvas 4Wide / 4A / 4B)
+      // 區塊四：動態縱軸放大鏡 (Canvas 4)
       // =====================================================================
-      const s4Data = Array.from({ length: 61 }, (_, i) => {
-        const t = (i / 60) * Math.PI * 5;
-        return 90 + Math.sin(t) * 3.4 + Math.sin(t * 2.1) * 0.6;
-      });
+      const s4State = { zoom: 1, phase: 0, paused: false, unlockedPost: false };
+      const s4ZoomSlider = document.getElementById('s4ZoomSlider');
+      const s4ZoomVal = document.getElementById('s4ZoomVal');
+      const s4RangeText = document.getElementById('s4RangeText');
+      const s4PauseBtn = document.getElementById('s4PauseBtn');
 
-      function drawScalePlot(canvasId, minY, maxY, ticks, height) {
-        const info = fitCanvas(document.getElementById(canvasId), height);
-        if (!info) return;
-        const { ctx, w, h } = info;
-        const padL = 42, padR = 14, padT = 16, padB = 24;
-        const plotW = w - padL - padR;
-        const plotH = h - padT - padB;
-        ctx.clearRect(0, 0, w, h);
-        const yOf = (val) => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
-
-        const bandTop = Math.max(padT, yOf(120));
-        const bandBot = Math.min(padT + plotH, yOf(70));
-        if (bandBot > bandTop) {
-          ctx.fillStyle = 'rgba(22, 163, 74, 0.09)';
-          ctx.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+      function setS4Zoom(val) {
+        s4State.zoom = Math.max(1, Math.min(10, Number(val)));
+        s4ZoomSlider.value = String(s4State.zoom);
+        s4ZoomVal.textContent = `${s4State.zoom.toFixed(1)}x`;
+        const halfSpan = 100 / s4State.zoom;
+        const minDisp = Math.max(0, Math.round(90 - halfSpan));
+        const maxDisp = Math.round(90 + halfSpan);
+        const tag = s4State.zoom <= 1.5 ? '整體尺度' : (s4State.zoom >= 5 ? '細微動態尺度' : '過渡尺度');
+        s4RangeText.textContent = `目前縱軸範圍：${minDisp} ～ ${maxDisp}（${tag}）`;
+        if (s4State.zoom >= 3 && !s4State.unlockedPost) {
+          s4State.unlockedPost = true;
+          document.getElementById('s4PostContent').classList.remove('hidden');
         }
-
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1;
-        ticks.forEach(v => {
-          const y = yOf(v);
-          ctx.beginPath();
-          ctx.moveTo(padL, y);
-          ctx.lineTo(w - padR, y);
-          ctx.stroke();
-        });
-
-        const midY = yOf(90);
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.beginPath();
-        ctx.moveTo(padL, midY);
-        ctx.lineTo(w - padR, midY);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = '#475569';
-        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'right';
-        ticks.forEach(v => ctx.fillText(String(v), padL - 6, yOf(v) + 4));
-        ctx.textAlign = 'center';
-        ctx.fillText('平穩區段時間流 →', padL + plotW / 2, h - 5);
-
-        ctx.beginPath();
-        s4Data.forEach((val, i) => {
-          const x = padL + (i / (s4Data.length - 1)) * plotW;
-          const y = yOf(val);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-      }
-
-      function drawCanvas4() {
-        drawScalePlot('canvas4Wide', 0, 200, [0, 70, 120, 200], 175);
-        drawScalePlot('canvas4A', 0, 200, [0, 70, 120, 200], 185);
-        drawScalePlot('canvas4B', 80, 100, [80, 85, 90, 95, 100], 185);
+        drawCanvas4();
       }
 
       window.handleS4Predict = function (choice) {
@@ -2402,9 +2369,98 @@
         selected.classList.add('border-sciBlue', 'bg-sky-50', 'ring-2', 'ring-sky-200');
 
         document.getElementById('s4ZoomArea').classList.remove('hidden');
-        document.getElementById('s4PostContent').classList.remove('hidden');
-        setTimeout(drawCanvas4, 30);
+        setTimeout(() => setS4Zoom(s4State.zoom), 30);
       };
+
+      s4ZoomSlider.addEventListener('input', (e) => setS4Zoom(e.target.value));
+      document.getElementById('s4Preset1x').addEventListener('click', () => setS4Zoom(1));
+      document.getElementById('s4Preset8x').addEventListener('click', () => setS4Zoom(8));
+      s4PauseBtn.addEventListener('click', () => {
+        s4State.paused = !s4State.paused;
+        s4PauseBtn.textContent = s4State.paused ? '繼續波動' : '暫停波動';
+      });
+
+      function drawCanvas4() {
+        const info = fitCanvas(document.getElementById('canvas4'), 210);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const padL = 48, padR = 16, padT = 18, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const halfSpan = 100 / s4State.zoom;
+        const minY = 90 - halfSpan;
+        const maxY = 90 + halfSpan;
+        const yOf = (val) => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
+
+        const bandTop = Math.max(padT, yOf(120));
+        const bandBot = Math.min(padT + plotH, yOf(70));
+        if (bandBot > bandTop) {
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.09)';
+          ctx.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+        }
+
+        const midY = yOf(90);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, midY);
+        ctx.lineTo(w - padR, midY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px Inter, "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(Math.round(maxY)), padL - 6, padT + 8);
+        ctx.fillText('平均 90', padL - 6, midY + 4);
+        ctx.fillText(String(Math.max(0, Math.round(minY))), padL - 6, padT + plotH + 4);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('平穩區段時間流 →', padL + plotW / 2, h - 5);
+
+        const samples = 140;
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const x = padL + (i / samples) * plotW;
+          const t = (i / samples) * Math.PI * 5 - s4State.phase;
+          const val = 90 + Math.sin(t) * 3.5 + Math.sin(t * 2.1) * 0.6;
+          const y = yOf(val);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        const trackIdx = Math.floor(samples * 0.72);
+        const trackX = padL + (trackIdx / samples) * plotW;
+        const trackT = (trackIdx / samples) * Math.PI * 5 - s4State.phase;
+        const trackVal = 90 + Math.sin(trackT) * 3.5 + Math.sin(trackT * 2.1) * 0.6;
+        const trackY = yOf(trackVal);
+
+        ctx.beginPath();
+        ctx.arc(trackX, trackY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        const glucBox = document.getElementById('s4GlucagonBox');
+        const insBox = document.getElementById('s4InsulinBox');
+        if (trackVal < 90) {
+          glucBox.className = 'p-3.5 rounded-xl border-2 border-sciOrange bg-orange-50/50 transition-all duration-200';
+          insBox.className = 'p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200';
+        } else {
+          glucBox.className = 'p-3.5 rounded-xl border-2 border-transparent bg-slate-100/70 transition-all duration-200';
+          insBox.className = 'p-3.5 rounded-xl border-2 border-sciBlue bg-sky-50/50 transition-all duration-200';
+        }
+      }
 
       document.getElementById('s4TransferBtn').addEventListener('click', () => {
         const checked = Array.from(document.querySelectorAll('input[name="s4Transfer"]:checked')).map(el => el.value);
@@ -2771,6 +2827,12 @@
         if (s3bState.series.length > 0 && s3bState.animProgress < s3bState.series.length) {
           s3bState.animProgress += 2.5;
           drawCanvas3B();
+        }
+
+        const s4ZoomArea = document.getElementById('s4ZoomArea');
+        if (s4ZoomArea && !s4ZoomArea.classList.contains('hidden') && !s4State.paused) {
+          s4State.phase += 0.025;
+          drawCanvas4();
         }
 
         requestAnimationFrame(animate);
