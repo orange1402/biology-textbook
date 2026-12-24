@@ -95,16 +95,21 @@ main{padding:18px 0 36px}
   <div class="wrap head-row">
     <div class="cluster">
       <a class="nav-pill" href="../index.html">← 首頁</a>
-      <a class="nav-pill" id="backUnitLink" href="../glucose/">← 返回血糖的恆定</a>
       <h1>人體 3D 相對構造探索</h1>
     </div>
     <div class="cluster">
       <label for="systemSelect" style="font-size:12.5px;font-weight:600;color:#475569">學習系統</label>
-      <select id="systemSelect" class="sys-select" aria-label="選擇人體功能系統">
-        <option value="glucose">血糖的恆定調節</option>
-        <option value="__future_temp" disabled>體溫的恆定調節（規劃中）</option>
-        <option value="__future_water" disabled>水分的恆定調節（規劃中）</option>
-        <option value="__future_resp" disabled>呼吸與氣體交換（規劃中）</option>
+      <select id="systemSelect" class="sys-select" aria-label="選擇人體功能系統或前往互動單元">
+        <optgroup label="3D 系統探索">
+          <option value="glucose">血糖的恆定調節</option>
+          <option value="__future_temp" disabled>體溫的恆定調節（規劃中）</option>
+          <option value="__future_water" disabled>水分的恆定調節（規劃中）</option>
+          <option value="__future_resp" disabled>呼吸與氣體交換（規劃中）</option>
+        </optgroup>
+        <optgroup label="前往互動單元">
+          <option value="nav:../glucose/">← 返回血糖的恆定</option>
+          <option value="nav:../temperature/">← 前往體溫的恆定</option>
+        </optgroup>
       </select>
     </div>
   </div>
@@ -195,10 +200,19 @@ const sysId = SYSTEMS[params.get('system')] ? params.get('system') : 'glucose';
 const system = SYSTEMS[sysId];
 
 const $ = id => document.getElementById(id);
-$('systemSelect').value = system.id;
+const sysSelect = $('systemSelect');
+sysSelect.value = system.id;
+sysSelect.addEventListener('change', () => {
+  const val = sysSelect.value;
+  if (val.startsWith('nav:')) {
+    location.href = val.slice(4);
+    return;
+  }
+  if (SYSTEMS[val]) {
+    location.href = `./?system=${encodeURIComponent(val)}`;
+  }
+});
 $('systemDesc').textContent = system.description;
-$('backUnitLink').href = system.backUrl;
-$('backUnitLink').textContent = '← 返回' + system.unitTitle.replace(/^單元 \d+：/, '');
 
 const systemOrgans = Object.fromEntries(system.organIds.map(id => [id, ORGANS[id]]));
 const initState = params.get('state') || 'idle';
