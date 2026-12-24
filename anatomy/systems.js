@@ -1,7 +1,9 @@
-// 人體 3D 相對構造系統資料定義（對應 anatomy/models/anatomy-male.glb 內 140 個真實解剖構造）
-// 未來新增體溫調節、水分恆定、呼吸、消化等系統時，只需在此擴充 ORGANS 與 SYSTEMS 的 meshes 清單即可，無須重新抽檔。
+// 國中生物人體 3D 相對構造系統資料定義
+// 對應 anatomy/models/anatomy-male.glb 內 128 個真實解剖網格，並搭配 viewer.js 依真實座標建構的教學輔助 3D 構造。
+// 遵循專案規範：科學名詞最小化原則、主語不省略原則、純器官原始色彩。
 
 export const ORGANS = {
+  // === 神經與感覺／動器相關 ===
   brain: {
     id: 'brain',
     name: '腦部',
@@ -12,8 +14,211 @@ export const ORGANS = {
     camera: { azim: 0.35, polar: 1.42, dist: 0.58 },
     position: '位於頭骨內，人體最上方，向下連接腦幹與脊髓。',
     shape: '由左、右兩個表面有皺褶的大腦半球組成，後下方還有小腦與腦幹。',
-    functionText: '腦部在察覺緊張、恐懼或劇烈運動等緊急狀況時，會透過神經迅速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素，讓肝臟快速增加血糖供給。',
-    tip: '日常血糖微調主要由胰臟（胰島）直接偵測血糖濃度；遇到突發危險時，才由腦部經神經啟動腎上腺素的快速調節。'
+    functionText: '腦部負責接收感覺訊息、整合判斷並發出命令，是人體重要的神經調節中樞。',
+    tip: '腦部包含大腦、小腦與腦幹三個主要部分，各自負責不同的調節任務。'
+  },
+  cerebrum: {
+    id: 'cerebrum',
+    name: '大腦',
+    tag: '意識與感覺中樞',
+    color: '#e08fa2',
+    meshes: ['brain'],
+    labelOffset: [0.15, 0.05, 0.04],
+    camera: { azim: 0.45, polar: 1.38, dist: 0.50 },
+    position: '位於頭骨內最上方，佔據腦部最大體積，下方為腦幹與小腦。',
+    shape: '分為左、右兩個半球，表面有許多皺褶以增加面積。',
+    functionText: '大腦是視覺、聽覺等感覺與意識思考、記憶的中樞，也能主動下達命令控制舌頭說話與四肢肌肉的意識動作。',
+    tip: '凡是「看到東西後決定踢球」或「感覺到味道」等意識活動，訊息都必須傳到大腦處理。'
+  },
+  cerebellum: {
+    id: 'cerebellum',
+    name: '小腦',
+    tag: '平衡與協調中樞',
+    color: '#d4748a',
+    meshes: ['cerebellum'],
+    labelOffset: [0.14, -0.02, -0.05],
+    camera: { azim: 2.65, polar: 1.46, dist: 0.44 },
+    position: '位於大腦後下方、腦幹後方，靠近後腦杓內側。',
+    shape: '體積比大腦小，表面有許多細密橫紋的橢圓團塊。',
+    functionText: '小腦負責協調全身肌肉的活動並維持身體平衡，使走路、奔跑與精細動作更平穩。',
+    tip: '轉到「背面」或「側面」視角，能清楚看見小腦位在大腦後下方。'
+  },
+  brainstem: {
+    id: 'brainstem',
+    name: '腦幹',
+    tag: '生命與頭部反射中樞',
+    color: '#c97b63',
+    meshes: ['brainstem'],
+    labelOffset: [-0.15, -0.02, -0.02],
+    camera: { azim: -1.15, polar: 1.48, dist: 0.44 },
+    position: '位於大腦下方、小腦前方，向下直接連接脊髓。',
+    shape: '呈短柱狀，是腦部連結脊髓的重要橋樑。',
+    functionText: '腦幹控制呼吸、心跳與體溫等基本生命現象，也負責眨眼、吞嚥與唾液分泌等頭部反射動作。',
+    tip: '腦幹關係到呼吸與心跳，受傷容易危及生命，因此被稱為「生命中樞」。'
+  },
+  spinal_cord: {
+    id: 'spinal_cord',
+    name: '脊髓',
+    tag: '軀幹四肢反射與傳導中樞',
+    color: '#d97706',
+    meshes: ['spinal_cord'],
+    procedural: 'spinalCord',
+    labelOffset: [-0.16, 0.04, -0.05],
+    camera: { azim: 2.85, polar: 1.48, dist: 1.15 },
+    position: '由腦幹向下延伸，位於背部中央的脊椎管內，從頸部一路向下延伸至腰部。',
+    shape: '細長圓柱狀的淡黃色索狀構造，受到脊椎骨保護。',
+    functionText: '脊髓負責在腦部與軀幹、四肢之間傳遞神經訊息，同時也是膝跳反射、手碰熱鍋縮回等四肢反射動作的中樞。',
+    tip: '轉到「背面」視角最清楚！膝跳反射只經過脊髓就發出命令，不須經過大腦，因此反應非常迅速。'
+  },
+  cranial_nerves: {
+    id: 'cranial_nerves',
+    name: '腦神經',
+    tag: '頭部周圍神經',
+    color: '#eab308',
+    meshes: ['cranial_nerves'],
+    procedural: 'cranialNervePaths',
+    defaultOpacity: 1,
+    labelOffset: [-0.16, 0.04, 0.04],
+    camera: { azim: -0.55, polar: 1.46, dist: 0.46 },
+    position: '由腦部發出，分布於頭部，連結眼睛（視神經）、舌頭與唾腺等器官。',
+    shape: '由腦部向外延伸的黃色神經束與分支。',
+    functionText: '腦神經負責將眼睛接收到的視覺訊息傳回大腦，也將腦部發出的命令傳送到舌頭肌肉與唾腺等頭部動器。',
+    tip: '「看到酸梅流口水」時，視覺訊息經由腦神經傳入腦部，再由腦神經把命令傳給唾腺分泌唾液。'
+  },
+  spinal_nerves: {
+    id: 'spinal_nerves',
+    name: '脊神經',
+    tag: '四肢周圍神經（含膝跳路徑）',
+    color: '#f59e0b',
+    meshes: [],
+    procedural: 'kneeReflexNerves',
+    defaultOpacity: 1,
+    labelTargetMesh: 'knee_sensory_nerve',
+    labelOffset: [0.16, -0.02, 0.05],
+    camera: { azim: 0.65, polar: 1.52, dist: 1.18 },
+    position: '由背部腰段脊髓發出，向下延伸至腿部肌肉與膝蓋下方受器位置。',
+    shape: '連結脊髓與下肢的成對長條神經纖維（深橘黃示意感覺神經、亮黃示意運動神經，膝蓋處圓點標示膝跳受器）。',
+    functionText: '叩擊膝蓋下方時，感覺神經將受器產生的訊息傳入脊髓，脊髓立刻透過運動神經把命令傳給腿部肌肉收縮踢腿；進行踢球等意識動作時，大腦命令也會經脊髓與脊神經傳到腿部肌肉。',
+    tip: '觀察膝跳反射路徑：訊息從膝蓋下方圓點出發→沿脊神經進入腰部脊髓→立刻沿脊神經回到大腿肌肉，全程不經過大腦。'
+  },
+  eyes: {
+    id: 'eyes',
+    name: '眼（受器）',
+    tag: '視覺受器',
+    color: '#38bdf8',
+    meshes: ['eye_l', 'eye_r'],
+    labelOffset: [0.14, 0.03, 0.06],
+    camera: { azim: 0.28, polar: 1.44, dist: 0.44 },
+    position: '位於臉部上方左、右眼窩內，後方直接連結視神經通往大腦。',
+    shape: '左右各一顆近似球形的構造。',
+    functionText: '眼是接收光線刺激的視覺受器，能將外界影像轉換成神經訊息，經由腦神經（視神經）傳送至大腦產生視覺。',
+    tip: '眼睛負責「接收刺激（受器）」，但真正「看懂影像並做決定」的是大腦。'
+  },
+  tongue: {
+    id: 'tongue',
+    name: '舌頭',
+    tag: '頭部肌肉動器',
+    color: '#ec6b7e',
+    meshes: ['tongue'],
+    labelOffset: [0.14, -0.03, 0.06],
+    camera: { azim: 0.45, polar: 1.50, dist: 0.42 },
+    position: '位於口腔底部，前方為牙齒，後方銜接咽。',
+    shape: '富有彈性與活動力的粉紅色肌肉器官。',
+    functionText: '在神經系統中，舌頭可作為頭部肌肉動器的代表，接受腦部經腦神經傳來的命令，完成說話、攪拌食物與吞嚥等動作。',
+    tip: '動器不只有四肢的肌肉，頭部的肌肉（如舌頭）與腺體（如唾腺）也都是動器。'
+  },
+  salivary_glands: {
+    id: 'salivary_glands',
+    name: '唾腺',
+    tag: '消化腺／腺體動器',
+    color: '#c084fc',
+    meshes: ['salivary_glands'],
+    labelOffset: [-0.16, -0.05, 0.05],
+    camera: { azim: -0.45, polar: 1.50, dist: 0.42 },
+    position: '位於口腔周圍與下顎內側，開口通往口腔。',
+    shape: '成對分布於口腔周圍的淡紫色小腺體。',
+    functionText: '唾腺受神經調節時會分泌唾液進入口腔，唾液中含有酵素，能初步分解食物中的澱粉。',
+    tip: '在神經系統中，唾腺是「腺體動器」的經典例子；在消化系統中，唾腺則是第一個發揮作用的消化腺。'
+  },
+
+  // === 消化系統相關 ===
+  mouth: {
+    id: 'mouth',
+    name: '口腔（舌與牙齒）',
+    tag: '消化道起點',
+    color: '#f472b6',
+    meshes: ['tongue', 'teeth'],
+    labelOffset: [0.15, 0.02, 0.06],
+    camera: { azim: 0.40, polar: 1.48, dist: 0.48 },
+    position: '位於臉部下方，是食物進入消化道的第一站，後方連接咽。',
+    shape: '由上下排列的牙齒與富有肌肉的舌頭共同構成口腔內部構造。',
+    functionText: '牙齒負責咀嚼磨碎食物以增加接觸面積，舌頭負責攪拌食物使其與唾液混合，並將食物推向咽部吞嚥。',
+    tip: '口腔內同時進行「牙齒磨碎（物理作用）」與「唾液分解澱粉（化學作用）」。'
+  },
+  pharynx: {
+    id: 'pharynx',
+    name: '咽',
+    tag: '食物與空氣共同通道',
+    color: '#f59e8b',
+    meshes: ['pharynx'],
+    labelOffset: [-0.15, 0.06, 0.04],
+    camera: { azim: -0.55, polar: 1.48, dist: 0.50 },
+    position: '位於口腔後方與頸部上方，下方分別連接前方的氣管與後方的食道。',
+    shape: '漏斗狀的肌性短管。',
+    functionText: '咽是食物與空氣共同經過的通道，吞嚥時會引導食物進入後方的食道，避免食物誤入氣管。',
+    tip: '在消化系統與呼吸系統裡都會看到「咽」，因為它是兩條路徑的交會點。'
+  },
+  esophagus: {
+    id: 'esophagus',
+    name: '食道',
+    tag: '食物輸送通道',
+    color: '#e07a5f',
+    meshes: ['esophagus'],
+    labelOffset: [0.15, 0.04, 0.04],
+    camera: { azim: 0.45, polar: 1.48, dist: 0.72 },
+    position: '位於胸腔中央偏後方，緊貼在氣管背面，向上接咽、向下穿過橫膈連接胃。',
+    shape: '細長且具肌肉彈性的管狀構造。',
+    functionText: '食道透過管壁肌肉的規律收縮（蠕動），將吞嚥後的食物由咽部向下推送至胃中；食道本身不分泌消化液。',
+    tip: '轉到「側面」視角觀察，可以發現食道位在胸腔深處，一路向下接到左上方腹腔的胃。'
+  },
+  stomach: {
+    id: 'stomach',
+    name: '胃',
+    tag: '暫存與初步分解蛋白質',
+    color: '#e88d72',
+    meshes: ['stomach'],
+    labelOffset: [0.16, 0.03, 0.06],
+    camera: { azim: 0.42, polar: 1.48, dist: 0.64 },
+    position: '位於腹腔左上方（面對人體時的右側），在肝臟左下方、胰臟的前上方。',
+    shape: '寬大的囊袋狀肌肉器官，上端接食道、下端接小腸。',
+    functionText: '胃壁肌肉收縮能攪拌磨碎食物，胃腺分泌的胃液呈酸性，可殺菌並初步分解食物中的蛋白質。',
+    tip: '轉到「背面」或「側面」看，會發現胰臟其實躲在胃的後方。'
+  },
+  small_intestine: {
+    id: 'small_intestine',
+    name: '小腸',
+    tag: '主要消化與吸收場所',
+    color: '#e6a57e',
+    meshes: ['small_intestine'],
+    labelOffset: [0.18, -0.04, 0.08],
+    camera: { azim: 0.25, polar: 1.50, dist: 0.78 },
+    position: '盤曲在腹腔中下方中央區域，被大腸圍繞在四周，上端接胃、下端接大腸。',
+    shape: '非常細長且反覆彎曲摺疊的管狀構造。',
+    functionText: '小腸接收來自肝臟的膽汁、胰臟的胰液及自身分泌的腸液，完成醣類、蛋白質與脂質的分解，也是吸收大部分養分（如葡萄糖）與水分的主要器官。',
+    tip: '小腸是整條消化道最長的一段，內壁還有許多皺褶與絨毛，能大幅增加吸收養分的面積。'
+  },
+  colon: {
+    id: 'colon',
+    name: '大腸',
+    tag: '吸收剩餘水分與形成糞便',
+    color: '#b57b65',
+    meshes: ['colon'],
+    labelOffset: [-0.20, -0.02, 0.06],
+    camera: { azim: -0.25, polar: 1.50, dist: 0.85 },
+    position: '呈倒 U 字形圍繞在小腸的外圍（腹腔右、上、左側），末端通往肛門。',
+    shape: '管徑比小腸粗、長度較短，外緣呈現一節一節的皺囊狀。',
+    functionText: '大腸吸收食物殘渣中剩餘的水分，使未消化的殘渣逐漸成形為糞便並經由肛門排出；大腸不分泌消化液。',
+    tip: '從正面看最明顯：大腸像一個門框把小腸包在中間。'
   },
   liver: {
     id: 'liver',
@@ -21,12 +226,25 @@ export const ORGANS = {
     tag: '儲存與釋出器官',
     color: '#8f3a2e',
     meshes: ['liver'],
-    labelOffset: [-0.14, 0.05, 0.08],
+    labelOffset: [-0.15, 0.05, 0.08],
     camera: { azim: -0.45, polar: 1.48, dist: 0.68 },
-    position: '位於腹腔右上方（面對人體時的左側），緊貼橫膈膜下方，位置比腎臟與胰臟更靠前方。',
+    position: '位於腹腔右上方（面對人體時的左側），緊貼橫膈下方，位置比腎臟與胰臟更靠前方。',
     shape: '體積較大的紅褐色楔形（近似三角形）器官，右側較厚圓、向左側漸細。',
-    functionText: '血糖偏高時，肝臟在胰島素作用下將血液中的葡萄糖轉變成肝醣儲存；血糖偏低或遇到緊急狀況時，肝臟在升糖素或腎上腺素作用下將肝醣分解，釋出葡萄糖進入血液。',
-    tip: '肝臟儲存的肝醣可以分解成葡萄糖再釋回血液中，是沒有進食時維持血糖的重要來源。'
+    functionText: '肝臟是人體最大的腺體，同時參與消化（分泌膽汁）、血糖恆定（儲存與分解肝醣）以及解毒（將有毒的氨轉變成尿素）等重要功能。',
+    tip: '肝臟雖不屬於食物經過的消化道，但分泌的膽汁會經導管送到小腸協助消化脂質。'
+  },
+  gallbladder: {
+    id: 'gallbladder',
+    name: '膽囊',
+    tag: '儲存與濃縮膽汁',
+    color: '#2e8b57',
+    meshes: ['gallbladder'],
+    labelOffset: [-0.16, -0.03, 0.06],
+    camera: { azim: -0.58, polar: 1.54, dist: 0.56 },
+    position: '緊貼在肝臟下緣內側（腹腔右上方），從正面看容易被肝臟部分遮住。',
+    shape: '梨形或水滴狀的小型暗綠色囊袋。',
+    functionText: '膽囊負責儲存並濃縮肝臟製造的膽汁；進食含油脂食物時，膽囊收縮將膽汁排入小腸以乳化脂質。',
+    tip: '注意常考迷思：膽汁是由「肝臟」製造的，膽囊只負責「儲存與濃縮」，本身不製造膽汁！'
   },
   pancreas: {
     id: 'pancreas',
@@ -41,6 +259,309 @@ export const ORGANS = {
     functionText: '胰臟中的胰島直接偵測血液中的葡萄糖濃度：血糖偏高時，胰島分泌胰島素使血糖下降；血糖偏低時，胰島分泌升糖素促使肝臟釋出葡萄糖使血糖回升。',
     tip: '切換到「側面」視角觀察，可以看到胰臟藏在腹腔較深處，而不是緊貼肚皮表面。'
   },
+
+  // === 循環與心臟相關 ===
+  heart: {
+    id: 'heart',
+    name: '心臟',
+    tag: '推動血液循環的幫浦',
+    color: '#c8323c',
+    meshes: ['heart'],
+    labelOffset: [0.14, 0.02, 0.08],
+    camera: { azim: 0.25, polar: 1.48, dist: 0.54 },
+    position: '位於胸腔中央偏左、兩側肺臟之間，底部略朝向左下方傾斜。',
+    shape: '大小約如本人握緊的拳頭，呈倒圓錐形的厚壁肌肉器官，內部分為左、右心房與左、右心室四個腔室。',
+    functionText: '心臟有節律地收縮與舒張，將血液壓入動脈送往肺部與全身，並接收靜脈流回的血液，是血液循環的動力來源。',
+    tip: '觀察時記得左右對應：畫面左側其實是「人體的右側（右心房、右心室）」，畫面右側才是「人體的左側（左心房、左心室）」。'
+  },
+  heart_ra: {
+    id: 'heart_ra',
+    name: '右心房',
+    tag: '接收全身靜脈血',
+    color: '#2563eb',
+    meshes: [],
+    procedural: 'heartChamber',
+    chamberOffset: [-0.30, 0.24, 0.08],
+    labelOffset: [-0.12, 0.04, 0.04],
+    camera: { azim: -0.35, polar: 1.44, dist: 0.44 },
+    position: '位於心臟右上方（面對人體時的左上方），直接連接上腔靜脈與下腔靜脈。',
+    shape: '心臟右上腔室（模型中以藍色圓點標示其相對位置，代表此處承接缺氧血）。',
+    functionText: '右心房負責接收由上腔靜脈與下腔靜脈送回的全身缺氧血，再將血液往下送到右心室。',
+    tip: '記憶口訣：「房收血、室壓血」——上腔與下腔靜脈把全身的血送回右心房。'
+  },
+  heart_rv: {
+    id: 'heart_rv',
+    name: '右心室',
+    tag: '將缺氧血壓往肺部',
+    color: '#1d4ed8',
+    meshes: [],
+    procedural: 'heartChamber',
+    chamberOffset: [-0.18, -0.22, 0.28],
+    labelOffset: [-0.12, -0.05, 0.06],
+    camera: { azim: -0.15, polar: 1.52, dist: 0.44 },
+    position: '位於心臟右下方偏前側，在右心房下方，向上連接肺動脈。',
+    shape: '心臟右下腔室（模型中以深藍色圓點標示位置，內為缺氧血）。',
+    functionText: '右心室收縮時將缺氧血壓入肺動脈，送往左、右肺進行氣體交換，是「肺循環」的起點。',
+    tip: '右心室與肺動脈相連，只需把血液送到旁邊的肺部，因此心肌厚度較左心室薄。'
+  },
+  heart_la: {
+    id: 'heart_la',
+    name: '左心房',
+    tag: '接收肺部充氧血',
+    color: '#ef4444',
+    meshes: [],
+    procedural: 'heartChamber',
+    chamberOffset: [0.22, 0.24, -0.18],
+    labelOffset: [0.12, 0.04, 0.02],
+    camera: { azim: 2.35, polar: 1.44, dist: 0.44 },
+    position: '位於心臟左上方偏背側，直接連接來自左、右肺的四條肺靜脈。',
+    shape: '心臟左上腔室（模型中以鮮紅色圓點標示位置，內為充氧血）。',
+    functionText: '左心房接收由肺靜脈送回的充氧血，再將血液往下送到左心室。',
+    tip: '轉到「背面」或「左側」能清楚看見肺靜脈從背後匯入左心房！'
+  },
+  heart_lv: {
+    id: 'heart_lv',
+    name: '左心室',
+    tag: '將充氧血壓往全身',
+    color: '#dc2626',
+    meshes: [],
+    procedural: 'heartChamber',
+    chamberOffset: [0.26, -0.20, 0.16],
+    labelOffset: [0.12, -0.05, 0.06],
+    camera: { azim: 0.48, polar: 1.52, dist: 0.44 },
+    position: '位於心臟左下方（心尖位置），在左心房下方，向上連接主動脈。',
+    shape: '心臟左下腔室（模型中以紅色圓點標示位置），心肌壁是四個腔室中最厚的。',
+    functionText: '左心室強力收縮將充氧血壓入主動脈，送往頭頸、軀幹與四肢全身細胞，是「體循環」的起點。',
+    tip: '因為左心室要把血液送到最遠的頭部與腳趾，所以左心室的肌肉壁最厚實。'
+  },
+  aorta: {
+    id: 'aorta',
+    name: '主動脈',
+    tag: '體循環主要動脈（充氧血）',
+    color: '#dc2626',
+    meshes: ['aorta'],
+    labelTargetMesh: 'aorta',
+    labelOffset: [0.05, 0.21, 0.04],
+    camera: { azim: 0.35, polar: 1.42, dist: 0.62 },
+    position: '由左心室上方發出，先向上形成拱形（主動脈弓）並分枝通往頭頸部，再沿脊椎前方一路向下延伸至腹腔。',
+    shape: '人體管徑最粗、管壁厚而富彈性的鮮紅色動脈主幹。',
+    functionText: '主動脈承接左心室壓出的高壓充氧血，再經由各級動脈分枝將氧氣與養分運送到全身組織細胞。',
+    tip: '主動脈上方分出的兩條大分支通往頭部，主幹則向後轉折向下供應軀幹與下肢。'
+  },
+  vena_cava_sup: {
+    id: 'vena_cava_sup',
+    name: '上腔靜脈',
+    tag: '上半身血液回流（缺氧血）',
+    color: '#2563eb',
+    meshes: ['vena_cava_superior'],
+    labelOffset: [-0.14, 0.06, 0.04],
+    camera: { azim: -0.40, polar: 1.40, dist: 0.48 },
+    position: '位於心臟右上方、主動脈右側，直接垂直向下匯入右心房。',
+    shape: '短而粗的藍色大靜脈主幹。',
+    functionText: '上腔靜脈匯集頭部、頸部、雙臂與上半身的缺氧血，將血液送回心臟的右心房。',
+    tip: '觀察心臟右上方：上腔靜脈從上方接進右心房，下腔靜脈則從下方接進右心房。'
+  },
+  vena_cava_inf: {
+    id: 'vena_cava_inf',
+    name: '下腔靜脈',
+    tag: '下半身血液回流（缺氧血）',
+    color: '#1d4ed8',
+    meshes: ['vena_cava_inferior'],
+    labelOffset: [-0.15, -0.06, 0.04],
+    camera: { azim: -0.35, polar: 1.52, dist: 0.64 },
+    position: '位於腹腔與胸腔偏右側（與主動脈並行），一路向上匯入右心房底部。',
+    shape: '粗大的垂直藍色靜脈主幹，由下半身向上直通心臟。',
+    functionText: '下腔靜脈匯集雙腿、腹部與肝臟、腎臟等下半身器官的缺氧血，將血液送回右心房。',
+    tip: '下腔靜脈和主動脈在腹腔裡並排而行，但血流方向剛好相反：主動脈向下送出，下腔靜脈向上送回心臟。'
+  },
+  pulmonary_artery: {
+    id: 'pulmonary_artery',
+    name: '肺動脈',
+    tag: '心臟 → 肺部（缺氧血）',
+    color: '#3b82f6',
+    meshes: [],
+    procedural: 'pulmonaryArtery',
+    labelTargetMesh: 'pulmonary_trunk',
+    labelOffset: [0.13, 0.08, 0.06],
+    camera: { azim: 0.15, polar: 1.40, dist: 0.56 },
+    position: '由右心室前上方發出，向上穿過主動脈下方後分岔為左、右兩支，分別進入左、右肺。',
+    shape: '呈 T 字或 Y 字分岔的藍色大血管（藍色代表內流缺氧血）。',
+    functionText: '肺動脈將右心室壓出的缺氧血（含較多二氧化碳）運送到肺部微血管進行氣體交換。',
+    tip: '重要觀念：動脈的定義是「血液離開心臟」，不一定是充氧血！肺動脈裡流的是缺氧血。'
+  },
+  pulmonary_vein: {
+    id: 'pulmonary_vein',
+    name: '肺靜脈',
+    tag: '肺部 → 心臟（充氧血）',
+    color: '#ef4444',
+    meshes: [],
+    procedural: 'pulmonaryVein',
+    labelTargetMesh: 'pulmonary_vein_1',
+    labelOffset: [0.14, -0.02, -0.06],
+    camera: { azim: 2.75, polar: 1.48, dist: 0.56 },
+    position: '由左、右肺內側各分出兩條，朝中央後方匯入心臟的左心房。',
+    shape: '四條由左右兩側匯入心臟背面的鮮紅色血管（紅色代表內流充氧血）。',
+    functionText: '肺靜脈將肺部完成氣體交換後的充氧血送回心臟左心房，準備進入體循環供應全身。',
+    tip: '轉到「背面」視角能清楚看到四條紅色肺靜脈從左右肺接回左心房！靜脈的定義是「血液流回心臟」，肺靜脈流的是充氧血。'
+  },
+  systemic_arteries: {
+    id: 'systemic_arteries',
+    name: '體循環動脈',
+    tag: '將充氧血送往全身',
+    color: '#dc2626',
+    meshes: [
+      'aorta', 'carotid_l', 'carotid_r',
+      'arteries_head', 'arteries_thorax', 'arteries_abdomen',
+      'arteries_pelvis', 'arteries_arm_l', 'arteries_arm_r',
+      'arteries_leg_l', 'arteries_leg_r'
+    ],
+    labelTargetMesh: 'aorta',
+    labelOffset: [0.18, 0.12, 0.08],
+    defaultOpacity: 0.90,
+    camera: { azim: 0.22, polar: 1.48, dist: 2.55 },
+    position: '由心臟左心室出發，經主動脈分枝遍布頭、胸、腹、雙臂與雙腿全身各處。',
+    shape: '以紅色呈現、由粗主幹向外越分越細的樹枝狀血管網。',
+    functionText: '體循環動脈負責將左心室壓出的充氧血與養分（如葡萄糖）運送到全身各處微血管，供給組織細胞使用。',
+    tip: '所有動脈的共通點都是「將血液帶離心臟」。'
+  },
+  systemic_veins: {
+    id: 'systemic_veins',
+    name: '體循環靜脈',
+    tag: '將缺氧血送回心臟',
+    color: '#2563eb',
+    meshes: [
+      'vena_cava_superior', 'vena_cava_inferior',
+      'veins_thorax', 'veins_abdomen', 'veins_pelvis',
+      'veins_arm_l', 'veins_arm_r', 'veins_leg_l', 'veins_leg_r'
+    ],
+    labelTargetMesh: 'vena_cava_inferior',
+    labelOffset: [-0.20, 0.04, 0.08],
+    defaultOpacity: 0.90,
+    camera: { azim: -0.22, polar: 1.48, dist: 2.55 },
+    position: '由全身四肢、軀幹與頭部匯聚，最後經上腔靜脈與下腔靜脈回到右心房。',
+    shape: '以藍色呈現、與動脈伴行並由細漸粗匯回心臟的血管網。',
+    functionText: '體循環靜脈收集全身組織細胞代謝後的缺氧血（含二氧化碳與廢物），透過上、下腔靜脈送回心臟右心房。',
+    tip: '所有靜脈的共通點都是「將血液送回心臟」。'
+  },
+
+  // === 呼吸系統相關 ===
+  trachea: {
+    id: 'trachea',
+    name: '氣管',
+    tag: '主要空氣通道',
+    color: '#60a5fa',
+    meshes: ['trachea'],
+    labelOffset: [-0.14, 0.03, 0.05],
+    camera: { azim: -0.35, polar: 1.45, dist: 0.56 },
+    position: '位於頸部前側正中央、食道的前方，上接咽喉、下端在胸腔分岔成支氣管。',
+    shape: '筆直的淡藍色圓管，管壁具有軟骨支撐以保持呼吸道暢通。',
+    functionText: '氣管是空氣進出肺部的必經管道，內壁纖毛與黏液可阻擋並清除吸入的灰塵與異物。',
+    tip: '從側面觀察：氣管位在食道的「前方」，吞嚥時會厭會蓋住氣管入口避免嗆到。'
+  },
+  bronchi: {
+    id: 'bronchi',
+    name: '支氣管',
+    tag: '分支進入左右肺',
+    color: '#3b82f6',
+    meshes: ['bronchi'],
+    labelOffset: [0.15, 0.10, 0.05],
+    camera: { azim: 0.25, polar: 1.46, dist: 0.58 },
+    position: '位於胸腔上部中央，由氣管下端分岔出左、右兩支分別伸入左、右肺中。',
+    shape: '如倒立樹幹分岔般的管狀構造，進入肺內後繼續越分越細，末端連接大量肺泡。',
+    functionText: '支氣管將氣管送來的空氣分流導入左、右肺內的肺泡，同時將肺泡排出的二氧化碳導回氣管呼出。',
+    tip: '支氣管藏在兩側肺臟中央深處，點選「空氣進出路線」就能透視看清分岔結構。'
+  },
+  lungs: {
+    id: 'lungs',
+    name: '肺',
+    tag: '氣體交換的主要器官',
+    color: '#f29cb0',
+    meshes: ['lung_l', 'lung_r'],
+    labelTargetMesh: 'lung_l',
+    labelOffset: [0.18, -0.04, 0.06],
+    camera: { azim: 0.30, polar: 1.46, dist: 0.88 },
+    position: '左右各一個，位於胸腔內、心臟兩側，外圍受肋骨保護，底部緊貼橫膈。',
+    shape: '海綿狀、富有彈性的粉紅色大型圓錐狀器官，內部充滿數億個微小的肺泡。',
+    functionText: '肺是氣體交換的場所：吸入的氧氣經肺泡進入微血管中的血液，血液中的二氧化碳則進入肺泡隨呼氣排出。',
+    tip: '肺本身沒有肌肉，不會自己主動擴張或收縮，必須靠肋骨與橫膈改變胸腔體積來帶動空氣進出！'
+  },
+  diaphragm: {
+    id: 'diaphragm',
+    name: '橫膈',
+    tag: '分隔胸腹腔的呼吸肌肉',
+    color: '#c25e5e',
+    meshes: ['diaphragm'],
+    labelOffset: [-0.18, -0.03, 0.06],
+    camera: { azim: -0.32, polar: 1.54, dist: 0.86 },
+    position: '位於胸腔最底部、肺與心臟正下方、肝臟與胃的正上方，像一層薄膜隔開胸腔與腹腔。',
+    shape: '向上拱起的圓頂狀（降落傘狀）肌肉薄膜。',
+    functionText: '吸氣時橫膈收縮下降，使胸腔體積變大、壓力變小，空氣進入肺中；呼氣時橫膈舒張上升，胸腔體積變小，將空氣擠出肺外。',
+    tip: '轉到「側面」看最清楚：橫膈是拱起在肺底下的弧形肌肉，下降時就能拉大胸腔空間。'
+  },
+  ribs: {
+    id: 'ribs',
+    name: '肋骨與胸腔肌肉',
+    tag: '保護胸腔並參與呼吸運動',
+    color: '#cbd5e1',
+    meshes: ['ribs_l', 'ribs_r', 'intercostals_l', 'intercostals_r'],
+    meshColors: {
+      ribs_l: '#d8dee9',
+      ribs_r: '#d8dee9',
+      intercostals_l: '#d98a82',
+      intercostals_r: '#d98a82'
+    },
+    labelTargetMesh: 'ribs_r',
+    labelOffset: [-0.18, 0.06, 0.06],
+    defaultOpacity: 0.42,
+    camera: { azim: -0.45, polar: 1.46, dist: 1.05 },
+    position: '環繞於整個胸腔外圍，保護內部的肺臟與心臟，肋骨之間連結著肌肉。',
+    shape: '左右成對弧形彎曲的骨骼籠架（肋骨）與夾在肋骨之間的肌肉。',
+    functionText: '吸氣時肋骨向上向外抬起，配合橫膈下降擴大胸腔體積；呼氣時肋骨向內向下回落，配合橫膈上升縮小胸腔體積。',
+    tip: '平時已半透明呈現以方便看見內部的肺與支氣管；點選「呼吸運動相關構造」即可清楚對照肋骨與橫膈的配合。'
+  },
+
+  // === 內分泌系統相關 ===
+  pituitary: {
+    id: 'pituitary',
+    name: '腦垂腺',
+    tag: '內分泌系統的總指揮',
+    color: '#a855f7',
+    meshes: ['pituitary'],
+    labelOffset: [0.14, 0.03, 0.05],
+    camera: { azim: 0.50, polar: 1.45, dist: 0.36 },
+    position: '位於大腦正下方深處（兩眼後方中央），體積非常小但地位關鍵。',
+    shape: '約如一顆豌豆大小的卵圓形小腺體。',
+    functionText: '腦垂腺分泌生長激素調節個體生長發育，並分泌多種激素去促進或調節甲狀腺、腎上腺與性腺等其他內分泌腺的活動。',
+    tip: '腦垂腺雖小，卻能透過血液運送激素指揮許多其他內分泌腺，常被稱為「內分泌系統的總指揮」。'
+  },
+  thyroid: {
+    id: 'thyroid',
+    name: '甲狀腺',
+    tag: '調節代謝與生長',
+    color: '#d96b6b',
+    meshes: [],
+    procedural: 'thyroid',
+    labelOffset: [0.09, 0.02, 0.04],
+    camera: { azim: 0.25, polar: 1.46, dist: 0.40 },
+    position: '位於頸部前方、喉結下方，左右兩葉包覆在氣管前側與兩旁（教學位置示意）。',
+    shape: '左右對稱、中央相連的蝴蝶形或盾牌形粉紅色腺體。',
+    functionText: '甲狀腺分泌甲狀腺素，能促進細胞代謝速率、協助產生熱量，也與幼年時期的生長發育及神經系統發展密切相關。',
+    tip: '甲狀腺位在頸部前方的氣管兩側；如果想找「副甲狀腺」，記得把模型轉到背面看甲狀腺的後面！'
+  },
+  parathyroid: {
+    id: 'parathyroid',
+    name: '副甲狀腺',
+    tag: '調節血液中的鈣濃度',
+    color: '#eab308',
+    meshes: [],
+    procedural: 'parathyroid',
+    labelOffset: [-0.09, -0.02, -0.04],
+    camera: { azim: 2.75, polar: 1.46, dist: 0.34 },
+    position: '共有四顆，成對嵌在甲狀腺左右兩葉的「背面」上下方（教學位置示意）。',
+    shape: '四顆米粒或小豆般大小的金黃色微小腺體。',
+    functionText: '副甲狀腺分泌副甲狀腺素，能調節血液中鈣離子的濃度，維持骨骼與肌肉、神經正常的生理機能。',
+    tip: '從正面容易被甲狀腺擋住，點選「副甲狀腺」或切到「背面」視角就能一次看到背後的四顆小腺體！'
+  },
   adrenal: {
     id: 'adrenal',
     name: '腎上腺',
@@ -54,19 +575,62 @@ export const ORGANS = {
     functionText: '當腦部察覺緊急狀況並透過神經傳來訊號時，腎上腺會迅速分泌腎上腺素進入血液，促使肝臟將儲存的肝醣快速轉變成葡萄糖，供應肌肉急需的能量。',
     tip: '切換到「背面」視角最清楚！腎上腺和腎臟是兩個不同的器官：腎上腺是位在腎臟上方的內分泌腺。'
   },
+  gonads: {
+    id: 'gonads',
+    name: '性腺',
+    tag: '生殖與第二性徵調節',
+    color: '#ec4899',
+    meshes: ['reproductive'],
+    labelOffset: [0.17, -0.02, 0.06],
+    camera: { azim: 0.35, polar: 1.52, dist: 0.68 },
+    position: '位於骨盆腔與下腹部（本 3D 模型為男性構造，呈現睪丸與周邊生殖位置；女性性腺為位於骨盆腔兩側的卵巢）。',
+    shape: '成對的生殖腺構造（男性為睪丸，女性為卵巢）。',
+    functionText: '性腺能產生生殖細胞（精子或卵），並分泌性激素促進青春期第二性徵的發育與維持。',
+    tip: '男女的性腺名稱與位置略有不同：男性為睪丸、女性為卵巢，皆受腦垂腺分泌的激素調節。'
+  },
+
+  // === 排泄與水分恆定相關 ===
   kidney: {
     id: 'kidney',
     name: '腎臟',
-    tag: '位置參照／排泄器官',
+    tag: '過濾廢物與調節水分',
     color: '#8a343b',
     meshes: ['kidney_l', 'kidney_r'],
-    labelOffset: [-0.22, -0.04, -0.04],
-    camera: { azim: 3.10, polar: 1.54, dist: 0.68 },
+    labelOffset: [-0.20, -0.03, -0.04],
+    camera: { azim: 3.10, polar: 1.52, dist: 0.68 },
     position: '左右各一個，位於腰部兩側、貼近背部（腹腔後方）；右側腎臟上方有較大的肝臟，因此右腎位置略低於左腎。',
     shape: '暗紅褐色的蠶豆形（豆形）器官，凹陷處朝向中央主要血管。',
-    functionText: '腎臟主要負責過濾血液中的廢物、形成尿液並協助維持體內水分恆定。在血糖單元中，認識腎臟的位置能幫助你準確找到緊貼在它上方的腎上腺。',
-    tip: '不要把「腎臟」和「腎上腺」混淆：分泌腎上腺素的是腎臟上方的「腎上腺」，不是腎臟本身。'
+    functionText: '腎臟過濾血液中的尿素、多餘水分與鹽類以形成尿液，是維持體內水分與含氮廢物恆定的主要器官。',
+    tip: '轉到「背面」看最清楚：腎臟長在後腰部而不是肚皮前面，左右各一顆。'
   },
+  ureter: {
+    id: 'ureter',
+    name: '輸尿管',
+    tag: '輸送尿液至膀胱',
+    color: '#e5b869',
+    meshes: ['ureter_l', 'ureter_r'],
+    labelOffset: [0.16, -0.02, 0.04],
+    camera: { azim: 0.25, polar: 1.52, dist: 0.72 },
+    position: '左右各一條，從左、右腎臟內側向下延伸，貫穿下腹後方連接至骨盆內的膀胱。',
+    shape: '細長且略微彎曲的淡黃色管道。',
+    functionText: '輸尿管透過管壁收縮，持續將腎臟形成的尿液向下輸送到膀胱中暫存。',
+    tip: '輸尿管只負責把尿液從腎臟「輸送」到膀胱，形成尿液的地方是腎臟。'
+  },
+  bladder: {
+    id: 'bladder',
+    name: '膀胱',
+    tag: '暫時儲存尿液',
+    color: '#d97757',
+    meshes: ['bladder'],
+    labelOffset: [-0.15, -0.04, 0.06],
+    camera: { azim: 0.20, polar: 1.56, dist: 0.62 },
+    position: '位於骨盆腔最下方偏前側，上方承接兩條輸尿管，下方連接尿道。',
+    shape: '具有伸縮彈性的囊袋狀肌肉器官。',
+    functionText: '膀胱負責暫時儲存由輸尿管送來的尿液；當尿液累積到一定量時會產生尿意，再經由尿道排出體外。',
+    tip: '膀胱只是「儲水袋」，即使排尿頻率改變，決定製造多少尿液的仍是腎臟。'
+  },
+
+  // === 共用通道與動器 ===
   vessels: {
     id: 'vessels',
     name: '血管',
@@ -117,7 +681,7 @@ export const ORGANS = {
     tag: '緊急訊息傳導通道',
     color: '#eab308',
     meshes: ['spinal_cord'],
-    connectAdrenalBranches: true,
+    procedural: 'adrenalNerves',
     defaultOpacity: 0.5,
     labelOffset: [-0.20, 0.18, -0.06],
     camera: { azim: 2.85, polar: 1.46, dist: 1.15 },
@@ -142,13 +706,339 @@ export const ORGANS = {
 };
 
 export const SYSTEMS = {
+  // 1. 消化系統
+  digestive: {
+    id: 'digestive',
+    name: '消化系統',
+    group: 'main',
+    defaultOrgan: 'stomach',
+    defaultView: { target: [0, 1.22, 0.02], dist: 1.68, frontAzim: 0.14, polar: 1.48 },
+    description: '透過真實人體 3D 模型觀察食物經過的「消化道（口腔、咽、食道、胃、小腸、大腸）」與分泌消化液的「消化腺（唾腺、肝臟、膽囊、胰臟）」前後層疊位置。',
+    organIds: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
+    organOverrides: {
+      salivary_glands: {
+        tag: '消化腺（分泌唾液）',
+        functionText: '唾腺分泌唾液進入口腔，唾液中的酵素可將食物中的澱粉初步分解為較小的醣類。',
+        tip: '唾腺是第一組發揮功能的消化腺，食物本身不會進入唾腺內部。'
+      },
+      liver: {
+        tag: '消化腺（製造膽汁）',
+        functionText: '肝臟製造膽汁並送至膽囊儲存，進食後排入小腸將大塊脂質乳化成小油滴，幫助後續分解。',
+        tip: '注意：膽汁不含消化酵素，但能將脂質乳化成微小油滴，大幅增加酵素作用的表面積。'
+      },
+      pancreas: {
+        tag: '消化腺（分泌胰液）',
+        functionText: '胰臟分泌含有多種酵素的胰液，經由導管送入小腸，能分解食物中的醣類、蛋白質與脂質。',
+        tip: '點選「分泌消化液（消化腺）」並轉到側面，能清楚看到藏在胃後方的胰臟！'
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '全部構造',
+        active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon', 'salivary_glands', 'liver', 'gallbladder', 'pancreas'],
+        summary: '消化系統由「消化道」與「消化腺」組成；試著拖曳旋轉至側面或背面，觀察肝臟、胃、膽囊與胰臟的前後重疊位置。'
+      },
+      {
+        id: 'tract',
+        label: '食物移動路線（消化道）',
+        active: ['mouth', 'pharynx', 'esophagus', 'stomach', 'small_intestine', 'colon'],
+        summary: '食物依序經過：口腔 → 咽 → 食道 → 胃 → 小腸（主要消化與吸收） → 大腸（吸收剩餘水分） → 肛門排出。食物不會進入肝臟、膽囊或胰臟。'
+      },
+      {
+        id: 'glands',
+        label: '分泌消化液（消化腺）',
+        active: ['salivary_glands', 'liver', 'gallbladder', 'pancreas'],
+        summary: '唾腺分泌唾液至口腔；肝臟製造膽汁（儲存在膽囊）與胰臟分泌胰液，皆經由導管注入小腸協助分解食物（胃壁與小腸壁內亦分別有胃腺與腸腺）。'
+      }
+    ]
+  },
+
+  // 2. 循環系統（A）：體循環與肺循環
+  circulation: {
+    id: 'circulation',
+    name: '循環系統｜體循環與肺循環',
+    group: 'main',
+    defaultOrgan: 'heart',
+    defaultView: { target: [0, 0.90, 0.01], dist: 2.92, frontAzim: 0.14, polar: 1.48 },
+    description: '從全身尺度對照「體循環（心臟 ⇄ 全身）」與「肺循環（心臟 ⇄ 肺部）」兩條相連的血液循環路徑，區分充氧血（紅）與缺氧血（藍）流向。',
+    organIds: ['heart', 'lungs', 'systemic_arteries', 'systemic_veins', 'pulmonary_artery', 'pulmonary_vein'],
+    organOverrides: {
+      heart: {
+        labelOffset: [-0.22, -0.04, 0.06]
+      },
+      lungs: {
+        tag: '肺循環氣體交換場所',
+        defaultOpacity: 0.36,
+        labelOffset: [-0.24, 0.12, 0.04],
+        functionText: '肺部微血管讓來自肺動脈的缺氧血釋出二氧化碳、吸收氧氣，轉變為充氧血後經肺靜脈送回左心房。',
+        tip: '肺臟已適度透明處理，方便你直接透視進出肺部的藍色肺動脈與紅色肺靜脈。'
+      },
+      pulmonary_artery: {
+        labelOffset: [0.18, 0.12, 0.05]
+      },
+      pulmonary_vein: {
+        labelOffset: [0.22, -0.04, -0.02]
+      },
+      systemic_arteries: {
+        labelTargetMesh: 'arteries_leg_l',
+        labelOffset: [0.18, 0.08, 0.04]
+      },
+      systemic_veins: {
+        labelTargetMesh: 'veins_leg_r',
+        labelOffset: [-0.18, 0.08, 0.04]
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '全部循環',
+        active: ['heart', 'lungs', 'systemic_arteries', 'systemic_veins', 'pulmonary_artery', 'pulmonary_vein'],
+        summary: '人體的血液循環由心臟推動，同時串聯「體循環（心臟 ⇄ 全身）」與「肺循環（心臟 ⇄ 肺部）」兩大迴路，紅色示意充氧血、藍色示意缺氧血。'
+      },
+      {
+        id: 'systemic',
+        label: '體循環（心臟 ⇄ 全身）',
+        active: ['heart', 'systemic_arteries', 'systemic_veins'],
+        cameraView: { target: [0, 0.96, 0.01], azim: 0.14, polar: 1.48, dist: 2.75 },
+        summary: '體循環路徑：左心室 → 主動脈與全身動脈（送出充氧血） → 全身微血管（供給氧氣與養分、帶走二氧化碳） → 上、下腔靜脈 → 右心房。'
+      },
+      {
+        id: 'pulmonary',
+        label: '肺循環（心臟 ⇄ 肺部）',
+        active: ['heart', 'lungs', 'pulmonary_artery', 'pulmonary_vein'],
+        cameraView: { target: [0.01, 1.31, 0.01], azim: 0.20, polar: 1.46, dist: 0.72 },
+        summary: '肺循環路徑：右心室 → 肺動脈（藍色缺氧血） → 肺部微血管（氣體交換，排出二氧化碳、獲得氧氣） → 肺靜脈（紅色充氧血） → 左心房。'
+      }
+    ]
+  },
+
+  // 3. 循環系統（B）：心臟構造與周邊大血管
+  heart: {
+    id: 'heart',
+    name: '循環系統｜心臟構造與周邊大血管',
+    group: 'main',
+    defaultOrgan: 'heart',
+    defaultView: { target: [0.01, 1.29, 0.01], dist: 0.74, frontAzim: 0.16, polar: 1.46 },
+    description: '近距離觀察心臟左、右心房與心室四個腔室的空間對應位置，以及直接連結心臟的主動脈、上腔靜脈、下腔靜脈、肺動脈與肺靜脈。',
+    organIds: ['heart', 'heart_ra', 'heart_rv', 'heart_la', 'heart_lv', 'aorta', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_artery', 'pulmonary_vein'],
+    organOverrides: {
+      heart: {
+        defaultOpacity: 0.52,
+        labelOffset: [0.02, -0.14, 0.08],
+        functionText: '心臟內部分為右心房、右心室、左心房與左心室四個腔室，心臟已半透明呈現，方便對照四個腔室定位點（藍＝缺氧血、紅＝充氧血）與進出大血管的連接關係。',
+        tip: '點選右側四個腔室或旋轉至背面，就能看清上／下腔靜脈接右心房、肺靜脈接左心房、右心室接肺動脈、左心室接主動脈！'
+      },
+      heart_la: {
+        labelOffset: [0.16, 0.05, -0.02]
+      },
+      heart_lv: {
+        labelOffset: [0.16, -0.05, 0.06]
+      },
+      pulmonary_vein: {
+        labelOffset: [0.18, -0.01, -0.05]
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '全部構造',
+        active: ['heart', 'heart_ra', 'heart_rv', 'heart_la', 'heart_lv', 'aorta', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_artery', 'pulmonary_vein'],
+        summary: '心臟為半透明呈現，內部圓點標示四個腔室相對位置：右側（藍色）流過缺氧血、左側（紅色）流過充氧血；可旋轉至背面觀察肺靜脈匯入左心房。'
+      },
+      {
+        id: 'arteries',
+        label: '血液離開心臟（心室 → 動脈）',
+        active: ['heart', 'heart_rv', 'heart_lv', 'aorta', 'pulmonary_artery'],
+        summary: '所有動脈皆將血液「帶離心臟」：左心室將充氧血壓入主動脈（紅）送往全身；右心室將缺氧血壓入肺動脈（藍）送往肺部。'
+      },
+      {
+        id: 'veins',
+        label: '血液流回心臟（靜脈 → 心房）',
+        active: ['heart', 'heart_ra', 'heart_la', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_vein'],
+        summary: '所有靜脈皆將血液「送回心臟」：上、下腔靜脈將全身缺氧血（藍）送回右心房；四條肺靜脈將肺部充氧血（紅）送回左心房。'
+      },
+      {
+        id: 'right_side',
+        label: '右心路徑（缺氧血）',
+        active: ['heart', 'heart_ra', 'heart_rv', 'vena_cava_sup', 'vena_cava_inf', 'pulmonary_artery'],
+        summary: '缺氧血路線：上腔靜脈與下腔靜脈 → 右心房 → 右心室 → 肺動脈（前往肺部進行氣體交換）。'
+      },
+      {
+        id: 'left_side',
+        label: '左心路徑（充氧血）',
+        active: ['heart', 'heart_la', 'heart_lv', 'pulmonary_vein', 'aorta'],
+        summary: '充氧血路線：肺靜脈（來自肺部） → 左心房 → 左心室 → 主動脈（送往全身組織細胞）。'
+      }
+    ]
+  },
+
+  // 4. 呼吸系統
+  respiratory: {
+    id: 'respiratory',
+    name: '呼吸系統',
+    group: 'main',
+    defaultOrgan: 'lungs',
+    defaultView: { target: [0, 1.32, 0.01], dist: 1.12, frontAzim: 0.16, polar: 1.48 },
+    description: '觀察空氣由咽、氣管、支氣管進入肺部的立體路徑，以及包覆胸腔的肋骨、胸腔肌肉與肺部下方圓頂狀橫膈的相對位置。',
+    organIds: ['pharynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
+    states: [
+      {
+        id: 'all',
+        label: '全部構造',
+        active: ['pharynx', 'trachea', 'bronchi', 'lungs', 'diaphragm', 'ribs'],
+        summary: '呼吸系統包含空氣經過的呼吸道與進行氣體交換的肺；外圍肋骨與胸腔肌肉已半透明呈現，方便透視胸腔內的肺與底部的圓頂狀橫膈。'
+      },
+      {
+        id: 'airway',
+        label: '空氣進出路線',
+        active: ['pharynx', 'trachea', 'bronchi', 'lungs'],
+        opacityOverrides: { lungs: 0.55 },
+        summary: '吸氣時空氣依序經過：鼻腔 → 咽 → 喉 → 氣管 → 支氣管 → 肺（肺泡進行氣體交換）；呼氣時氣體則沿相反路徑排出體外。'
+      },
+      {
+        id: 'breathing',
+        label: '呼吸運動構造（橫膈與肋骨）',
+        active: ['lungs', 'diaphragm', 'ribs'],
+        opacityOverrides: { ribs: 0.82, lungs: 0.45 },
+        summary: '肺本身沒有肌肉，靠肋骨與橫膈改變胸腔體積：吸氣時「肋骨上舉＋橫膈下降」使胸腔擴大、空氣進入肺；呼氣時「肋骨下降＋橫膈上升」使胸腔縮小、空氣排出。'
+      }
+    ]
+  },
+
+  // 5. 神經系統（神經完全不淡化；膝跳反射＋視覺意識＋舌頭與唾腺動器）
+  nervous: {
+    id: 'nervous',
+    name: '神經系統',
+    group: 'main',
+    defaultOrgan: 'cerebrum',
+    defaultView: { target: [0.02, 1.06, 0.01], dist: 2.55, frontAzim: 0.22, polar: 1.48 },
+    description: '以實色神經完整呈現中樞神經（大腦、小腦、腦幹、脊髓）與周圍神經（腦神經、脊神經），對照視覺意識動作、腺體動器（唾腺）與膝跳反射的傳導路徑差異。',
+    organIds: ['cerebrum', 'cerebellum', 'brainstem', 'spinal_cord', 'cranial_nerves', 'spinal_nerves', 'eyes', 'tongue', 'salivary_glands', 'muscle'],
+    organOverrides: {
+      muscle: {
+        name: '肌肉（腿部動器）',
+        tag: '四肢肌肉動器',
+        functionText: '腿部肌肉是四肢動器的代表，接受脊神經傳來的運動命令而收縮，在意識踢腿或膝跳反射時帶動小腿向上伸直。',
+        tip: '同一塊腿部肌肉既可接受大腦命令做出意識動作（踢球），也可在膝跳反射中由脊髓直接命令收縮。'
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '基本構造',
+        active: ['cerebrum', 'cerebellum', 'brainstem', 'spinal_cord', 'cranial_nerves', 'spinal_nerves', 'eyes', 'tongue', 'salivary_glands', 'muscle'],
+        summary: '神經系統由中樞神經（腦、脊髓）與周圍神經（腦神經、脊神經）組成，連結眼等受器與肌肉、舌頭、唾腺等動器（神經皆以實色完整呈現）。'
+      },
+      {
+        id: 'cns_pns',
+        label: '中樞與周圍神經',
+        active: ['cerebrum', 'cerebellum', 'brainstem', 'spinal_cord', 'cranial_nerves', 'spinal_nerves'],
+        summary: '中樞神經包含頭骨內的腦（大腦、小腦、腦幹）與背部脊椎內的脊髓；周圍神經包含由腦發出的腦神經與由脊髓發出的脊神經。'
+      },
+      {
+        id: 'visual_leg',
+        label: '視覺意識動作（看到球踢腿）',
+        active: ['eyes', 'cranial_nerves', 'cerebrum', 'brainstem', 'spinal_cord', 'spinal_nerves', 'muscle'],
+        cameraView: { target: [0.02, 1.06, 0.01], azim: 0.28, polar: 1.48, dist: 2.55 },
+        summary: '視覺意識路徑：眼（視覺受器） → 腦神經 → 大腦（判斷並決定踢球） → 腦幹與脊髓 → 脊神經 → 腿部肌肉（動器收縮踢出）。'
+      },
+      {
+        id: 'visual_head',
+        label: '視覺反應（舌頭與唾腺動器）',
+        active: ['eyes', 'cranial_nerves', 'cerebrum', 'brainstem', 'tongue', 'salivary_glands'],
+        cameraView: { target: [0, 1.57, 0.01], azim: 0.42, polar: 1.46, dist: 0.54 },
+        summary: '頭部動器包含肌肉（舌頭）與腺體（唾腺）：看到食物或酸梅時，眼經腦神經傳訊給大腦，再由腦神經傳遞命令給舌頭活動與唾腺分泌唾液。'
+      },
+      {
+        id: 'knee_reflex',
+        label: '膝跳反射（不經大腦）',
+        active: ['spinal_cord', 'spinal_nerves', 'muscle'],
+        cameraView: { target: [0.04, 0.78, 0.01], azim: 0.75, polar: 1.50, dist: 1.38 },
+        summary: '膝跳反射路徑：叩擊膝蓋下方受器（橘黃圓點） → 感覺神經（脊神經） → 腰部脊髓（反射中樞） → 運動神經（脊神經） → 腿部肌肉收縮踢起。大腦暗化表示此反射不須經過大腦！'
+      }
+    ]
+  },
+
+  // 6. 內分泌系統（含甲狀腺與背側 4 顆副甲狀腺）
+  endocrine: {
+    id: 'endocrine',
+    name: '內分泌系統',
+    group: 'main',
+    defaultOrgan: 'thyroid',
+    defaultView: { target: [0, 1.24, 0.01], dist: 1.88, frontAzim: 0.16, polar: 1.48 },
+    description: '認識分布於全身的內分泌腺（腦垂腺、甲狀腺、副甲狀腺、胰島、腎上腺、性腺）；激素沒有專屬導管，而是直接進入血管（淡化 50%）隨血液運送到目標器官。',
+    organIds: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
+    organOverrides: {
+      vessels: {
+        tag: '激素運輸通道（淡化 50%）',
+        functionText: '內分泌腺沒有導管，所分泌的激素直接進入血管，隨血液循環運送到全身，只對具有對應反應能力的目標器官發揮調節作用。',
+        tip: '血管淡化 50% 以便看清各內分泌腺的位置，同時提醒「激素靠血液運送」。'
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '基本構造',
+        active: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
+        summary: '內分泌腺分散在頭部、頸部、腹腔與骨盆等處，彼此不相連，而是透過血管中的血液運送激素來調節全身生理機能。'
+      },
+      {
+        id: 'growth',
+        label: '生長與代謝（腦垂腺、甲狀腺）',
+        active: ['pituitary', 'thyroid', 'vessels'],
+        cameraView: { target: [0, 1.52, 0.01], azim: 0.26, polar: 1.46, dist: 0.62 },
+        summary: '腦垂腺分泌生長激素促進生長，並可分泌激素調節甲狀腺；甲狀腺分泌甲狀腺素，促進細胞代謝與發育。'
+      },
+      {
+        id: 'calcium',
+        label: '鈣濃度調節（副甲狀腺）',
+        active: ['thyroid', 'parathyroid', 'vessels'],
+        cameraView: { target: [0, 1.46, -0.01], azim: 2.75, polar: 1.46, dist: 0.36 },
+        summary: '鏡頭已轉向頸部背面！副甲狀腺（四顆金黃小點）嵌在甲狀腺背面，分泌副甲狀腺素以調節血液中的鈣濃度。'
+      },
+      {
+        id: 'sugar',
+        label: '血糖調節（胰島、腎上腺）',
+        active: ['pancreas', 'adrenal', 'vessels'],
+        cameraView: { target: [0, 1.14, 0.0], azim: 0.25, polar: 1.50, dist: 0.78 },
+        summary: '胰臟中的胰島分泌胰島素與升糖素進行日常血糖調節；腎上腺在緊急狀況時分泌腎上腺素，快速提升血糖供應能量。'
+      },
+      {
+        id: 'repro',
+        label: '生殖與第二性徵（腦垂腺、性腺）',
+        active: ['pituitary', 'gonads', 'vessels'],
+        cameraView: { target: [0, 1.24, 0.01], azim: 0.16, polar: 1.48, dist: 1.88 },
+        summary: '腦垂腺分泌激素經血液運送到性腺（男性為睪丸、女性為卵巢），促使性腺分泌性激素，表現青春期第二性徵。'
+      }
+    ]
+  },
+
+  // 7. 恆定性專題（A）：血糖的恆定調節
   glucose: {
     id: 'glucose',
     name: '血糖的恆定調節',
-    unitTitle: '單元 01：血糖的恆定',
-    backUrl: '../glucose/',
+    group: 'homeostasis',
+    defaultOrgan: 'pancreas',
+    defaultView: { target: [0, 0.96, 0.01], dist: 2.75, frontAzim: 0.16, polar: 1.48 },
     description: '透過真實人體 3D 解剖模型對照日常調節（胰臟、肝臟、肌肉、血管）與緊急調節（腦部、神經、腎上腺、肝臟、肌肉），並區分腎臟與腎上腺的相對位置。',
     organIds: ['brain', 'liver', 'pancreas', 'adrenal', 'kidney', 'vessels', 'nerves', 'muscle'],
+    organOverrides: {
+      brain: {
+        functionText: '腦部在察覺緊張、恐懼或劇烈運動等緊急狀況時，會透過神經迅速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素，讓肝臟快速增加血糖供給。',
+        tip: '日常血糖微調主要由胰臟（胰島）直接偵測血糖濃度；遇到突發危險時，才由腦部經神經啟動腎上腺素的快速調節。'
+      },
+      liver: {
+        tag: '儲存與釋出器官',
+        functionText: '血糖偏高時，肝臟在胰島素作用下將血液中的葡萄糖轉變成肝醣儲存；血糖偏低或遇到緊急狀況時，肝臟在升糖素或腎上腺素作用下將肝醣分解，釋出葡萄糖進入血液。',
+        tip: '肝臟儲存的肝醣可以分解成葡萄糖再釋回血液中，是沒有進食時維持血糖的重要來源。'
+      },
+      kidney: {
+        tag: '位置參照／排泄器官',
+        functionText: '腎臟主要負責過濾血液中的廢物、形成尿液並協助維持體內水分恆定。在血糖單元中，認識腎臟的位置能幫助你準確找到緊貼在它上方的腎上腺。',
+        tip: '不要把「腎臟」和「腎上腺」混淆：分泌腎上腺素的是腎臟上方的「腎上腺」，不是腎臟本身。'
+      }
+    },
     states: [
       {
         id: 'idle',
@@ -175,5 +1065,72 @@ export const SYSTEMS = {
         summary: '突發緊急狀況時：腦部透過背側神經快速傳遞訊號給腎上腺，促使腎上腺分泌腎上腺素並經由血管運至肝臟，使肝臟快速分解肝醣釋出大量葡萄糖，供應肌肉奔跑所需能量。'
       }
     ]
+  },
+
+  // 8. 恆定性專題（B）：水分的恆定調節（含肝臟解毒：氨→尿素＋50%淡化血管＋泌尿構造）
+  water: {
+    id: 'water',
+    name: '水分的恆定調節',
+    group: 'homeostasis',
+    defaultOrgan: 'kidney',
+    defaultView: { target: [0, 1.24, 0.01], dist: 1.88, frontAzim: 0.16, polar: 1.48 },
+    description: '整合泌尿構造（腎臟、輸尿管、膀胱）、肝臟解毒（將有毒的氨轉變成尿素）、腦部口渴與水分調節中樞，以及淡化 50% 的血管，理解體內水分與含氮廢物的排除路徑。',
+    organIds: ['brain', 'liver', 'kidney', 'ureter', 'bladder', 'vessels'],
+    organOverrides: {
+      brain: {
+        tag: '水分調節與口渴中樞',
+        functionText: '腦部偵測血液中的水分濃度：當體內水分偏少時，腦部產生口渴感覺促使喝水，同時調節腎臟減少尿液形成以保留水分；水分偏多時則促使腎臟增加排尿。',
+        tip: '水分的恆定靠「調整喝水量」與「調整腎臟排尿量」兩者互相配合。'
+      },
+      liver: {
+        tag: '解毒器官（氨 → 尿素）',
+        functionText: '細胞代謝蛋白質會產生毒性高的含氮廢物「氨」，肝臟將血液送來的氨轉變成毒性較低的「尿素」，再送回血液運往腎臟排除。',
+        tip: '常考區分：把「氨變成尿素」的是肝臟；把「尿素過濾形成尿液」的才是腎臟！'
+      },
+      vessels: {
+        tag: '廢物與水分運輸通道（淡化 50%）',
+        functionText: '血管中的血液將細胞產生的氨送往肝臟轉變成尿素，再將尿素與多餘水分運送到腎臟過濾；血管已淡化 50% 以免遮蔽背側的腎臟與輸尿管。',
+        tip: '腎臟沒有直接與肝臟相連的管道，肝臟製造的尿素是透過「血液循環」運送到腎臟的。'
+      }
+    },
+    states: [
+      {
+        id: 'all',
+        label: '基本構造',
+        active: ['brain', 'liver', 'kidney', 'ureter', 'bladder', 'vessels'],
+        summary: '體內水分與含氮廢物的調節由腦部、肝臟、腎臟、輸尿管、膀胱與血管（淡化 50%）共同完成；轉到「背面」可清楚看見兩顆貼近腰背的腎臟。'
+      },
+      {
+        id: 'waste',
+        label: '含氮廢物排除（氨 → 尿素 → 尿液）',
+        active: ['liver', 'vessels', 'kidney', 'ureter', 'bladder'],
+        cameraView: { target: [0, 1.04, 0.0], azim: -0.25, polar: 1.50, dist: 1.25 },
+        summary: '含氮廢物路徑：細胞代謝產生有毒的氨 → 肝臟將氨轉變成毒性較低的尿素 → 經由血管運送到腎臟過濾形成尿液 → 經輸尿管送至膀胱暫存後排出。'
+      },
+      {
+        id: 'dry',
+        label: '水分偏少（流汗或少喝水）',
+        active: ['brain', 'vessels', 'kidney', 'ureter', 'bladder'],
+        summary: '體內水分偏少、血液濃度升高時：腦部偵測後產生口渴感覺促使喝水，並調節腎臟增加水分回收、減少尿液形成，讓排尿量變少以維持水分恆定。'
+      },
+      {
+        id: 'wet',
+        label: '水分偏多（大量喝水後）',
+        active: ['brain', 'vessels', 'kidney', 'ureter', 'bladder'],
+        summary: '體內水分偏多、血液濃度降低時：腦部減少口渴感覺，並使腎臟減少水分回收、加速形成較多尿液，經輸尿管送往膀胱排出多餘水分。'
+      }
+    ]
   }
 };
+
+export function getSystemOrgans(systemId) {
+  const sys = SYSTEMS[systemId] || SYSTEMS.digestive;
+  const overrides = sys.organOverrides || {};
+  const result = {};
+  for (const id of sys.organIds) {
+    const base = ORGANS[id];
+    if (!base) continue;
+    result[id] = overrides[id] ? { ...base, ...overrides[id] } : { ...base };
+  }
+  return result;
+}
