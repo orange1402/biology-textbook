@@ -212,7 +212,10 @@
       card.hidden = !words.includes(q)
       if (!card.hidden) visibleUnits++
     }
-    if (home) $('constellation').hidden = !!q
+    if (home) {
+      $('constellation').hidden = !!q
+      if ($('arcade')) $('arcade').hidden = !!q
+    }
     else for (const b of $('initials').children) b.setAttribute('aria-pressed', String(b.value === initial))
     const out = $('matches')
     out.replaceChildren()

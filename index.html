@@ -7,9 +7,11 @@
   <title>小蔡生物</title>
   <link rel="icon" type="image/png" href="./shared/logo.png">
   <meta name="description" content="從睡眠中的血糖，到棉被下的體溫，動手預測、比較資料，找出身體維持穩定的方法。">
-  <link rel="stylesheet" href="./shared/library.css?v=5">
-  <script defer src="./shared/catalog.js?v=3"></script>
-  <script defer src="./shared/library.js?v=4"></script>
+  <link rel="stylesheet" href="./shared/theme.css?v=1">
+  <link rel="stylesheet" href="./shared/library.css?v=6">
+  <script src="./shared/unit.js?v=3"></script>
+  <script defer src="./shared/catalog.js?v=4"></script>
+  <script defer src="./shared/library.js?v=5"></script>
 </head>
 <body data-page="home">
   <header>
@@ -20,6 +22,7 @@
         <a href="./glossary.html">科學詞彙索引</a>
       </nav>
       <div class="bar-actions">
+        <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
         <a class="nav-3d" href="./anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
         <div id="account"></div>
       </div>
@@ -33,6 +36,54 @@
     <p id="notice" role="status"></p>
     <div id="lessons"></div>
     <section id="matches" hidden aria-label="科學詞彙搜尋結果"></section>
+
+    <section id="arcade" aria-labelledby="arcadeTitle">
+      <div class="section-subhead">
+        <h2 id="arcadeTitle">互動探索與小遊戲</h2>
+        <span>動手操作，從情境中觀察生物體的構造與調節</span>
+      </div>
+      <div class="arcade-grid">
+        <article class="arcade-card is-teal">
+          <div class="arcade-top">
+            <div class="arcade-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="6" r="2.5"/>
+                <path d="M18 1.5v1M22.5 6h-1M21.2 2.8l-.7.7M14.8 2.8l.7.7"/>
+                <path d="M4 17c1.5-2.5 3.6-3.8 6.4-3.8 2.1 0 3.7.8 4.9 2.1.7.8.4 2.1-.6 2.5-1.4.6-3.2.8-5.1.8-2.3 0-4.2-.6-5.6-1.6Z"/>
+                <path d="M4 17c-1.2.9-2 2.1-2 3.2"/>
+                <path d="M8.5 13.6 7 11.2M12.5 13.8 14 11.5M9.5 18.4 8.5 21M13.5 18.2 14.8 20.6"/>
+              </svg>
+            </div>
+            <span class="arcade-tag">互動小遊戲 · 體溫延伸</span>
+          </div>
+          <h3>沙漠蜥蜴的體溫模擬</h3>
+          <p>操縱沙漠蜥蜴在向陽岩石、開闊沙地、灌木樹蔭與岩石洞穴之間移動，即時觀察外溫動物的體溫變化，並與沙鼠（內溫動物）的 24 小時體溫曲線對照。</p>
+          <div class="arcade-foot">
+            <span class="arcade-meta">鍵盤／觸控操控 · 24 小時模擬</span>
+            <a class="primary arrow" href="./lizard-game/">開始模擬</a>
+          </div>
+        </article>
+
+        <article class="arcade-card is-blue">
+          <div class="arcade-top">
+            <div class="arcade-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="5" r="2.6"/>
+                <path d="M7.5 10.2c1.1-.8 2.7-1.2 4.5-1.2s3.4.4 4.5 1.2l1.2 4.3-2.2.8-.7-2.6v8.8h-2.1v-5.3h-1.4v5.3H9.2v-8.8l-.7 2.6-2.2-.8 1.2-4.3Z"/>
+              </svg>
+            </div>
+            <span class="arcade-tag">3D 互動圖庫 · 八大視圖</span>
+          </div>
+          <h3>人體 3D 相對構造探索</h3>
+          <p>360° 旋轉觀察消化、循環、心臟、呼吸、神經、內分泌、血糖調節與水分調節等八個視圖，對照各器官在人體內的相對空間位置與主要功能。</p>
+          <div class="arcade-foot">
+            <span class="arcade-meta">3D 模型 · 點選構造自動聚焦</span>
+            <a class="primary arrow" href="./anatomy/">進入探索</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section id="constellation" aria-labelledby="skyTitle" hidden>
       <h2 id="skyTitle">知識星空圖</h2>
       <div id="sky" role="group" aria-label="選擇單元或比較兩個單元"></div>
@@ -44,12 +95,15 @@
         </details>
       </div>
     </section>
-    <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a></noscript>
+    <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a>　<a href="./lizard-game/index.html">沙漠蜥蜴的體溫模擬</a></noscript>
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <span>小蔡生物｜免註冊即可閱讀與操作模型</span>
+      <span class="footer-brand"><img src="./shared/logo.png" alt="" width="24" height="24">小蔡生物｜免註冊即可閱讀與操作模型</span>
       <div class="footer-links">
+        <a href="./glossary.html">科學詞彙索引</a>
+        <a href="./lizard-game/">沙漠蜥蜴模擬</a>
+        <a href="./anatomy/">人體 3D</a>
         <a href="./glucose/teacher.html">血糖教師專區</a>
         <a href="./temperature/teacher.html">體溫教師專區</a>
         <a href="https://github.com/orange1402/biology-textbook" target="_blank" rel="noreferrer">GitHub 原始碼</a>

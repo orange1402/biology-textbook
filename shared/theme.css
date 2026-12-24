@@ -1,0 +1,215 @@
+/* 全站共用設計系統（小蔡生物｜七年級生物互動教科書）
+   統一色彩、字體、圓角、導覽列、字級鈕、焦點框與頁尾，確保首頁、詞彙、單元、3D、小遊戲與教師頁視覺一致。 */
+
+:root{
+  --bio-ink:#152e45;
+  --bio-heading:#0f2438;
+  --bio-text:#334e68;
+  --bio-muted:#52677d;
+  --bio-line:#dae5ed;
+  --bio-line-strong:#c5d6e3;
+  --bio-bg:#f5f8fb;
+  --bio-surface:#ffffff;
+  --bio-surface-soft:#f8fbfd;
+  --bio-blue:#036ca6;
+  --bio-blue-hover:#02598a;
+  --bio-blue-soft:#eaf6ff;
+  --bio-blue-border:#bae0f8;
+  --bio-teal:#057568;
+  --bio-teal-hover:#045f55;
+  --bio-teal-soft:#e4f5ef;
+  --bio-teal-border:#a7e3d0;
+  --bio-orange:#c64e0b;
+  --bio-orange-soft:#fff4ea;
+  --bio-red:#c82829;
+  --bio-focus:#268bd7;
+  --bio-font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  --bio-radius-card:16px;
+  --bio-radius-ctl:10px;
+  --bio-radius-pill:999px;
+  --bio-shadow-sm:0 1px 3px rgba(21,46,69,.06);
+  --bio-shadow-md:0 6px 18px rgba(21,46,69,.08);
+}
+
+/* 統一基礎視覺與無障礙焦點 */
+body{
+  background-color:var(--bio-bg);
+  color:var(--bio-ink);
+  font-family:var(--bio-font);
+  -webkit-font-smoothing:antialiased;
+}
+
+:focus-visible{
+  outline:3px solid var(--bio-focus);
+  outline-offset:2px;
+}
+
+/* 統一頂部固定毛玻璃列 */
+.bio-header-sticky{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--bio-line);
+}
+
+/* 統一回首頁品牌膠囊按鈕（單元頁、3D頁、小遊戲頁、教師頁共用） */
+.bio-home-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px 4px 5px;
+  border-radius:var(--bio-radius-pill);
+  border:1px solid var(--bio-line);
+  background:var(--bio-surface-soft);
+  color:var(--bio-blue);
+  font-size:12.5px;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  line-height:1.35;
+  transition:background-color .15s,border-color .15s,color .15s;
+}
+.bio-home-pill:hover{
+  background:var(--bio-blue-soft);
+  border-color:var(--bio-blue-border);
+  color:var(--bio-blue-hover);
+}
+.bio-home-pill img{
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  object-fit:cover;
+  display:block;
+  flex-shrink:0;
+  border:1px solid rgba(21,46,69,.08);
+  background:#fff;
+}
+
+/* 統一頂部工具按鈕（人體3D、小遊戲、登入、下載等） */
+.bio-nav-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:32px;
+  padding:4px 10px;
+  border-radius:9px;
+  border:1px solid var(--bio-blue-border);
+  background:var(--bio-blue-soft);
+  color:var(--bio-blue);
+  font-size:12.5px;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  line-height:1.3;
+  transition:background-color .15s,border-color .15s,color .15s;
+}
+.bio-nav-pill:hover{
+  background:#d8eefc;
+  border-color:#7cc4f0;
+  color:var(--bio-blue-hover);
+}
+.bio-nav-pill.is-teal{
+  border-color:var(--bio-teal-border);
+  background:var(--bio-teal-soft);
+  color:var(--bio-teal);
+}
+.bio-nav-pill.is-teal:hover{
+  background:#d2eee4;
+  border-color:#6fd0b2;
+  color:var(--bio-teal-hover);
+}
+
+/* 統一字級切換按鈕外觀 */
+.font-scale-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.25rem;
+  min-height:32px;
+  padding:4px 9px;
+  border-radius:9px;
+  border:1px solid var(--bio-line-strong);
+  background:#fff;
+  color:var(--bio-text);
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.25;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background-color .15s,border-color .15s;
+}
+.font-scale-btn:hover{
+  background:var(--bio-blue-soft);
+  border-color:#7cc4f0;
+  color:var(--bio-blue);
+}
+.font-scale-btn .font-scale-icon{
+  font-size:13.5px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  color:var(--bio-blue);
+}
+@media (max-width:780px){
+  .font-scale-btn .font-scale-level{display:none}
+  .font-scale-btn{padding:4px 8px}
+}
+
+/* 統一全站頁尾 */
+footer.site-footer{
+  border-top:1px solid var(--bio-line);
+  background:#ffffff;
+  color:var(--bio-muted);
+  font-size:13.5px;
+  margin-top:32px;
+}
+footer.site-footer .site-footer-inner,
+footer.site-footer .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  padding-block:20px;
+}
+footer.site-footer .footer-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--bio-text);
+  font-weight:600;
+}
+footer.site-footer .footer-brand img{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1px solid rgba(21,46,69,.08);
+  background:#fff;
+}
+footer.site-footer .footer-links{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px 18px;
+}
+footer.site-footer a{
+  color:var(--bio-blue);
+  font-weight:600;
+  text-decoration:none;
+}
+footer.site-footer a:hover{
+  text-decoration:underline;
+}
+
+@media (max-width:520px){
+  .bio-home-pill span.home-text-full{display:none}
+  footer.site-footer .site-footer-inner,
+  footer.site-footer .wrap{
+    padding-block:16px;
+    font-size:12.5px;
+  }
+}

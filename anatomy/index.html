@@ -6,13 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <title>小蔡生物｜人體 3D 相對構造探索</title>
 <link rel="icon" type="image/png" href="../shared/logo.png">
+<link rel="stylesheet" href="../shared/theme.css?v=1">
+<script src="../shared/unit.js?v=3"></script>
 <style>
 :root{
-  --ink:#1e293b;--muted:#52657d;--line:#dce5ef;--blue:#0284c7;--deep:#03699e;
-  --ice:#f0f9ff;--paper:#f8fafc;--card:#ffffff;--orange:#d97706;--red:#dc2626;
+  --ink:#152e45;--muted:#52677d;--line:#dae5ed;--blue:#036ca6;--deep:#02598a;
+  --ice:#eaf6ff;--paper:#f5f8fb;--card:#ffffff;--orange:#c64e0b;--red:#c82829;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:var(--deep);text-decoration:none}
 button,select,label{font:inherit;color:inherit}
 button,select{cursor:pointer}
@@ -123,13 +125,14 @@ main{padding:14px 0 28px}
 </style>
 </head>
 <body>
-<header>
+<header class="bio-header-sticky">
   <div class="wrap head-row">
     <div class="cluster">
-      <a class="nav-pill" href="../index.html">← 首頁</a>
+      <a class="bio-home-pill" href="../index.html"><img src="../shared/logo.png" alt="" width="22" height="22">← 首頁</a>
       <h1>人體 3D 相對構造探索</h1>
     </div>
     <div class="cluster">
+      <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
       <label for="systemSelect" style="font-size:12.5px;font-weight:600;color:#475569">學習系統</label>
       <select id="systemSelect" class="sys-select" aria-label="選擇人體功能系統或前往互動單元">
         <optgroup label="人體主要系統">
@@ -144,9 +147,10 @@ main{padding:14px 0 28px}
           <option value="glucose">血糖的恆定調節</option>
           <option value="water">水分的恆定調節</option>
         </optgroup>
-        <optgroup label="前往互動單元">
+        <optgroup label="前往互動單元與小遊戲">
           <option value="nav:../glucose/">← 前往血糖的恆定</option>
           <option value="nav:../temperature/">← 前往體溫的恆定</option>
+          <option value="nav:../lizard-game/">← 前往沙漠蜥蜴體溫模擬</option>
         </optgroup>
       </select>
     </div>
@@ -235,6 +239,18 @@ main{padding:14px 0 28px}
     3D 模型來源：<a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>（CC BY 4.0）與 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0，經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理）。
   </p>
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="footer-brand"><img src="../shared/logo.png" alt="" width="24" height="24">小蔡生物｜人體 3D 相對構造探索</span>
+    <div class="footer-links">
+      <a href="../index.html">學習單元</a>
+      <a href="../glossary.html">科學詞彙索引</a>
+      <a href="../glucose/">血糖的恆定</a>
+      <a href="../temperature/">體溫的恆定</a>
+      <a href="../lizard-game/">沙漠蜥蜴模擬</a>
+    </div>
+  </div>
+</footer>
 
 <script type="module">
 import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw6';
