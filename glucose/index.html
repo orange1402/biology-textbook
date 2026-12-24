@@ -458,7 +458,7 @@
           食物中的澱粉經過消化作用分解成葡萄糖，再由小腸吸收進入血液，隨循環系統運送到全身。血液中的葡萄糖，稱為<strong class="text-slate-900 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">血糖</strong>。
         </p>
         <p>
-          全身細胞無時無刻都在進行呼吸作用，持續從血液中移出葡萄糖來產生能量。下面我們先只考慮「從小腸進入血液」與「被細胞移出使用」這兩個過程，暫時忽略體內其他葡萄糖來源。
+          全身細胞無時無刻都在進行呼吸作用，持續從血液中移出葡萄糖來產生能量。下面我們先只考慮「葡萄糖從小腸進入血液」與「血糖被細胞消耗使用」這兩個過程，暫時忽略體內其他葡萄糖來源。
         </p>
       </div>
 
@@ -477,8 +477,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">從小腸進入血液（沒有進食）</th><td>0</td></tr>
-            <tr><th scope="row">從血液移出，供細胞使用</th><td>3</td></tr>
+            <tr><th scope="row">葡萄糖從小腸進入血液（沒有進食）</th><td>0</td></tr>
+            <tr><th scope="row">血糖被細胞消耗使用</th><td>3</td></tr>
           </tbody>
         </table>
 
@@ -507,7 +507,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div class="bg-white p-3.5 rounded-xl border border-slate-200">
                 <div class="flex justify-between items-center mb-1.5">
-                  <label for="s1InSlider" class="text-xs font-semibold text-slate-700">從小腸進入血液（進入量）</label>
+                  <label for="s1InSlider" class="text-xs font-semibold text-slate-700">葡萄糖從小腸進入血液（進入量）</label>
                   <span id="s1InVal" class="text-sm font-bold text-sciBlue tabular-nums">0</span>
                 </div>
                 <input id="s1InSlider" type="range" min="0" max="10" value="0" class="w-full cursor-pointer" />
@@ -519,7 +519,7 @@
 
               <div class="bg-white p-3.5 rounded-xl border border-slate-200">
                 <div class="flex justify-between items-center mb-1.5">
-                  <label for="s1OutSlider" class="text-xs font-semibold text-slate-700">細胞消耗使用（移出量）</label>
+                  <label for="s1OutSlider" class="text-xs font-semibold text-slate-700">血糖被細胞消耗使用（移出量）</label>
                   <span id="s1OutVal" class="text-sm font-bold text-sciOrange tabular-nums">3</span>
                 </div>
                 <input id="s1OutSlider" type="range" min="1" max="8" value="3" class="w-full cursor-pointer" />
