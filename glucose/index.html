@@ -1565,6 +1565,54 @@
         ctx.stroke();
       }
 
+      // 單調三次曲線（Fritsch–Carlson）：平滑通過所有數據點且不產生超出或假凸起
+      function traceSmoothCurve(ctx, pts) {
+        const n = pts.length;
+        if (!n) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        if (n === 1) return;
+        if (n === 2) {
+          ctx.lineTo(pts[1].x, pts[1].y);
+          return;
+        }
+        const dx = [], dy = [], m = [];
+        for (let i = 0; i < n - 1; i++) {
+          dx[i] = pts[i + 1].x - pts[i].x;
+          dy[i] = pts[i + 1].y - pts[i].y;
+          m[i] = dx[i] ? dy[i] / dx[i] : 0;
+        }
+        const t = new Array(n);
+        t[0] = m[0];
+        t[n - 1] = m[n - 2];
+        for (let i = 1; i < n - 1; i++) {
+          t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+        }
+        for (let i = 0; i < n - 1; i++) {
+          if (m[i] === 0) {
+            t[i] = 0;
+            t[i + 1] = 0;
+          } else {
+            const a = t[i] / m[i];
+            const b = t[i + 1] / m[i];
+            const s = a * a + b * b;
+            if (s > 9) {
+              const k = 3 / Math.sqrt(s);
+              t[i] = k * a * m[i];
+              t[i + 1] = k * b * m[i];
+            }
+          }
+        }
+        for (let i = 0; i < n - 1; i++) {
+          const step = dx[i] / 3;
+          ctx.bezierCurveTo(
+            pts[i].x + step, pts[i].y + t[i] * step,
+            pts[i + 1].x - step, pts[i + 1].y - t[i + 1] * step,
+            pts[i + 1].x, pts[i + 1].y
+          );
+        }
+      }
+
       // =====================================================================
       // 區塊二：曲線預測與真實數據比對 (Canvas 2)
       // =====================================================================
@@ -1614,39 +1662,30 @@
         ctx.fillText('0', padL - 8, padT + plotH + 4);
 
         if (s2State.showReal) {
-          ctx.beginPath();
-          s2RealData.forEach((val, i) => {
-            const x = xOf(i), y = yOf(val);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
+          const realPts = s2RealData.map((val, i) => ({ x: xOf(i), y: yOf(val) }));
+          traceSmoothCurve(ctx, realPts);
           ctx.strokeStyle = '#16a34a';
           ctx.lineWidth = 3;
           ctx.stroke();
 
-          s2RealData.forEach((val, i) => {
+          realPts.forEach(({ x, y }) => {
             ctx.beginPath();
-            ctx.arc(xOf(i), yOf(val), 4.5, 0, Math.PI * 2);
+            ctx.arc(x, y, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = '#16a34a';
             ctx.fill();
           });
         }
 
+        const userPts = s2State.userPoints.map((val, i) => ({ x: xOf(i), y: yOf(val) }));
         ctx.save();
         ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        s2State.userPoints.forEach((val, i) => {
-          const x = xOf(i), y = yOf(val);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
+        traceSmoothCurve(ctx, userPts);
         ctx.strokeStyle = '#0284c7';
         ctx.lineWidth = 2.5;
         ctx.stroke();
         ctx.restore();
 
-        s2State.userPoints.forEach((val, i) => {
-          const x = xOf(i), y = yOf(val);
+        userPts.forEach(({ x, y }) => {
           ctx.beginPath();
           ctx.arc(x, y, 7.5, 0, Math.PI * 2);
           ctx.fillStyle = '#ffffff';
@@ -2257,17 +2296,30 @@
         const personA = [90, 140, 108, 94, 90];
         const personB = [115, 205, 218, 202, 185];
 
-        ctx.beginPath();
-        personA.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        const ptsA = personA.map((v, i) => ({ x: xOf(i), y: yOf(v) }));
+        const ptsB = personB.map((v, i) => ({ x: xOf(i), y: yOf(v) }));
+
+        traceSmoothCurve(ctx, ptsA);
         ctx.strokeStyle = '#16a34a';
         ctx.lineWidth = 2.6;
         ctx.stroke();
+        ptsA.forEach(({ x, y }) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#16a34a';
+          ctx.fill();
+        });
 
-        ctx.beginPath();
-        personB.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+        traceSmoothCurve(ctx, ptsB);
         ctx.strokeStyle = '#dc2626';
         ctx.lineWidth = 2.6;
         ctx.stroke();
+        ptsB.forEach(({ x, y }) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#dc2626';
+          ctx.fill();
+        });
       }
 
       function checkUnlockSection6() {
