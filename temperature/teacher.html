@@ -5,13 +5,14 @@
 <meta name="referrer" content="no-referrer">
 <title>小蔡生物｜體溫的恆定教師專區</title>
 <link rel="icon" type="image/png" href="../shared/logo.png">
-<link rel="stylesheet" href="./teacher.css">
+<link rel="stylesheet" href="../shared/theme.css?v=1">
+<link rel="stylesheet" href="./teacher.css?v=2">
 <script defer src="../shared/qr.js"></script>
 <script type="module" src="./teacher.js"></script>
 </head>
 <body>
-<header><div class="wrap row">
-<img src="../shared/logo.png" alt="小蔡生物" width="36" height="36" style="border-radius:50%;display:block;flex-shrink:0">
+<header class="bio-header-sticky"><div class="wrap row">
+<a class="bio-home-pill" href="../index.html"><img src="../shared/logo.png" alt="" width="22" height="22">← 首頁</a>
 <b>小蔡生物</b><span class="badge">教師專區</span><span class="space"></span><a href="../glucose/teacher.html">血糖教師專區</a><a href="./">回到教材</a><button id="signout" hidden>登出</button>
 </div></header>
 <main class="wrap">
@@ -67,6 +68,16 @@
 </section>
 <noscript>請啟用 JavaScript。</noscript>
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="footer-brand"><img src="../shared/logo.png" alt="" width="24" height="24">小蔡生物｜教師專區</span>
+    <div class="footer-links">
+      <a href="../index.html">學習單元首頁</a>
+      <a href="./">體溫的恆定教材</a>
+      <a href="../glucose/teacher.html">血糖教師專區</a>
+    </div>
+  </div>
+</footer>
 <dialog id="invite"><div class="row"><h2>班級專屬連結</h2><span class="space"></span><button id="closeQR">關閉</button></div>
 <h3 id="qrTitle"></h3><canvas id="qr" aria-label="課堂 QR Code"></canvas>
 <p id="qrNote"></p><input id="link" readonly aria-label="課堂連結">

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>沙漠蜥蜴的體溫模擬｜小蔡生物</title>
+  <meta name="description" content="操縱沙漠蜥蜴在向陽岩石、開闊沙地、灌木樹蔭與岩石洞穴間移動，觀察外溫動物 24 小時的體溫變化並與沙鼠對照。">
+  <link rel="icon" type="image/png" href="../shared/logo.png">
+  <link rel="stylesheet" href="../shared/theme.css?v=1">
+  <link rel="stylesheet" href="./game.css?v=1">
+  <script src="../shared/unit.js?v=3"></script>
+</head>
+<body>
+  <header class="bio-header-sticky">
+    <div class="wrap head-row">
+      <div class="cluster">
+        <a class="bio-home-pill" href="../index.html"><img src="../shared/logo.png" alt="" width="22" height="22">← 首頁</a>
+        <h1>沙漠蜥蜴的體溫模擬</h1>
+      </div>
+      <div class="cluster">
+        <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
+        <a class="bio-nav-pill is-teal" href="../temperature/">體溫的恆定</a>
+        <a class="bio-nav-pill" href="../anatomy/" target="_blank" rel="noopener">人體3D</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro-banner" aria-label="模擬說明">
+      <div class="intro-copy">
+        <span class="intro-badge">互動小遊戲 · 外溫動物與微環境</span>
+        <p>在沙漠的一天（06:00 → 次日 06:00）裡，操縱沙漠蜥蜴在<strong>向陽岩石</strong>、<strong>開闊沙地</strong>、<strong>灌木樹蔭</strong>與<strong>岩石洞穴</strong>之間移動。試著讓蜥蜴的體溫盡量維持在<strong>最佳活動範圍（30～37°C）</strong>並捕食昆蟲，避免正午過熱或深夜過冷。</p>
+      </div>
+    </section>
+
+    <div class="game-layout">
+      <!-- 左側：沙漠互動舞台 -->
+      <section class="card arena-card" aria-label="沙漠微環境互動舞台">
+        <div class="arena-toolbar">
+          <div class="time-pill" aria-live="off">
+            <span id="skyIcon" class="sky-icon" aria-hidden="true">🌅</span>
+            <strong id="clockDisplay">06:00</strong>
+            <span id="periodDisplay" class="period-label">清晨</span>
+          </div>
+          <div class="day-track" aria-hidden="true">
+            <div id="dayProgressFill" class="day-fill" style="width:0%"></div>
+          </div>
+          <div class="controls-cluster">
+            <button type="button" id="playPauseBtn" class="btn-primary">開始模擬</button>
+            <div class="speed-group" role="group" aria-label="模擬速度">
+              <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" class="speed-btn" data-speed="2" aria-pressed="false">2×</button>
+              <button type="button" class="speed-btn" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+            <button type="button" id="resetBtn" class="btn-ghost">重設</button>
+            <button type="button" id="finishBtn" class="btn-ghost" hidden>提前結算</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="desertCanvas" width="720" height="440" tabindex="0" aria-label="沙漠蜥蜴互動舞台：使用滑鼠點選拖曳、鍵盤方向鍵或下方微環境按鈕移動蜥蜴"></canvas>
+          <div id="startOverlay" class="start-overlay">
+            <div class="start-card">
+              <h2>準備好體驗沙漠蜥蜴的一天嗎？</h2>
+              <ul>
+                <li><strong>目標 1：</strong>讓蜥蜴的體溫盡量維持在 <strong>30～37°C</strong>（活動最靈活）。</li>
+                <li><strong>目標 2：</strong>趁體溫合適時到沙地<strong>捕食昆蟲</strong>，並避開 <strong>40°C 以上過熱</strong>與 <strong>22°C 以下僵硬</strong>。</li>
+                <li><strong>操控方式：</strong>點選／拖曳沙漠任意位置、按方向鍵或 <code>WASD</code>，或點選下方微環境快捷鈕。</li>
+              </ul>
+              <button type="button" id="overlayStartBtn" class="btn-primary btn-lg">開始 24 小時模擬</button>
+            </div>
+          </div>
+          <div id="alertBanner" class="alert-banner" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- 四大微環境快捷移動按鈕（無障礙與手機單手操控） -->
+        <div class="habitat-bar" role="group" aria-label="快速移動至微環境">
+          <button type="button" class="hab-btn" data-hab="rock" aria-pressed="false">
+            <span class="hab-name">☀️ 向陽岩石</span>
+            <span class="hab-temp" id="tempRock">--°C</span>
+          </button>
+          <button type="button" class="hab-btn" data-hab="sand" aria-pressed="true">
+            <span class="hab-name">🏜️ 開闊沙地</span>
+            <span class="hab-temp" id="tempSand">--°C</span>
+          </button>
+          <button type="button" class="hab-btn" data-hab="shade" aria-pressed="false">
+            <span class="hab-name">🌿 灌木樹蔭</span>
+            <span class="hab-temp" id="tempShade">--°C</span>
+          </button>
+          <button type="button" class="hab-btn" data-hab="burrow" aria-pressed="false">
+            <span class="hab-name">🕳️ 岩石洞穴</span>
+            <span class="hab-temp" id="tempBurrow">--°C</span>
+          </button>
+        </div>
+
+        <details class="stage-help">
+          <summary>操作方式與教學模擬說明</summary>
+          <div class="stage-help-body">
+            <span>操控方式：點擊或拖曳畫面任意處、使用鍵盤 <code>↑ ↓ ← →</code> 或 <code>WASD</code>，或直接點上方微環境按鈕引導蜥蜴移動。</span>
+            <span>模型說明：本模擬將 24 小時濃縮約 72 秒（1× 速度），呈現外溫動物體溫隨微環境溫度變化的趨勢，數值為教學模擬相對尺度，非單一物種實測值。</span>
+          </div>
+        </details>
+      </section>
+
+      <!-- 右側：即時生理儀表與 24 小時體溫曲線 -->
+      <aside class="side-col" aria-label="即時體溫數據與折線圖">
+        <div class="metrics-grid">
+          <div class="metric-card" id="lizardTempCard">
+            <span class="metric-label">蜥蜴的體溫</span>
+            <strong class="metric-val" id="lizardTempVal">24.0°C</strong>
+            <span class="state-chip" id="lizardStateChip">偏涼（行動較慢）</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">所在環境溫度</span>
+            <strong class="metric-val" id="envTempVal">19.0°C</strong>
+            <span class="metric-sub" id="envZoneName">開闊沙地</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">蜥蜴已捕食昆蟲</span>
+            <strong class="metric-val" id="insectCountVal">0 隻</strong>
+            <span class="metric-sub" id="optimalPctVal">最佳體溫 0%</span>
+          </div>
+        </div>
+
+        <div class="heat-flow-box" id="heatFlowBox" role="status" aria-live="polite">
+          <span class="heat-dot" id="heatDot" aria-hidden="true"></span>
+          <span id="heatFlowText">尚未開始模擬。按「開始模擬」觀察蜥蜴與環境之間的熱量傳遞方向。</span>
+        </div>
+
+        <section class="card chart-card" aria-label="24 小時體溫變化曲線">
+          <div class="chart-head">
+            <h2>24 小時體溫與環境溫度</h2>
+            <label class="gerbil-toggle">
+              <input type="checkbox" id="showGerbilToggle">
+              <span>對照沙鼠（內溫動物）</span>
+            </label>
+          </div>
+          <div class="chart-legend">
+            <span class="leg-item"><i class="leg-line is-lizard"></i>蜥蜴的體溫</span>
+            <span class="leg-item"><i class="leg-line is-env"></i>所在環境溫度</span>
+            <span class="leg-item" id="gerbilLegendItem" hidden><i class="leg-line is-gerbil"></i>沙鼠的體溫</span>
+            <span class="leg-item"><i class="leg-band"></i>最佳範圍 30～37°C</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartCanvas" width="480" height="240" aria-label="蜥蜴體溫與所在環境溫度隨時間變化的折線圖"></canvas>
+          </div>
+          <p class="chart-caption">圖 1　24 小時體溫與環境溫度變化曲線（教學模擬，非單一物種實測值）。</p>
+        </section>
+
+        <!-- 食物能量消耗比較（勾選對照沙鼠或結算時顯示） -->
+        <section class="card energy-card" id="energyCard" hidden aria-label="蜥蜴與沙鼠的食物能量消耗比較">
+          <h3>今日累積消耗的食物能量（相同體重 30g，相對單位）</h3>
+          <div class="energy-row">
+            <div class="energy-label"><span>沙漠蜥蜴（外溫動物）</span><strong id="lizardEnergyVal">0.0</strong></div>
+            <div class="energy-track"><div id="lizardEnergyBar" class="energy-bar is-lizard" style="width:0%"></div></div>
+          </div>
+          <div class="energy-row">
+            <div class="energy-label"><span>沙鼠（內溫動物）</span><strong id="gerbilEnergyVal">0.0</strong></div>
+            <div class="energy-track"><div id="gerbilEnergyBar" class="energy-bar is-gerbil" style="width:0%"></div></div>
+          </div>
+          <p class="energy-note">清晨與深夜氣溫較低時，沙鼠需要透過細胞呼吸作用產生更多熱量來維持約 37°C 的體溫，因此消耗的食物能量遠高於蜥蜴。</p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 24 小時結束後的結算與科學推論區 -->
+    <section class="card summary-card" id="summaryCard" hidden aria-labelledby="summaryTitle">
+      <div class="summary-head">
+        <div>
+          <span class="intro-badge">24 小時模擬結算</span>
+          <h2 id="summaryTitle">今天的沙漠蜥蜴體溫紀錄</h2>
+        </div>
+        <button type="button" id="replayBtn" class="btn-primary">再挑戰一天</button>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-pill"><span>蜥蜴最佳體溫維持比例</span><strong id="sumOptimal">--%</strong></div>
+        <div class="stat-pill"><span>蜥蜴體溫變化範圍</span><strong id="sumRange">--°C ～ --°C</strong></div>
+        <div class="stat-pill"><span>蜥蜴成功捕食昆蟲</span><strong id="sumInsects">-- 隻</strong></div>
+        <div class="stat-pill"><span>過熱（＞40°C）累積時間</span><strong id="sumOverheat">-- 分鐘</strong></div>
+      </div>
+
+      <p class="summary-verdict" id="sumVerdict"></p>
+
+      <div class="inquiry-grid">
+        <div class="inquiry-box" id="inq1">
+          <h3>思考問題 1｜正午高溫的判斷</h3>
+          <p>中午時，如果蜥蜴停留在向陽岩石上，蜥蜴的體溫可能超過 37°C（比沙鼠的體溫還高）。這代表蜥蜴屬於「內溫動物」嗎？</p>
+          <div class="inq-choices" role="group" aria-label="思考問題 1 選項">
+            <button type="button" data-q="1" data-choice="a">A. 是，只要體溫能達到 37°C 以上就是內溫動物</button>
+            <button type="button" data-q="1" data-choice="b">B. 不是，區分依據是維持體溫的主要熱量來源，而不是一時的體溫高低</button>
+            <button type="button" data-q="1" data-choice="c">C. 只有在中午屬於內溫動物，到了晚上會變成外溫動物</button>
+          </div>
+          <div class="inq-feedback" id="inqFb1" role="status" hidden></div>
+        </div>
+
+        <div class="inquiry-box" id="inq2">
+          <h3>思考問題 2｜深夜洞穴裡的秘密</h3>
+          <p>深夜沒有太陽照射時，為什麼蜥蜴躲進岩石洞穴時的體溫，會比留在開闊沙地上更高？</p>
+          <div class="inq-choices" role="group" aria-label="思考問題 2 選項">
+            <button type="button" data-q="2" data-choice="a">A. 因為蜥蜴進洞穴後會靠大量發抖自己產生熱量</button>
+            <button type="button" data-q="2" data-choice="b">B. 因為洞穴溫度比深夜的沙地高，蜥蜴散失熱量較慢，體溫能維持在接近洞穴的溫度</button>
+            <button type="button" data-q="2" data-choice="c">C. 因為洞穴能完全阻擋任何熱量傳遞，使蜥蜴的體溫永遠停在中午的 39°C</button>
+          </div>
+          <div class="inq-feedback" id="inqFb2" role="status" hidden></div>
+        </div>
+      </div>
+
+      <div class="summary-links">
+        <a href="../index.html">← 回到小蔡生物首頁</a>
+        <a class="bio-nav-pill is-teal" href="../temperature/?read=4">對照「體溫的恆定」第 4 區課文 →</a>
+        <a class="bio-nav-pill" href="../temperature/">從頭學習「體溫的恆定」→</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span class="footer-brand"><img src="../shared/logo.png" alt="" width="24" height="24">小蔡生物｜沙漠蜥蜴的體溫模擬</span>
+      <div class="footer-links">
+        <a href="../index.html">學習單元首頁</a>
+        <a href="../glossary.html">科學詞彙索引</a>
+        <a href="../temperature/">體溫的恆定</a>
+        <a href="../glucose/">血糖的恆定</a>
+        <a href="../anatomy/">人體 3D</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./game.js?v=2"></script>
+</body>
+</html>

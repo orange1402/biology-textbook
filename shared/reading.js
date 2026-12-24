@@ -16,7 +16,7 @@
   const style = document.createElement('style')
   style.textContent = `
     html{scroll-behavior:auto}
-    body>header,body>header+div,main>:not(.reading-section),main .next,
+    body>header,body>header+div,body>footer,main>:not(.reading-section),main .next,
     #sectionNav,#s5UnlockWrap,button[onclick^="unlockSection"],
     #sec6>:not(#extraQuestions){display:none!important}
     main>.reading-section{margin-top:0!important}

@@ -7,11 +7,13 @@
 <title>小蔡生物｜體溫的恆定</title>
 <meta name="app-version" content="0.1">
 <link rel="icon" type="image/png" href="../shared/logo.png">
+<link rel="stylesheet" href="../shared/theme.css?v=1">
+<script src="../shared/unit.js?v=3"></script>
 <style>
-:root{--ink:#1e293b;--muted:#52657d;--line:#dce5ef;--blue:#0284c7;--deep:#03699e;--ice:#f0f9ff;--hot:#c64e0b;--green:#047857;--paper:#f8fafc}
+:root{--ink:#152e45;--muted:#52677d;--line:#dae5ed;--blue:#036ca6;--deep:#02598a;--ice:#eaf6ff;--hot:#c64e0b;--green:#057568;--paper:#f5f8fb}
 *{box-sizing:border-box}
 html{scroll-padding-top:76px}
-body{background:var(--paper);color:var(--ink);font:16px/1.7 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:0;overflow-wrap:anywhere}
+body{background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 h1,h2,h3,h4,p,fieldset,figure{margin:0}
 h1,h2,h3,h4,summary,button{line-height:1.45}
@@ -61,10 +63,11 @@ header .cluster{gap:11px}
 .switch i:after{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%;transform:none}
 .switch input:checked+i{background:var(--blue)}
 .switch input:checked+i:after{transform:translateX(14px)}
-#saveTop{display:flex;align-items:center;gap:5px;padding:6px 9px;font-size:12px}
-header .account{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:5px 9px;white-space:nowrap}
-.nav-3d{display:inline-flex;align-items:center;padding:5px 9px;border-radius:8px;border:1px solid #bae6fd;background:var(--ice);color:var(--deep);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
-.nav-3d:hover{background:#e0f2fe;border-color:#7dd3fc}
+#saveTop{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border-radius:9px;font-size:12.5px;font-weight:700}
+header .account{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:9px;white-space:nowrap}
+.game-callout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#e6f6f0 0%,#f0faf7 100%);border:1px solid #a7e3d0;color:#114a3e;font-size:13.5px}
+.game-callout a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;background:#057568;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.game-callout a:hover{background:#045f55}
 #cloudSaveTop{color:var(--deep);border-color:#bae6fd}
 .account:disabled,#cloudSaveBtn:disabled{opacity:.65}
 .info{font-size:13px;color:var(--muted);margin-top:12px}
@@ -225,17 +228,18 @@ details.data{font-size:13px}
 </style>
 </head>
 <body>
-<header data-version="0.1">
+<header class="bio-header-sticky" data-version="0.1">
   <div class="wrap row">
-    <div class="cluster"><a class="home-link" href="../index.html">← 首頁</a><h1>體溫的恆定</h1></div>
+    <div class="cluster"><a class="bio-home-pill" href="../index.html"><img src="../shared/logo.png" alt="" width="22" height="22">← 首頁</a><h1>體溫的恆定</h1></div>
     <div class="cluster">
       <div class="cluster mini"><span class="progressLabel">進度</span><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite">1/6</b></div>
       <label class="switch"><input type="checkbox" id="teacherModeToggle"><i></i>全展開</label>
-      <a class="nav-3d" href="../anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
+      <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
+      <a class="bio-nav-pill" href="../anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
       <button class="account" id="headerLoginBtn" aria-label="使用 Google 登入" disabled><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.27C.46 8.24 0 10.07 0 12s.46 3.76 1.27 5.37l3.98-3.08z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.3 0 3.24 2.7 1.27 6.63l3.98 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/></svg><span>登入</span></button>
       <button class="account" id="cloudSaveTop" hidden>雲端儲存</button>
       <button class="account" id="headerLogoutBtn" hidden>登出</button>
-      <button id="saveTop" aria-label="下載作答紀錄" title="下載作答紀錄"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下載紀錄</span></button>
+      <button id="saveTop" aria-label="下載作答紀錄" title="下載作答紀錄"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>下載紀錄</span></button>
     </div>
   </div>
 </header>
@@ -525,6 +529,10 @@ details.data{font-size:13px}
       <figcaption>兩條蜥蜴曲線代表不同地點的模擬結果。沙鼠始終在陰涼處。</figcaption>
     </figure>
     <p>從圖中可以看到：中午時，岩石上的蜥蜴體溫（39°C）高於沙鼠（37°C）；而同一種蜥蜴躲進洞穴時，體溫只有 25°C。蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
+    <div class="game-callout">
+      <span><strong>互動延伸小遊戲：</strong>親自操縱沙漠蜥蜴在向陽岩石、樹蔭與洞穴間移動，體驗外溫動物一整天的體溫變化！</span>
+      <a href="../lizard-game/" target="_blank" rel="noopener">體驗沙漠蜥蜴體溫模擬 →</a>
+    </div>
     <p class="hint">只看體溫高低，還無法直接判斷動物維持體溫的主要熱量來源。接下來用食物能量的資料進一步推論。</p>
   </div>
   <div class="lab" id="foodStart">
@@ -649,9 +657,10 @@ details.data{font-size:13px}
   </div>
   <div id="manualCopy" hidden class="stack"><p>瀏覽器未允許直接複製，請複製下方已選取的文字。</p><textarea id="fallback" readonly aria-label="可手動複製的文字"></textarea></div>
   <div class="next-unit-bar">
-    <div><strong>完成這個單元了。</strong>你可以回到單元目錄，或查看另一個單元的模型。</div>
+    <div><strong>完成這個單元了。</strong>你可以體驗沙漠蜥蜴模擬小遊戲、回到目錄，或查看另一個單元。</div>
     <div class="cluster">
       <a href="../index.html">← 回到學習單元目錄</a>
+      <a href="../lizard-game/" class="bio-nav-pill is-teal">沙漠蜥蜴體溫模擬 →</a>
       <a href="../glucose/" class="next-unit-btn">查看血糖的恆定 →</a>
     </div>
   </div>
@@ -694,6 +703,19 @@ details.data{font-size:13px}
   </p>
 </details>
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="footer-brand"><img src="../shared/logo.png" alt="" width="24" height="24">小蔡生物｜體溫的恆定</span>
+    <div class="footer-links">
+      <a href="../index.html">學習單元首頁</a>
+      <a href="../glossary.html">科學詞彙索引</a>
+      <a href="../glucose/">血糖的恆定</a>
+      <a href="../lizard-game/">沙漠蜥蜴模擬</a>
+      <a href="../anatomy/">人體 3D</a>
+      <a href="./teacher.html">教師專區</a>
+    </div>
+  </div>
+</footer>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
