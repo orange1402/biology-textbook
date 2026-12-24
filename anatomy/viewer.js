@@ -718,7 +718,7 @@ export class AnatomyViewer3D {
       btn.innerHTML = `<i style="background:${organ.color}"></i><span>${organ.name}</span>`;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.focusOrgan(organ.id);
+        this.focusOrgan(organ.id, { toggle: true });
       });
       this.overlayEl.appendChild(btn);
       this.labelEls.set(organ.id, btn);
@@ -754,6 +754,8 @@ export class AnatomyViewer3D {
       if (hits.length) {
         const organId = hits[0].object.userData.organId;
         if (organId) this.focusOrgan(organId);
+      } else {
+        this.clearSelection();
       }
     });
 
@@ -795,7 +797,14 @@ export class AnatomyViewer3D {
     };
   }
 
+  clearSelection() {
+    if (this.selectedOrgan === null) return;
+    this.selectedOrgan = null;
+    if (this.onSelect) this.onSelect(null);
+  }
+
   setViewPreset(name, immediate = false) {
+    this.clearSelection();
     const dv = (this.systemConfig && this.systemConfig.defaultView) || {};
     const dist = dv.dist || this.bodyHeight * 1.78;
     const target = dv.target
@@ -813,9 +822,13 @@ export class AnatomyViewer3D {
     this._flyTo(target, azim, p, dist, immediate);
   }
 
-  focusOrgan(organId) {
+  focusOrgan(organId, { toggle = false } = {}) {
     const organ = this.organs[organId];
     if (!organ) return;
+    if (toggle && this.selectedOrgan === organId) {
+      this.clearSelection();
+      return;
+    }
     this.selectedOrgan = organId;
     const center = this.organCenters.get(organId);
     if (center && organ.camera) {
@@ -825,6 +838,7 @@ export class AnatomyViewer3D {
   }
 
   setSystemState(stateCfg) {
+    this.clearSelection();
     this.activeSet = new Set(stateCfg.active || Object.keys(this.organs));
     this.stateOpacityOverrides = stateCfg.opacityOverrides || {};
     if (stateCfg.cameraView && this.modelReady) {
@@ -845,6 +859,7 @@ export class AnatomyViewer3D {
 
   _applyVisualStates() {
     const dimMix = new THREE.Color('#cbd5e1');
+    const hasFocus = this.selectedOrgan !== null;
     for (const [organId, meshes] of this.organMeshes) {
       const isSelected = this.selectedOrgan === organId;
       const isActive = this.activeSet.has(organId);
@@ -853,18 +868,26 @@ export class AnatomyViewer3D {
         const mat = mesh.material;
         const base = mesh.userData.baseColor;
         const baseOpacity = stateOverride ?? (mesh.userData.defaultOpacity ?? 1);
-        // 維持器官原始色彩，不額外疊加染色，改以純粹透明度區分參與與未參與
+        // 維持器官原始色彩，不額外疊加染色；點選單一構造時將其他已啟用構造淡化 50%
         mat.emissive.setHex(0x000000);
         mat.emissiveIntensity = 0;
         if (!isActive && !isSelected) {
           mat.color.copy(base).lerp(dimMix, 0.72);
           mat.opacity = Math.min(0.16, baseOpacity * 0.30);
           mat.depthWrite = false;
-        } else {
+          mesh.renderOrder = 1;
+        } else if (isSelected) {
           mat.color.copy(base);
-          const targetOpacity = isSelected ? Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.78) : 1) : baseOpacity;
+          const targetOpacity = Math.min(1, baseOpacity < 1 ? Math.max(baseOpacity, 0.78) : 1);
           mat.opacity = targetOpacity;
           mat.depthWrite = targetOpacity >= 0.99;
+          mesh.renderOrder = targetOpacity < 1 ? 3 : 0;
+        } else {
+          mat.color.copy(base);
+          const targetOpacity = hasFocus ? baseOpacity * 0.5 : baseOpacity;
+          mat.opacity = targetOpacity;
+          mat.depthWrite = targetOpacity >= 0.99;
+          mesh.renderOrder = targetOpacity < 1 ? 2 : 0;
         }
       }
     }
@@ -940,9 +963,10 @@ export class AnatomyViewer3D {
       }
     }
 
+    const hasFocus = this.selectedOrgan !== null;
     for (const p of placed) {
       p.btn.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
-      p.btn.style.opacity = p.isSelected || p.isActive ? '1' : '0.36';
+      p.btn.style.opacity = p.isSelected ? '1' : (p.isActive ? (hasFocus ? '0.62' : '1') : '0.32');
       p.btn.style.pointerEvents = this.showLabels ? 'auto' : 'none';
       p.btn.classList.toggle('is-selected', p.isSelected);
       p.btn.classList.toggle('is-active', Boolean(p.isActive && this.activeSet.size < Object.keys(this.organs).length));

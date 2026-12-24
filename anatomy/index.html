@@ -158,7 +158,7 @@ main{padding:18px 0 36px}
       <div class="stage-foot">
         <p class="stage-desc" id="systemDesc"></p>
         <div class="stage-foot-meta">
-          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放、右鍵平移；點選模型中的器官或標籤可自動聚焦。</span>
+          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並淡化其他構造 50%（再點一次或點空白處可恢復）。</span>
           <span>真實解剖空間位置模型（教學展示用）</span>
         </div>
       </div>
@@ -215,6 +215,10 @@ let stateBtns = new Map();
 let viewer = null;
 
 function renderDetail(organId) {
+  if (!organId) {
+    for (const [, btn] of organBtns) btn.setAttribute('aria-pressed', 'false');
+    return;
+  }
   const o = currentOrgans[organId];
   if (!o) return;
   for (const [id, btn] of organBtns) btn.setAttribute('aria-pressed', String(id === organId));
@@ -251,7 +255,7 @@ function rebuildSideAndStates(stateId, organId) {
     btn.setAttribute('aria-pressed', 'false');
     btn.innerHTML = `<i style="background:${o.color}"></i><span>${o.name}</span>`;
     btn.addEventListener('click', () => {
-      if (viewer) viewer.focusOrgan(id);
+      if (viewer) viewer.focusOrgan(id, { toggle: true });
       else renderDetail(id);
     });
     organList.appendChild(btn);
