@@ -18,32 +18,35 @@ button,select,label{font:inherit;color:inherit}
 button,select{cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:56px;padding:8px 0}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:54px;padding:7px 0}
 .cluster{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nav-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#f1f5f9;color:var(--deep);font-size:12.5px;font-weight:600;white-space:nowrap}
 .nav-pill:hover{background:#e0f2fe;border-color:#7dd3fc}
 h1{margin:0;font-size:16px;font-weight:700;color:#0f172a}
 .sys-select{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:white;font-size:13px;font-weight:600;color:#0f172a;max-width:260px}
-main{padding:18px 0 36px}
-.state-pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill-btn{padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12.5px;font-weight:600;transition:all .15s}
-.pill-btn:hover{border-color:var(--blue);background:var(--ice);color:var(--deep)}
-.pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
-.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.95fr);gap:16px;align-items:start}
+main{padding:14px 0 28px}
+.system-intro{margin:0 0 12px;font-size:13.5px;color:#334155;line-height:1.6}
+.grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.88fr);gap:16px;align-items:start}
 .stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column}
-.stage-statebar{padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
-.stage-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
-.view-btn{padding:5px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
+/* 情境按鈕與解說合併同一區塊 */
+.stage-state-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:var(--ice)}
+.state-pills{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.pill-btn{padding:4px 11px;border-radius:999px;border:1px solid #bae6fd;background:white;color:#0c4a6e;font-size:12.5px;font-weight:600;transition:all .15s}
+.pill-btn:hover{border-color:var(--blue);background:#e0f2fe}
+.pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
+.state-inline-text{flex:1 1 220px;margin:0;font-size:12.5px;color:#0c4a6e;line-height:1.5}
+.stage-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
+.view-btn{padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
 .view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
 .view-btn.view-overview{background:#f0f9ff;border-color:#7dd3fc;color:var(--deep)}
 .view-btn.view-overview:hover{background:#e0f2fe;border-color:var(--blue)}
 .toggle-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#475569;cursor:pointer}
-.toggle-lbl input{accent-color:var(--blue);width:15px;height:15px;margin:0}
-.viewport{position:relative;height:540px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#edf5fb 62%,#e2edf6 100%);overflow:hidden;touch-action:none}
+.toggle-lbl input{accent-color:var(--blue);width:14px;height:14px;margin:0}
+.viewport{position:relative;height:550px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#edf5fb 62%,#e2edf6 100%);overflow:hidden;touch-action:none}
 .viewport canvas{display:block;width:100%;height:100%;cursor:grab}
 .viewport canvas:active{cursor:grabbing}
 .overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.overlay.hide-pins .pin-label,.overlay.hide-pins .pin-lines{display:none}
+.overlay.hide-pins .pin-label,.overlay.hide-pins .pin-lines,.overlay.hide-pins .knee-cue{display:none}
 .pin-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .pin-leader{stroke-linecap:round}
 .pin-dot{stroke:#ffffff;stroke-width:1.4}
@@ -57,63 +60,64 @@ main{padding:18px 0 36px}
 .anat-side-badge{position:absolute;top:0;left:0;font-size:11px;font-weight:700;color:#334155;background:rgba(255,255,255,.84);border:1px solid rgba(148,163,184,.55);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .15s;z-index:3}
 .knee-cue{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#7c2d12;background:rgba(255,247,237,.94);border:1px solid #fdba74;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(15,23,42,.10);transition:opacity .15s;z-index:4}
 .knee-cue i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.overlay.hide-pins .knee-cue{display:none}
-.mobile-organ-bar{display:none;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:#ffffff}
-.mobile-organ-bar label{font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
-.mobile-organ-select{flex:1;min-width:0;padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:600}
-.stage-foot{padding:11px 14px;border-top:1px solid var(--line);font-size:12.5px;color:#475569;display:flex;flex-direction:column;gap:7px;background:#ffffff}
-.stage-desc{margin:0;font-size:13px;color:#334155;line-height:1.6}
-.stage-foot-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px dashed #e2e8f0;color:#64748b}
-.state-banner{padding:9px 14px;background:var(--ice);border-bottom:1px solid #bae6fd;color:#0c4a6e;font-size:13px;line-height:1.58}
-.side{display:flex;flex-direction:column;gap:14px}
+/* 折疊最小化的操作說明列 */
+.stage-help{border-top:1px solid var(--line);background:#f8fafc;font-size:12px;color:#64748b}
+.stage-help summary{list-style:none;cursor:pointer;padding:6px 14px;display:flex;align-items:center;gap:6px;font-weight:600;color:#64748b;user-select:none}
+.stage-help summary::-webkit-details-marker{display:none}
+.stage-help summary::before{content:'▸';font-size:11px;transition:transform .15s}
+.stage-help[open] summary::before{transform:rotate(90deg)}
+.stage-help-body{padding:0 14px 8px;display:flex;flex-direction:column;gap:3px;line-height:1.55}
+.side{display:flex;flex-direction:column;gap:12px}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.panel[hidden]{display:none}
 .panel h2{margin:0 0 10px;font-size:14.5px;color:#0f172a}
+.organ-picker-row{display:flex;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #e2e8f0}
+.organ-picker-row label{font-size:12.5px;font-weight:700;color:#475569;white-space:nowrap}
+.organ-select{flex:1;min-width:0;padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13.5px;font-weight:600}
 .organ-list{display:flex;flex-wrap:wrap;gap:7px}
 .organ-list.is-grouped{flex-direction:column;gap:10px}
 .organ-group{display:flex;flex-direction:column;gap:6px}
-.organ-group-title{font-size:12px;font-weight:700;color:#475569;letter-spacing:.01em}
+.organ-group-title{font-size:12px;font-weight:700;color:#475569}
 .organ-group-row{display:flex;flex-wrap:wrap;gap:7px}
 .organ-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-size:13px;font-weight:600;transition:all .15s}
 .organ-btn i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
 .organ-btn:hover{border-color:var(--blue);background:var(--ice)}
 .organ-btn[aria-pressed="true"]{background:#e0f2fe;border-color:var(--blue);color:var(--deep)}
 .organ-btn.is-dimmed{opacity:.52}
-.detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.detail-head h3{margin:0;font-size:17px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.detail-head h3{margin:0;font-size:18px;color:#0f172a;display:flex;align-items:center;gap:8px}
 .detail-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex-shrink:0}
 .tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid var(--line)}
 .detail-rows{display:grid;gap:10px}
-.detail-item{padding:10px 12px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0}
-.detail-item dt{font-size:12px;font-weight:700;color:var(--deep);margin-bottom:3px}
-.detail-item dd{margin:0;font-size:13.5px;color:#334155;line-height:1.65}
-.tip-box{padding:10px 12px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.6}
+.detail-item{padding:11px 13px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid var(--blue)}
+.detail-item dt{font-size:12.5px;font-weight:700;color:var(--deep);margin-bottom:4px}
+.detail-item dd{margin:0;font-size:14px;color:#1e293b;line-height:1.68}
+.tip-box{padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.58}
 .tip-box[hidden]{display:none}
 .fallback{padding:28px 18px;text-align:center;color:#64748b;font-size:14px}
 .loading-mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,252,.9);color:#334155;font-size:13.5px;font-weight:600;z-index:8;transition:opacity .25s}
 .loading-mask[hidden]{display:none}
 .load-bar{width:180px;height:6px;border-radius:999px;background:#dce5ef;overflow:hidden}
 .load-fill{height:100%;width:12%;background:var(--blue);border-radius:999px;transition:width .15s}
-.credit-bar{margin-top:16px;font-size:12px;color:#64748b;text-align:center;line-height:1.6}
+.credit-bar{margin-top:14px;font-size:11.5px;color:#64748b;text-align:center;line-height:1.55}
 .credit-bar a{color:#475569;text-decoration:underline}
 @media(max-width:900px){
-  .grid{grid-template-columns:1fr}
-  .viewport{height:410px;order:3}
-  .stage-statebar{order:1;padding:8px 12px}
-  .state-banner{order:2;padding:7px 12px;font-size:12.5px}
-  .stage-viewbar{order:4;border-bottom:0;border-top:1px solid var(--line);padding:8px 12px}
-  .mobile-organ-bar{display:flex;order:5}
-  .stage-foot{order:6}
-  .side #detailCard{order:1}
-  .side #organListPanel{order:2}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .stage-state-wrap{order:1;padding:8px 12px;gap:6px 10px}
+  .viewport{height:400px;order:2}
+  .stage-viewbar{order:3;border-bottom:0;border-top:1px solid var(--line);padding:8px 12px}
+  .stage-help{order:4}
 }
 @media(max-width:520px){
   .wrap{padding:0 12px}
-  main{padding:12px 0 28px}
+  main{padding:10px 0 24px}
+  .system-intro{font-size:13px;margin-bottom:10px}
   h1{font-size:14.5px}
   .sys-select{max-width:210px;font-size:12.5px}
   .viewport{height:350px}
   .view-btn{padding:4px 8px;font-size:11.5px}
   .pin-label{font-size:10.5px;padding:2px 7px}
+  .panel{padding:14px}
 }
 </style>
 </head>
@@ -149,10 +153,13 @@ main{padding:18px 0 36px}
 </header>
 
 <main class="wrap">
+  <p class="system-intro" id="systemDesc"></p>
+
   <div class="grid">
     <div class="stage-card">
-      <div class="stage-statebar">
+      <div class="stage-state-wrap">
         <div class="state-pills" id="statePills" role="group" aria-label="切換觀察情境"></div>
+        <p class="state-inline-text" id="stateSummary" aria-live="polite"></p>
       </div>
 
       <div class="stage-viewbar">
@@ -169,8 +176,6 @@ main{padding:18px 0 36px}
         </div>
       </div>
 
-      <div class="state-banner" id="stateSummary" aria-live="polite"></div>
-
       <div class="viewport" id="viewport">
         <canvas id="anatomyCanvas" aria-label="人體 3D 相對構造互動模型，可拖曳旋轉並點選器官查看位置、形狀與功能"></canvas>
         <div class="overlay" id="pinOverlay"></div>
@@ -178,30 +183,24 @@ main{padding:18px 0 36px}
           <span id="loadingText">正在載入真實人體 3D 解剖模型…</span>
           <div class="load-bar"><div class="load-fill" id="loadingFill"></div></div>
         </div>
-        <div class="fallback" id="webglFallback" hidden>此裝置的瀏覽器未啟用 WebGL 3D 顯示或無法載入模型，你仍可在右側清單點選各器官閱讀相對位置、形狀與功能說明。</div>
+        <div class="fallback" id="webglFallback" hidden>此裝置的瀏覽器未啟用 WebGL 3D 顯示或無法載入模型，請改由下方構造清單點選各器官閱讀說明。</div>
       </div>
 
-      <div class="mobile-organ-bar">
-        <label for="mobileOrganSelect">選擇構造</label>
-        <select id="mobileOrganSelect" class="mobile-organ-select" aria-label="快速聚焦選擇構造"></select>
-      </div>
-
-      <div class="stage-foot">
-        <p class="stage-desc" id="systemDesc"></p>
-        <div class="stage-foot-meta">
+      <details class="stage-help">
+        <summary>操作方式與模型說明</summary>
+        <div class="stage-help-body">
           <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並淡化其餘構造（點「全景」、再點一次或點空白處可恢復）。</span>
           <span>真實解剖空間位置模型（教學展示用）</span>
         </div>
-      </div>
+      </details>
     </div>
 
     <aside class="side">
-      <div class="panel" id="organListPanel">
-        <h2>點選構造（鏡頭會自動移到最適觀察角度）</h2>
-        <div class="organ-list" id="organList" role="group" aria-label="器官清單"></div>
-      </div>
-
       <div class="panel" id="detailCard" aria-live="polite">
+        <div class="organ-picker-row">
+          <label for="organSelect">選擇構造</label>
+          <select id="organSelect" class="organ-select" aria-label="選擇構造聚焦檢視"></select>
+        </div>
         <div class="detail-head">
           <h3><span class="detail-dot" id="detailDot"></span><span id="detailName"></span></h3>
           <span class="tag" id="detailTag"></span>
@@ -222,16 +221,23 @@ main{padding:18px 0 36px}
           <div class="tip-box" id="detailTip"></div>
         </dl>
       </div>
+
+      <!-- 僅於 3D 模型無法載入（無 WebGL）時顯示替代清單 -->
+      <div class="panel" id="organListPanel" hidden>
+        <h2>構造清單（無 3D 檢視替代入口）</h2>
+        <div class="organ-list" id="organList" role="group" aria-label="器官清單"></div>
+      </div>
     </aside>
   </div>
+
   <p class="credit-bar">
-    3D 解剖模型來源：<a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP Human Reference Atlas</a> 3D Reference Organs（CC BY 4.0，主要內臟：五葉肺、喉、氣管、主支氣管、心臟四腔室與大血管、眼球、唾腺、胰臟、大小腸、腎臟、輸尿管、膀胱與脊髓）與 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0，經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理，人體輪廓與其餘輔助器官／全身血管）；甲狀腺、副甲狀腺與部分周圍神經路徑為依真實座標疊加之教學示意構造。
+    3D 模型來源：<a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>（CC BY 4.0）與 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS（CC BY 4.0，經 <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">Open Anatomy 3D</a> 整理）。
   </p>
 </main>
 
 <script type="module">
-import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw4';
-import { AnatomyViewer3D } from './viewer.js?v=raw4';
+import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw5';
+import { AnatomyViewer3D } from './viewer.js?v=raw5';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -247,10 +253,10 @@ let stateBtns = new Map();
 let viewer = null;
 
 function renderDetail(organId, { markActive = true } = {}) {
-  const mobileSel = $('mobileOrganSelect');
+  const organSel = $('organSelect');
   if (!organId) {
     for (const [, btn] of organBtns) btn.setAttribute('aria-pressed', 'false');
-    if (mobileSel) mobileSel.value = '';
+    if (organSel) organSel.value = '';
     return;
   }
   const o = currentOrgans[organId];
@@ -259,8 +265,8 @@ function renderDetail(organId, { markActive = true } = {}) {
   for (const [id, btn] of organBtns) {
     btn.setAttribute('aria-pressed', String(markActive && id === organId));
   }
-  if (mobileSel) {
-    mobileSel.value = markActive ? organId : '';
+  if (organSel) {
+    organSel.value = markActive ? organId : '';
   }
   $('detailDot').style.background = o.color;
   $('detailName').textContent = o.name;
@@ -286,7 +292,6 @@ function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
   $('stateSummary').textContent = cfg.summary;
   if (viewer) viewer.setSystemState(cfg, { skipCamera });
 
-  // 切換觀察模式後清除不屬於該模式的選取狀態並同步右側卡片，避免畫面與說明矛盾
   if (syncDetail) {
     const keepCurrent = currentDetailOrganId && activeSet.has(currentDetailOrganId);
     const nextOrgan = keepCurrent
@@ -298,9 +303,9 @@ function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
 
 function ensureStageVisible() {
   const vp = $('viewport');
-  if (!vp) return;
+  if (!vp || vp.hidden) return;
   const rect = vp.getBoundingClientRect();
-  const headerH = 60;
+  const headerH = 56;
   const inView = rect.top >= headerH - 8 && rect.bottom <= window.innerHeight + 8;
   if (!inView) {
     vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -328,11 +333,46 @@ function rebuildSideAndStates(stateId, organId) {
   $('systemDesc').textContent = currentSystem.description;
   document.title = `小蔡生物｜${currentSystem.name}（人體 3D）`;
 
-  // 重建右側器官清單（支援依功能分組，如消化道／消化腺／儲存膽汁）
+  const hasGroups = Array.isArray(currentSystem.organGroups) && currentSystem.organGroups.length > 0;
+
+  // 構造下拉選單（桌機與手機共用單一精簡入口）
+  const organSel = $('organSelect');
+  if (organSel) {
+    organSel.innerHTML = '';
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = '全部構造（可選擇單一構造）';
+    organSel.appendChild(ph);
+    if (hasGroups) {
+      for (const grp of currentSystem.organGroups) {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        for (const id of grp.ids) {
+          const o = currentOrgans[id];
+          if (!o) continue;
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = o.name;
+          og.appendChild(opt);
+        }
+        organSel.appendChild(og);
+      }
+    } else {
+      for (const id of currentSystem.organIds) {
+        const o = currentOrgans[id];
+        if (!o) continue;
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = o.name;
+        organSel.appendChild(opt);
+      }
+    }
+  }
+
+  // 備用清單（僅在無 WebGL 無法點選 3D 模型時顯示）
   const organList = $('organList');
   organList.innerHTML = '';
   organBtns = new Map();
-  const hasGroups = Array.isArray(currentSystem.organGroups) && currentSystem.organGroups.length > 0;
   organList.classList.toggle('is-grouped', hasGroups);
   if (hasGroups) {
     for (const grp of currentSystem.organGroups) {
@@ -358,41 +398,7 @@ function rebuildSideAndStates(stateId, organId) {
     }
   }
 
-  // 重建手機版快速選擇構造下拉選單（緊貼 3D 模型正下方）
-  const mobileSel = $('mobileOrganSelect');
-  if (mobileSel) {
-    mobileSel.innerHTML = '';
-    const ph = document.createElement('option');
-    ph.value = '';
-    ph.textContent = '全部構造（點選聚焦單一器官）';
-    mobileSel.appendChild(ph);
-    if (hasGroups) {
-      for (const grp of currentSystem.organGroups) {
-        const og = document.createElement('optgroup');
-        og.label = grp.label;
-        for (const id of grp.ids) {
-          const o = currentOrgans[id];
-          if (!o) continue;
-          const opt = document.createElement('option');
-          opt.value = id;
-          opt.textContent = o.name;
-          og.appendChild(opt);
-        }
-        mobileSel.appendChild(og);
-      }
-    } else {
-      for (const id of currentSystem.organIds) {
-        const o = currentOrgans[id];
-        if (!o) continue;
-        const opt = document.createElement('option');
-        opt.value = id;
-        opt.textContent = o.name;
-        mobileSel.appendChild(opt);
-      }
-    }
-  }
-
-  // 重建情境切換按鈕
+  // 情境切換按鈕
   const statePills = $('statePills');
   statePills.innerHTML = '';
   stateBtns = new Map();
@@ -414,10 +420,18 @@ function rebuildSideAndStates(stateId, organId) {
   renderDetail(chosenOrgan, { markActive: hasExplicitOrgan });
 }
 
-const mobileOrganSel = $('mobileOrganSelect');
-if (mobileOrganSel) {
-  mobileOrganSel.addEventListener('change', () => {
-    const id = mobileOrganSel.value;
+function showWebGLFallback() {
+  $('loadingMask').hidden = true;
+  $('anatomyCanvas').hidden = true;
+  $('pinOverlay').hidden = true;
+  $('webglFallback').hidden = false;
+  $('organListPanel').hidden = false;
+}
+
+const organSelectEl = $('organSelect');
+if (organSelectEl) {
+  organSelectEl.addEventListener('change', () => {
+    const id = organSelectEl.value;
     if (!id) {
       if (viewer) viewer.setViewPreset('overview');
       else renderDetail(null);
@@ -425,6 +439,7 @@ if (mobileOrganSel) {
     }
     if (viewer) viewer.focusOrgan(id);
     else renderDetail(id);
+    ensureStageVisible();
   });
 }
 
@@ -464,7 +479,7 @@ sysSelect.addEventListener('change', () => {
 // 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-bio7.glb?v=raw4',
+    modelUrl: './models/anatomy-bio7.glb?v=raw5',
     onSelect: (organId) => renderDetail(organId),
     onNeedResetState: () => applyState(currentSystem.states[0].id, { skipCamera: true, syncDetail: false }),
     onProgress: (pct) => {
@@ -478,19 +493,11 @@ try {
         viewer.focusOrgan(initOrganParam);
       }
     },
-    onError: () => {
-      $('loadingMask').hidden = true;
-      $('anatomyCanvas').hidden = true;
-      $('pinOverlay').hidden = true;
-      $('webglFallback').hidden = false;
-    }
+    onError: showWebGLFallback
   });
   viewer.setSystem(currentSystem, currentOrgans, { immediateCamera: true });
 } catch {
-  $('loadingMask').hidden = true;
-  $('anatomyCanvas').hidden = true;
-  $('pinOverlay').hidden = true;
-  $('webglFallback').hidden = false;
+  showWebGLFallback();
 }
 
 rebuildSideAndStates(initStateParam, initOrganParam);
