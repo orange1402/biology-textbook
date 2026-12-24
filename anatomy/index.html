@@ -54,6 +54,10 @@ main{padding:18px 0 36px}
 .pin-label.is-selected i{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .pin-label.is-active:not(.is-selected){border-color:#0284c7;background:rgba(240,249,255,.96)}
 .compass-label{position:absolute;top:0;left:0;font-size:11px;font-weight:600;color:#64748b;background:rgba(255,255,255,.72);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.anat-side-badge{position:absolute;top:0;left:0;font-size:11px;font-weight:700;color:#334155;background:rgba(255,255,255,.84);border:1px solid rgba(148,163,184,.55);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .15s;z-index:3}
+.knee-cue{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#7c2d12;background:rgba(255,247,237,.94);border:1px solid #fdba74;padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(15,23,42,.10);transition:opacity .15s;z-index:4}
+.knee-cue i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.overlay.hide-pins .knee-cue{display:none}
 .mobile-organ-bar{display:none;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:#ffffff}
 .mobile-organ-bar label{font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
 .mobile-organ-select{flex:1;min-width:0;padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:600}
@@ -185,7 +189,7 @@ main{padding:18px 0 36px}
       <div class="stage-foot">
         <p class="stage-desc" id="systemDesc"></p>
         <div class="stage-foot-meta">
-          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並將其餘構造透明度降至 35%（點「全景」、再點一次或點空白處可恢復）。</span>
+          <span>操作方式：拖曳可 360° 旋轉、滾輪或雙指縮放；點選構造可自動聚焦並淡化其餘構造（點「全景」、再點一次或點空白處可恢復）。</span>
           <span>真實解剖空間位置模型（教學展示用）</span>
         </div>
       </div>
@@ -226,8 +230,8 @@ main{padding:18px 0 36px}
 </main>
 
 <script type="module">
-import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw3';
-import { AnatomyViewer3D } from './viewer.js?v=raw3';
+import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw4';
+import { AnatomyViewer3D } from './viewer.js?v=raw4';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -292,6 +296,17 @@ function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
   }
 }
 
+function ensureStageVisible() {
+  const vp = $('viewport');
+  if (!vp) return;
+  const rect = vp.getBoundingClientRect();
+  const headerH = 60;
+  const inView = rect.top >= headerH - 8 && rect.bottom <= window.innerHeight + 8;
+  if (!inView) {
+    vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
 function makeOrganButton(id) {
   const o = currentOrgans[id];
   if (!o) return null;
@@ -303,6 +318,7 @@ function makeOrganButton(id) {
   btn.addEventListener('click', () => {
     if (viewer) viewer.focusOrgan(id, { toggle: true });
     else renderDetail(id);
+    ensureStageVisible();
   });
   organBtns.set(id, btn);
   return btn;
@@ -448,7 +464,7 @@ sysSelect.addEventListener('change', () => {
 // 初始化 3D 檢視器（單一精簡模型檔一次載入，後續切換系統皆 0 秒瞬切）
 try {
   viewer = new AnatomyViewer3D($('anatomyCanvas'), $('pinOverlay'), {
-    modelUrl: './models/anatomy-bio7.glb?v=raw3',
+    modelUrl: './models/anatomy-bio7.glb?v=raw4',
     onSelect: (organId) => renderDetail(organId),
     onNeedResetState: () => applyState(currentSystem.states[0].id, { skipCamera: true, syncDetail: false }),
     onProgress: (pct) => {
