@@ -538,8 +538,8 @@ export class AnatomyViewer3D {
     if (kind === 'pulmonaryArtery') {
       const hBox = this.glbBoundsByName.get('heart');
       const hCtr = hBox ? hBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.022, 1.305, 0.023);
-      const lLung = this._getBoxCenter('lung_l', new THREE.Vector3(0.073, 1.318, -0.002));
-      const rLung = this._getBoxCenter('lung_r', new THREE.Vector3(-0.055, 1.259, -0.003));
+      const lLung = this._getBoxCenter('hra_lung_l', new THREE.Vector3(0.073, 1.318, -0.002));
+      const rLung = this._getBoxCenter('hra_lung_r', new THREE.Vector3(-0.055, 1.259, -0.003));
 
       const forkPt = new THREE.Vector3(0.008, hCtr.y + 0.052, hCtr.z + 0.002);
       // 肺動脈幹（右心室上方出發向上分岔）
@@ -577,8 +577,8 @@ export class AnatomyViewer3D {
     if (kind === 'pulmonaryVein') {
       const hBox = this.glbBoundsByName.get('heart');
       const hCtr = hBox ? hBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.022, 1.305, 0.023);
-      const lLung = this._getBoxCenter('lung_l', new THREE.Vector3(0.073, 1.318, -0.002));
-      const rLung = this._getBoxCenter('lung_r', new THREE.Vector3(-0.055, 1.259, -0.003));
+      const lLung = this._getBoxCenter('hra_lung_l', new THREE.Vector3(0.073, 1.318, -0.002));
+      const rLung = this._getBoxCenter('hra_lung_r', new THREE.Vector3(-0.055, 1.259, -0.003));
 
       const laPt = new THREE.Vector3(hCtr.x + 0.010, hCtr.y + 0.018, hCtr.z - 0.020);
       const paths = [
