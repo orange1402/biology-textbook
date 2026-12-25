@@ -197,11 +197,6 @@
     {id:'water', name:'水分的恆定調節', words:['水分','排泄','泌尿','腎臟','輸尿管','膀胱','尿素']}
   ]
   const toolSpecs = {
-    lizard: {
-      baseHref: './lizard-game/' + (location.protocol === 'file:' ? 'index.html' : ''),
-      baseAction: '開始模擬',
-      words: ['沙漠蜥蜴','蜥蜴','體溫模擬','外溫動物','沙鼠','向陽岩石','樹蔭','洞穴','小遊戲','模擬']
-    },
     anatomy: {
       baseHref: './anatomy/' + (location.protocol === 'file:' ? 'index.html' : ''),
       baseAction: '進入探索',
