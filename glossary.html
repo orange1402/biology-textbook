@@ -7,10 +7,10 @@
   <title>科學詞彙索引｜小蔡生物</title>
   <link rel="icon" type="image/png" href="./shared/logo.png">
   <link rel="stylesheet" href="./shared/theme.css?v=1">
-  <link rel="stylesheet" href="./shared/library.css?v=6">
+  <link rel="stylesheet" href="./shared/library.css?v=7">
   <script src="./shared/unit.js?v=3"></script>
   <script defer src="./shared/catalog.js?v=4"></script>
-  <script defer src="./shared/library.js?v=5"></script>
+  <script defer src="./shared/library.js?v=6"></script>
 </head>
 <body data-page="glossary">
   <header>
@@ -22,7 +22,7 @@
       </nav>
       <div class="bar-actions">
         <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
-        <a class="nav-3d" href="./anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
+        <a class="nav-3d" href="./anatomy/" title="檢視人體 3D 相對構造">人體3D</a>
         <div id="account"></div>
       </div>
     </div>
@@ -33,6 +33,7 @@
       <label class="search"><input id="search" type="search" aria-label="搜尋科學詞彙" placeholder="搜尋科學詞彙" maxlength="60" autocomplete="off"></label>
     </div>
     <p id="notice" role="status"></p>
+    <button type="button" id="initialsToggle" class="initials-toggle" hidden aria-expanded="false" aria-controls="initials">依注音查找</button>
     <div id="initials" role="group" aria-label="依注音篩選"></div>
     <section id="matches" aria-label="詞彙列表"></section>
     <noscript>請開啟 JavaScript 以查找詞彙。</noscript>

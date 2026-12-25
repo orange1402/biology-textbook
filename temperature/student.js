@@ -104,18 +104,34 @@ export function connect(collect, restore, initial, toast) {
     $('reuseDetails').open = false
     personal = null
   }
+  function syncClassHint() {
+    const box = $('s5ClassSubmitNotice')
+    if (!box) return
+    if (!roster) { box.hidden = true; return }
+    const done = complete(collect())
+    if (classSaved && dirty()) {
+      box.hidden = false
+      box.textContent = '有新修改，尚未重新繳交。請到第 6 區按「繳交班級作答」。'
+    } else if (done && !classSaved) {
+      box.hidden = false
+      box.textContent = '兩組都已檢查，尚未繳交。前往第 6 區繳交。'
+    } else {
+      box.hidden = true
+    }
+  }
   function controls(pending) {
     busy = pending
     $('headerLoginBtn').hidden = !!user
     $('headerLogoutBtn').hidden = $('cloudSaveTop').hidden = !user
     $('headerLoginBtn').disabled = $('headerLogoutBtn').disabled = pending
     $('cloudSaveTop').disabled = $('cloudSaveBtn').disabled = pending || (!!user && !ready)
-    $('cloudSaveBtn').textContent = !user ? '使用 Google 登入並儲存' : roster ? '儲存本次班級作答' : '儲存個人學習紀錄'
-    $('cloudSaveTop').textContent = roster ? '儲存班級作答' : '雲端儲存'
+    $('cloudSaveBtn').textContent = !user ? '使用 Google 登入並儲存' : roster ? '繳交班級作答' : '儲存個人進度'
+    $('cloudSaveTop').textContent = roster ? '繳交班級作答' : '儲存個人進度'
     $('retryCloud').hidden = !user || ready || pending || !$('enroll').hidden
     for (const id of ['reuse', 'fresh', 'includeText', 'showReuse']) {
       if ($(id)) $(id).disabled = pending
     }
+    syncClassHint()
   }
   function choose(data) {
     const dialog = $('chooseProgress')
@@ -134,8 +150,8 @@ export function connect(collect, restore, initial, toast) {
     const when = dt && Number.isFinite(dt.getTime()) ? dt.toLocaleString('zh-TW', {dateStyle: 'short', timeStyle: 'short'}) + '　' : ''
     $('reuseMeta').textContent = when + '進度第 ' + work.section + ' 區，已完成 ' + count + ' / 2 組題目'
     $('reuseInfo').textContent = complete(work)
-      ? '要將這份體溫作答、預測曲線與勾選的回饋提交到 ' + label + ' 嗎？'
-      : '可以從上次的進度繼續。補完兩組驗證題後，請到第六區儲存班級作答。'
+      ? '要將這份體溫作答、預測曲線與勾選的回饋繳交到 ' + label + ' 嗎？'
+      : '可以從上次的進度繼續。檢查完兩組驗證題後，請到第 6 區按「繳交班級作答」。'
     const q = work.quiz.last
     $('reusePreview').textContent = [
       '進度　' + work.section + ' / 6 區',
@@ -202,7 +218,7 @@ export function connect(collect, restore, initial, toast) {
         } else {
           restore(work)
           baseline = JSON.stringify(collect())
-          const message = '已載入自學進度，尚未繳交。完成兩組題目後，請按「儲存本次班級作答」。'
+          const message = '已載入自學進度，尚未繳交。檢查完兩組題目後，請到第 6 區按「繳交班級作答」。'
           reuseStatus(message)
           notice(message)
           $('sec' + Math.min(5, Math.max(work.section, 1))).scrollIntoView({block: 'start'})
@@ -356,7 +372,7 @@ export function connect(collect, restore, initial, toast) {
         applyLoaded(data, '已載入上次的個人紀錄。')
         session('自主學習　已載入上次的個人紀錄。')
       } else {
-        session('自主學習　按「雲端儲存」可保留個人進度。')
+        session('自主學習　按「儲存個人進度」可保留紀錄。')
         $('cloudResult').textContent = ''
       }
       ready = true
@@ -409,13 +425,13 @@ export function connect(collect, restore, initial, toast) {
     if (!navigator.onLine) return notice('目前離線，請先下載紀錄，連線後再儲存。')
     const work = collect()
     if (roster && !complete(work)) {
-      notice('請先各按一次「提交題組 1」與「提交題組 2」，再儲存班級作答。')
+      notice('請先各按一次「檢查題組 1」與「檢查題組 2」，再按「繳交班級作答」。')
       return
     }
     if (confirmReplace && !confirm('要用本頁作答取代原有的體溫紀錄嗎？')) return
     controls(true)
-    session(roster ? '正在儲存班級作答…' : '正在儲存個人紀錄…')
-    $('cloudResult').textContent = '正在儲存…'
+    session(roster ? '正在繳交班級作答…' : '正在儲存個人進度…')
+    $('cloudResult').textContent = roster ? '正在繳交…' : '正在儲存…'
     try {
       if (roster) {
         await storeClassWork(work, revision + 1)
@@ -430,14 +446,16 @@ export function connect(collect, restore, initial, toast) {
       }
       baseline = JSON.stringify(work)
       $('resume').hidden = true
-      const prefix = roster ? '已儲存班級作答' : '已儲存個人紀錄'
-      const message = dirty() ? '已儲存，但剛才的新變更仍需再存一次。' :
-        prefix + '　' + new Date().toLocaleTimeString('zh-TW')
+      const when = new Date().toLocaleTimeString('zh-TW')
+      const message = dirty()
+        ? (roster ? '有新修改，尚未重新繳交。' : '已儲存，但剛才的新變更仍需再存一次。')
+        : (roster ? `已繳交至 ${roster.number} 班 ${roster.seat} 號　${when}` : `已儲存個人進度　${when}`)
       if (roster) reuseStatus(message)
       session(roster
         ? roster.label + '　' + roster.year + ' 學年度　' + roster.number + ' 班 ' + roster.seat + ' 號　' + message
         : message)
       notice(message)
+      syncClassHint()
     } catch (e) {
       let message = '未能儲存。' + explain(e)
       if (e.code === 'permission-denied') {
@@ -465,6 +483,9 @@ export function connect(collect, restore, initial, toast) {
     catch (e) { notice(explain(e)); controls(false) }
   }
   $('cloudSaveBtn').onclick = $('cloudSaveTop').onclick = save
+  $('sec5').addEventListener('click', () => setTimeout(syncClassHint, 0))
+  $('sec5').addEventListener('change', () => setTimeout(syncClassHint, 0))
+  $('sec6').addEventListener('input', syncClassHint)
   $('retryCloud').onclick = () => start(user)
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload() })
   window.addEventListener('hashchange', () => location.reload())

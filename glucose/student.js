@@ -8,8 +8,30 @@ let confirmReplace=false
 const session=s=>$('session').textContent=s
 let current=null, target=null, roster=null, invitation=null, saveAfterLogin=false
 let requested=false
-let personal=null, classSaved=false
+let personal=null, classSaved=false, lastSavedSnapshot=''
 const notice=s=>{$('saveResultBox').classList.remove('hidden');$('saveResultBox').textContent=s}
+function workKey(w){
+  if(!w)return ''
+  const {updated_at,savedAt,...rest}=w
+  return JSON.stringify(rest)
+}
+function syncClassHint(){
+  const box=$('s5ClassSubmitNotice')
+  if(!box)return
+  if(!roster){box.hidden=true;return}
+  const work=window.collectLearningRecord()
+  const done=complete(work)
+  if(classSaved && lastSavedSnapshot && workKey(work)!==lastSavedSnapshot){
+    box.hidden=false
+    box.textContent='有新修改，尚未重新繳交。請到第 6 區按「繳交班級作答」。'
+  }else if(done && !classSaved){
+    box.hidden=false
+    box.textContent='兩組都已檢查，尚未繳交。前往第 6 區繳交。'
+  }else{
+    box.hidden=true
+  }
+}
+window.syncGlucoseClassHint=syncClassHint
 function cleanURL(){history.replaceState(null,'',location.pathname)}
 function controls(on){
   for(const id of ['cloudSaveBtn','headerLoginBtn','reuse','fresh','includeText','showReuse'])$(id).disabled=!on
@@ -64,8 +86,8 @@ function offer(source,label){
   const when=Number.isFinite(dt.getTime())?dt.toLocaleString('zh-TW',{dateStyle:'short',timeStyle:'short'})+'　':''
   $('reuseMeta').textContent=when+'已完成 '+count+' / 2 組題目'
   $('reuseInfo').textContent=complete(work)
-    ? '要將這份血糖作答、預測與勾選的回饋提交到 '+label+' 嗎？'
-    : '可以從上次的進度繼續。補完兩組題目後，請到第六區儲存班級作答。'
+    ? '要將這份血糖作答、預測與勾選的回饋繳交到 '+label+' 嗎？'
+    : '可以從上次的進度繼續。檢查完兩組題目後，請到第 6 區按「繳交班級作答」。'
   const names={insulin:'胰島素',glucagon:'升糖素',adrenaline:'腎上腺素'}
   $('reusePreview').textContent=[
     '題組 1　'+(q1.value||'未完成'),
@@ -87,7 +109,9 @@ async function storeWork(work){
   if(!classSaved)await createClassWork(current.uid,roster,unit,payload)
   else await write(target,{seat:roster.seat,work:payload})
   classSaved=true
+  lastSavedSnapshot=workKey(work)
   closeOffer()
+  syncClassHint()
 }
 $('fresh').onclick=()=>{
   $('reusePanel').hidden=true
@@ -123,7 +147,7 @@ $('reuse').onclick=async()=>{
       status(message);notice(message);window.showToast(message)
     }else{
       closeOffer()
-      const message='已載入自學進度，尚未繳交。完成兩組題目後，請按「儲存本次班級作答」。'
+      const message='已載入自學進度，尚未繳交。檢查完兩組題目後，請到第 6 區按「繳交班級作答」。'
       status(message);notice(message);window.showToast(message)
       $('sec5').scrollIntoView({block:'start'})
     }
@@ -174,9 +198,11 @@ async function start(user){
     classSaved=!!(roster && snapshot)
     confirmReplace=!!work && freshStart
     if(work && !freshStart)window.applyLoadedRecord(work)
+    lastSavedSnapshot=(classSaved && work && !freshStart)?workKey(window.collectLearningRecord()):''
     session(label+(confirmReplace?'　從頭學習中，原紀錄仍保留。':roster?'　已鎖定，若有誤請通知老師。':'　紀錄僅供自己查看。'))
     $('cloudStatusBadge').textContent=label
-    $('cloudSaveBtnText').textContent=roster?'儲存本次班級作答':'儲存個人學習紀錄'
+    $('cloudSaveBtnText').textContent=roster?'繳交班級作答':'儲存個人進度'
+    syncClassHint()
     if(roster && !classSaved){
       try{
         const previous=await read(selfPath(user.uid,unit))
@@ -224,24 +250,26 @@ async function save(){
   try{
     const work=window.collectLearningRecord()
     if(roster && !complete(work)){
-      notice('請先各按一次「提交題組 1」與「提交題組 2」，再儲存班級作答。');return
+      notice('請先各按一次「檢查題組 1」與「檢查題組 2」，再按「繳交班級作答」。');return
     }
     if(confirmReplace && !confirm('要用本頁作答取代原有的血糖紀錄嗎？'))return
     await storeWork(work)
     if(freshStart){
       freshStart=confirmReplace=false
       cleanURL()
-      session($('cloudStatusBadge').textContent+'　已儲存本次作答。')
+      session($('cloudStatusBadge').textContent+'　已更新本次作答。')
     }
-    const message=(roster?'已儲存班級作答':'已儲存個人紀錄')+'　'+new Date().toLocaleTimeString('zh-TW')
+    const when=new Date().toLocaleTimeString('zh-TW')
+    const message=roster?`已繳交至 ${roster.number} 班 ${roster.seat} 號　${when}`:`已儲存個人進度　${when}`
     if(roster)status(message)
     notice(message);window.showToast(message)
   }catch(e){notice('儲存未完成。'+explain(e)+' 可先複製本次學習紀錄。')}
   finally{requested=false;controls(true)}
 }
 window.editedFeedback=new Set()
-$('sec6').addEventListener('input',e=>window.editedFeedback.add(e.target.name||e.target.id))
-document.querySelectorAll('.curiosity-chip').forEach(b=>b.addEventListener('click',()=>window.editedFeedback.add('curiosityInput')))
+$('sec5').addEventListener('change',syncClassHint)
+$('sec6').addEventListener('input',e=>{window.editedFeedback.add(e.target.name||e.target.id);syncClassHint()})
+document.querySelectorAll('.curiosity-chip').forEach(b=>b.addEventListener('click',()=>{window.editedFeedback.add('curiosityInput');syncClassHint()}))
 $('headerLoginBtn').onclick=()=>signin(false)
 $('headerLogoutBtn').onclick=async()=>{try{await logout()}catch(e){session(explain(e))}}
 $('cloudSaveBtn').onclick=save

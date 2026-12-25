@@ -14,7 +14,7 @@
   --ice:#eaf6ff;--paper:#f5f8fb;--card:#ffffff;--orange:#c64e0b;--red:#c82829;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:var(--paper);color:var(--ink);font:0.9375rem/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:var(--deep);text-decoration:none}
 button,select,label{font:inherit;color:inherit}
 button,select{cursor:pointer}
@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 h1{margin:0;font-size:16px;font-weight:700;color:#0f172a}
 .sys-select{padding:6px 10px;border-radius:9px;border:1px solid #cbd5e1;background:white;font-size:13px;font-weight:600;color:#0f172a;max-width:260px}
 main{padding:14px 0 28px}
-.system-intro{margin:0 0 12px;font-size:13.5px;color:#334155;line-height:1.6}
+.system-intro{margin:0 0 12px;font-size:0.875rem;color:#334155;line-height:1.6}
 .grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.88fr);gap:16px;align-items:start}
 .stage-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);display:flex;flex-direction:column;min-width:0}
 /* 情境按鈕與解說合併同一區塊（自動換行，絕不截斷或水平捲動） */
@@ -36,7 +36,7 @@ main{padding:14px 0 28px}
 .pill-btn{padding:4px 11px;border-radius:999px;border:1px solid #bae6fd;background:white;color:#0c4a6e;font-size:12.5px;font-weight:600;transition:all .15s;max-width:100%}
 .pill-btn:hover{border-color:var(--blue);background:#e0f2fe}
 .pill-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
-.state-inline-text{flex:1 1 240px;min-width:0;margin:0;font-size:12.5px;color:#0c4a6e;line-height:1.5}
+.state-inline-text{flex:1 1 240px;min-width:0;margin:0;font-size:0.8125rem;color:#0c4a6e;line-height:1.5}
 .stage-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#f8fafc}
 .view-btn{padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:12px;font-weight:600}
 .view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
@@ -52,7 +52,7 @@ main{padding:14px 0 28px}
 .pin-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .pin-leader{stroke-linecap:round}
 .pin-dot{stroke:#ffffff;stroke-width:1.4}
-.pin-label{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.65);background:rgba(255,255,255,.92);color:#0f172a;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.12);transition:background-color .15s,border-color .15s,opacity .15s}
+.pin-label{position:absolute;top:0;left:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.65);background:rgba(255,255,255,.92);color:#0f172a;font-size:0.75rem;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.12);transition:background-color .15s,border-color .15s,opacity .15s}
 .pin-label i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .pin-label:hover{background:#f0f9ff;border-color:var(--blue);color:var(--deep)}
 .pin-label.is-selected{background:var(--blue);border-color:var(--blue);color:white;z-index:5}
@@ -93,9 +93,9 @@ main{padding:14px 0 28px}
 .tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid var(--line)}
 .detail-rows{display:grid;gap:10px}
 .detail-item{padding:11px 13px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid var(--blue)}
-.detail-item dt{font-size:12.5px;font-weight:700;color:var(--deep);margin-bottom:4px}
-.detail-item dd{margin:0;font-size:14px;color:#1e293b;line-height:1.68}
-.tip-box{padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;line-height:1.58}
+.detail-item dt{font-size:0.8125rem;font-weight:700;color:var(--deep);margin-bottom:4px}
+.detail-item dd{margin:0;font-size:0.9rem;color:#1e293b;line-height:1.68}
+.tip-box{padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.84rem;line-height:1.58}
 .tip-box[hidden]{display:none}
 .fallback{padding:28px 18px;text-align:center;color:#64748b;font-size:14px}
 .loading-mask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,252,.9);color:#334155;font-size:13.5px;font-weight:600;z-index:8;transition:opacity .25s}
@@ -114,12 +114,12 @@ main{padding:14px 0 28px}
 @media(max-width:520px){
   .wrap{padding:0 12px}
   main{padding:10px 0 24px}
-  .system-intro{font-size:13px;margin-bottom:10px}
+  .system-intro{font-size:0.8125rem;margin-bottom:10px}
   h1{font-size:14.5px}
   .sys-select{max-width:210px;font-size:12.5px}
   .viewport{height:350px}
   .view-btn{padding:4px 8px;font-size:11.5px}
-  .pin-label{font-size:10.5px;padding:2px 7px}
+  .pin-label{font-size:0.6875rem;padding:2px 7px}
   .panel{padding:14px}
 }
 </style>
@@ -254,7 +254,7 @@ main{padding:14px 0 28px}
 
 <script type="module">
 import { SYSTEMS, getSystemOrgans } from './systems.js?v=raw6';
-import { AnatomyViewer3D } from './viewer.js?v=raw6';
+import { AnatomyViewer3D } from './viewer.js?v=raw7';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -309,7 +309,17 @@ function renderDetail(organId, { markActive = true } = {}) {
   }
 }
 
-function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
+function syncUrl(sysId, stateId = null, organId = null) {
+  if (!history.replaceState) return;
+  const sp = new URLSearchParams();
+  sp.set('system', sysId);
+  const defState = SYSTEMS[sysId]?.states?.[0]?.id;
+  if (stateId && stateId !== defState) sp.set('state', stateId);
+  if (organId && currentOrgans[organId]) sp.set('organ', organId);
+  history.replaceState(null, '', `./?${sp.toString()}`);
+}
+
+function applyState(stateId, { skipCamera = false, syncDetail = true, updateUrl = true } = {}) {
   const cfg = currentSystem.states.find(s => s.id === stateId) || currentSystem.states[0];
   currentStateCfg = cfg;
   const activeSet = new Set(cfg.active || currentSystem.organIds);
@@ -317,6 +327,7 @@ function applyState(stateId, { skipCamera = false, syncDetail = true } = {}) {
   for (const [id, btn] of organBtns) btn.classList.toggle('is-dimmed', !activeSet.has(id));
   $('stateSummary').textContent = cfg.summary;
   if (viewer) viewer.setSystemState(cfg, { skipCamera });
+  if (updateUrl) syncUrl(currentSystem.id, cfg.id);
 
   // 各情境獨立設定預設說明對象，不沿用前一情境的選取器官，也不觸發單一器官鏡頭聚焦
   if (syncDetail) {
@@ -440,7 +451,7 @@ function rebuildSideAndStates(stateId, organId) {
   }
 
   currentDetailOrganId = null;
-  applyState(stateId || currentSystem.states[0].id, { syncDetail: false });
+  applyState(stateId || currentSystem.states[0].id, { syncDetail: false, updateUrl: false });
   const hasExplicitOrgan = Boolean(organId && currentOrgans[organId]);
   const chosenOrgan = hasExplicitOrgan ? organId : (currentSystem.defaultOrgan || currentSystem.organIds[0]);
   renderDetail(chosenOrgan, { markActive: hasExplicitOrgan });
@@ -475,9 +486,8 @@ function switchSystem(sysId, { stateId = null, organId = null, immediateCamera =
   currentOrgans = getSystemOrgans(sysId);
   $('systemSelect').value = sysId;
 
-  if (updateUrl && history.replaceState) {
-    const nextUrl = `./?system=${encodeURIComponent(sysId)}`;
-    history.replaceState(null, '', nextUrl);
+  if (updateUrl) {
+    syncUrl(sysId, stateId || null, organId || null);
   }
 
   if (viewer) {
@@ -514,7 +524,7 @@ try {
     },
     onReady: () => {
       $('loadingMask').hidden = true;
-      applyState(initStateParam || currentSystem.states[0].id);
+      applyState(initStateParam || currentSystem.states[0].id, { updateUrl: false });
       if (initOrganParam && currentOrgans[initOrganParam]) {
         viewer.focusOrgan(initOrganParam);
       }

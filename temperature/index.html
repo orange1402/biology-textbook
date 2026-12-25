@@ -13,14 +13,14 @@
 :root{--ink:#152e45;--muted:#52677d;--line:#dae5ed;--blue:#036ca6;--deep:#02598a;--ice:#eaf6ff;--hot:#c64e0b;--green:#057568;--paper:#f5f8fb}
 *{box-sizing:border-box}
 html{scroll-padding-top:76px}
-body{background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
+body{background:var(--paper);color:var(--ink);font:1rem/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 h1,h2,h3,h4,p,fieldset,figure{margin:0}
 h1,h2,h3,h4,summary,button{line-height:1.45}
-h1{font-size:16px;letter-spacing:-.025em}
-h2{font-size:24px;color:#0f172a;margin:8px 0 16px}
-h3{font-size:15px}
-h4,legend{font-size:15px;font-weight:700}
+h1{font-size:15.5px;letter-spacing:-.025em}
+h2{font-size:1.5rem;color:#0f172a;margin:8px 0 16px}
+h3{font-size:0.95rem}
+h4,legend{font-size:0.95rem;font-weight:700}
 p+p{margin-top:10px}
 fieldset{padding:0;border:none;min-width:0}
 legend{padding:0;margin-bottom:9px}
@@ -68,6 +68,9 @@ header .account{display:inline-flex;align-items:center;gap:5px;min-height:32px;f
 .game-callout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#e6f6f0 0%,#f0faf7 100%);border:1px solid #a7e3d0;color:#114a3e;font-size:13.5px}
 .game-callout a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;background:#057568;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .game-callout a:hover{background:#045f55}
+.progress-full{display:inline}
+.progress-short{display:none}
+.class-submit-notice{margin-top:14px;padding:11px 14px;border-radius:11px;background:#fff4ea;border:1px solid #fed7aa;color:#9a3412;font-size:.9rem;font-weight:700}
 #cloudSaveTop{color:var(--deep);border-color:#bae6fd}
 .account:disabled,#cloudSaveBtn:disabled{opacity:.65}
 .info{font-size:13px;color:var(--muted);margin-top:12px}
@@ -101,21 +104,21 @@ section+section,.extension{margin-top:28px}
 .step b{width:24px;height:24px;background:var(--ice);border-radius:50%;border:1px solid #bae6fd}
 section>p{color:#334155}
 .lab,.box,.note,.plot,.option{border:1px solid var(--line);border-radius:12px}
-.lab{background:var(--paper);padding:20px;margin-top:22px;font-size:14px}
+.lab{background:var(--paper);padding:20px;margin-top:22px;font-size:0.9375rem}
 .lab>*+*,.stack>*+*{margin-top:15px}
 .box,.plot{background:white;padding:14px;min-width:0}
 .plot{padding:10px 8px}
 .plot svg{width:100%;display:block;overflow:visible}
-.legend{font-size:13px;color:var(--muted);gap:5px 16px;justify-content:center}
+.legend{font-size:0.8125rem;color:var(--muted);gap:5px 16px;justify-content:center}
 .legend span:before{content:"";display:inline-block;width:18px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
 .legend span.dash:before{border-top-style:dashed}
-.hint,figcaption,.feedback,.note{font-size:14px}
-.hint,figcaption{color:var(--muted);font-size:13px}
+.hint,figcaption,.feedback,.note{font-size:0.9rem}
+.hint,figcaption{color:var(--muted);font-size:0.84rem}
 .feedback{color:#94410b;font-weight:600}
 .feedback:empty{display:none}
 .feedback.good,.green{color:var(--green)}
 .feedback:not(:empty){margin-top:10px}
-.diag{margin-top:10px;padding:12px 14px;border-radius:11px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13.5px;line-height:1.65}
+.diag{margin-top:10px;padding:12px 14px;border-radius:11px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:0.875rem;line-height:1.65}
 .diag p+p{margin-top:6px}
 .skin-card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .skin-card svg{display:block;width:100%;height:auto}
@@ -150,7 +153,7 @@ details.note>p{margin-top:8px}
 output,.metrics,.metric,table,.plot{font-variant-numeric:tabular-nums}
 output{font-weight:700}
 .choices,.options{grid-template-columns:1fr;gap:8px}
-.choices button,.option{display:flex;align-items:flex-start;text-align:left;gap:10px;line-height:1.65;padding:10px 14px;font-size:14px;font-weight:500;background:white}
+.choices button,.option{display:flex;align-items:flex-start;text-align:left;gap:10px;line-height:1.65;min-height:44px;padding:10px 14px;font-size:0.9rem;font-weight:500;background:white}
 .choices button:before{content:attr(data-letter);display:inline-block;flex:0 0 22px;text-align:center;font-size:13px;line-height:22px;border-radius:6px;background:#eef3f8;color:#455a74;font-weight:700}
 .choices button[aria-pressed=true]:before{background:#0284c7;color:white}
 .choices:has(:disabled) button:not([aria-pressed=true]){display:none}
@@ -194,16 +197,18 @@ details.data{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;color:white;background:#1e293b;border-radius:11px;padding:10px 18px;font-size:14px;pointer-events:none}
 @media(max-width:780px){
- .track,.progressLabel,#saveTop span{display:none}#saveTop{padding:6px 7px}
+ .track,.progressLabel,.progress-full,#saveTop span{display:none}
+ .progress-short{display:inline}
+ #saveTop{padding:6px 7px}
  header .cluster{gap:6px}
 }
 @media(max-width:680px){
- body{font-size:15px}.wrap{padding-inline:12px}main.wrap{padding-block:18px 64px}
+ body{font-size:0.9375rem}.wrap{padding-inline:12px}main.wrap{padding-block:18px 64px}
  header .wrap{gap:6px;min-height:50px}header .cluster{gap:6px}h1{font-size:14px}
  .version{display:none}
  section,.extension{padding:16px}section+section,.extension{margin-top:20px}
  .lab{padding:13px;margin-top:17px}.lab>*+*,.stack>*+*{margin-top:12px}
- h2{font-size:20px;margin-bottom:12px}h3,h4,legend{font-size:14px}
+ h2{font-size:1.25rem;margin-bottom:12px}h3,h4,legend{font-size:0.9rem}
  .two,.three{grid-template-columns:1fr;gap:10px}
  .metrics{gap:5px}.metrics>div{padding:8px 2px;font-size:12px}.metrics b{font-size:15px}
  .box,.note{padding:11px}.plot{padding:6px 3px}
@@ -232,10 +237,10 @@ details.data{font-size:13px}
   <div class="wrap row">
     <div class="cluster"><a class="bio-home-pill" href="../index.html"><img src="../shared/logo.png" alt="" width="22" height="22">← 首頁</a><h1>體溫的恆定</h1></div>
     <div class="cluster">
-      <div class="cluster mini"><span class="progressLabel">進度</span><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite">1/6</b></div>
+      <div class="cluster mini"><div class="track"><div id="progressBar"></div></div><b id="progressText" aria-live="polite"><span class="progress-full">已開放至第 1 區，共 6 區</span><span class="progress-short">1/6</span></b></div>
       <label class="switch"><input type="checkbox" id="teacherModeToggle"><i></i>全展開</label>
       <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
-      <a class="bio-nav-pill" href="../anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
+      <a class="bio-nav-pill" href="../anatomy/" target="_blank" rel="noopener" aria-label="人體3D（於新分頁開啟）" title="於新分頁檢視人體 3D 相對構造">人體3D ↗</a>
       <button class="account" id="headerLoginBtn" aria-label="使用 Google 登入" disabled><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.8-.07-1.56-.21-2.3H12v4.36h6.45c-.28 1.48-1.12 2.74-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.62z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.27C.46 8.24 0 10.07 0 12s.46 3.76 1.27 5.37l3.98-3.08z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.3 0 3.24 2.7 1.27 6.63l3.98 3.08c.95-2.85 3.61-4.96 6.75-4.96z"/></svg><span>登入</span></button>
       <button class="account" id="cloudSaveTop" hidden>雲端儲存</button>
       <button class="account" id="headerLogoutBtn" hidden>登出</button>
@@ -531,7 +536,7 @@ details.data{font-size:13px}
     <p>從圖中可以看到：中午時，岩石上的蜥蜴體溫（39°C）高於沙鼠（37°C）；而同一種蜥蜴躲進洞穴時，體溫只有 25°C。蜥蜴能靠曬太陽或躲進洞穴，改變從外界吸收的熱。</p>
     <div class="game-callout">
       <span><strong>互動延伸小遊戲：</strong>親自操縱沙漠蜥蜴在向陽岩石、樹蔭與洞穴間移動，體驗外溫動物一整天的體溫變化！</span>
-      <a href="../lizard-game/" target="_blank" rel="noopener">體驗沙漠蜥蜴體溫模擬 →</a>
+      <a href="../lizard-game/" target="_blank" rel="noopener" aria-label="體驗沙漠蜥蜴體溫模擬（於新分頁開啟）">體驗沙漠蜥蜴體溫模擬 ↗</a>
     </div>
     <p class="hint">只看體溫高低，還無法直接判斷動物維持體溫的主要熱量來源。接下來用食物能量的資料進一步推論。</p>
   </div>
@@ -587,7 +592,7 @@ details.data{font-size:13px}
     </details>
     <fieldset><legend>1A　哪一種動物較可能主要靠自己產生的熱量維持體溫？</legend><div class="options" id="q1a"></div></fieldset>
     <fieldset><legend>1B　環境溫度降低時，甲的耗氧量增加，最合理的解釋為何？</legend><div class="options" id="q1b"></div></fieldset>
-    <button class="primary" id="verify1">提交題組 1</button><p id="score1" class="feedback" role="status"></p>
+    <button class="primary" id="verify1">檢查題組 1</button><p id="score1" class="feedback" role="status"></p>
     <div id="diag1" class="diag" hidden></div>
     <details id="ex1" class="note" hidden><summary>查看完整解析</summary><p>圖一中，氣溫從 30°C 降到 10°C，甲的體溫仍維持在 38°C；圖二中，甲的耗氧量從 30 增加到 85。兩項證據一起看，支持甲主要靠體內增加細胞呼吸作用來補回散失的熱量。</p></details>
   </div>
@@ -599,11 +604,12 @@ details.data{font-size:13px}
     </table>
     <fieldset><legend>2A　哪一位選手的體溫較可能持續上升？</legend><div class="options" id="q2a"></div></fieldset>
     <fieldset><legend>2B　下列哪些推論合理？（複選）</legend><div class="options" id="q2b"></div></fieldset>
-    <button class="primary" id="verify2">提交題組 2</button><p id="score2" class="feedback" role="status"></p>
+    <button class="primary" id="verify2">檢查題組 2</button><p id="score2" class="feedback" role="status"></p>
     <div id="diag2" class="diag" hidden></div>
     <details id="ex2" class="note" hidden><summary>查看完整解析</summary><p>選手甲每分鐘散失 60＋40＝100 單位的熱量，與每分鐘產生的熱量（100）相等，體溫維持穩定。選手乙每分鐘散失 30＋40＝70 單位，比產生的熱量少 30 單位，每分鐘有 30 單位的熱量留在體內，體溫較可能持續上升。另外，乙排汗量較高（15＞10），但汗水蒸發帶走的熱量較低（30＜60），可見不能只看排汗量判斷實際散失的熱量。</p></details>
   </div>
-  <div class="next" hidden><button class="primary" data-next="6">整理學習紀錄 →</button></div>
+  <p id="s5ClassSubmitNotice" class="class-submit-notice" role="status" hidden></p>
+  <div class="next" hidden><button class="primary" data-next="6">前往第 6 區整理與存檔 →</button></div>
 </section>
 
 <section id="sec6" hidden>
@@ -796,7 +802,14 @@ if ('IntersectionObserver' in window) {
 }
 function progress() {
   const current = preview ? 6 : unlocked;
-  put('progressText', current + '/6');
+  const pt = $('progressText');
+  if (preview) {
+    pt.textContent = '全文預覽';
+    pt.setAttribute('aria-label', '全文預覽模式');
+  } else {
+    pt.innerHTML = '<span class="progress-full">已開放至第 ' + unlocked + ' 區，共 6 區</span><span class="progress-short">' + unlocked + '/6</span>';
+    pt.setAttribute('aria-label', '已開放至第 ' + unlocked + ' 區，共 6 區');
+  }
   $('progressBar').style.width = (100 * current / 6) + '%';
   for (let i = 1; i <= 6; i++) {
     visible('sec' + i, i <= current);
@@ -1555,7 +1568,7 @@ if (location.protocol==='file:') {
   put('privacyHint','作答只留在本頁。請勿填寫姓名、信箱等個人資料。');
 } else if (!new URLSearchParams(location.search).has('read')) {
   const initial=JSON.stringify(collectLesson());
-  import('./student.js?v=0.2.0').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
+  import('./student.js?v=0.2.1').then(({connect})=>connect(collectLesson,restoreLesson,initial,toast)).catch(()=>{
     put('session','暫時無法連線至登入服務。仍可作答或下載紀錄。');
     visible('headerLoginBtn',false); visible('cloudSaveBtn',false);
     visible('retryCloud');
