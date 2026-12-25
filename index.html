@@ -8,10 +8,10 @@
   <link rel="icon" type="image/png" href="./shared/logo.png">
   <meta name="description" content="從睡眠中的血糖，到棉被下的體溫，動手預測、比較資料，找出身體維持穩定的方法。">
   <link rel="stylesheet" href="./shared/theme.css?v=1">
-  <link rel="stylesheet" href="./shared/library.css?v=6">
+  <link rel="stylesheet" href="./shared/library.css?v=7">
   <script src="./shared/unit.js?v=3"></script>
   <script defer src="./shared/catalog.js?v=4"></script>
-  <script defer src="./shared/library.js?v=5"></script>
+  <script defer src="./shared/library.js?v=6"></script>
 </head>
 <body data-page="home">
   <header>
@@ -23,7 +23,7 @@
       </nav>
       <div class="bar-actions">
         <button type="button" class="font-scale-btn" data-font-scale><span class="font-scale-icon">A</span><span class="font-scale-level">標準</span></button>
-        <a class="nav-3d" href="./anatomy/" target="_blank" rel="noopener" title="檢視人體 3D 相對構造">人體3D</a>
+        <a class="nav-3d" href="./anatomy/" title="檢視人體 3D 相對構造">人體3D</a>
         <div id="account"></div>
       </div>
     </div>
@@ -31,11 +31,10 @@
   <main class="wrap">
     <div class="heading">
       <h1>學習單元</h1>
-      <label class="search"><input id="search" type="search" aria-label="搜尋單元或科學詞彙" placeholder="搜尋單元或科學詞彙" maxlength="60" autocomplete="off"></label>
+      <label class="search"><input id="search" type="search" aria-label="搜尋單元、工具或詞彙" placeholder="搜尋單元、工具或詞彙" maxlength="60" autocomplete="off"></label>
     </div>
     <p id="notice" role="status"></p>
     <div id="lessons"></div>
-    <section id="matches" hidden aria-label="科學詞彙搜尋結果"></section>
 
     <section id="arcade" aria-labelledby="arcadeTitle">
       <div class="section-subhead">
@@ -43,7 +42,7 @@
         <span>動手操作，從情境中觀察生物體的構造與調節</span>
       </div>
       <div class="arcade-grid">
-        <article class="arcade-card is-teal">
+        <article class="arcade-card is-teal" data-tool="lizard">
           <div class="arcade-top">
             <div class="arcade-icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -57,14 +56,14 @@
             <span class="arcade-tag">互動小遊戲 · 體溫延伸</span>
           </div>
           <h3>沙漠蜥蜴的體溫模擬</h3>
-          <p>操縱沙漠蜥蜴在向陽岩石、開闊沙地、灌木樹蔭與岩石洞穴之間移動，即時觀察外溫動物的體溫變化，並與沙鼠（內溫動物）的 24 小時體溫曲線對照。</p>
+          <p>中午移到樹蔭，蜥蜴的體溫會立刻下降嗎？</p>
           <div class="arcade-foot">
-            <span class="arcade-meta">鍵盤／觸控操控 · 24 小時模擬</span>
+            <span class="arcade-meta">微環境體溫模擬</span>
             <a class="primary arrow" href="./lizard-game/">開始模擬</a>
           </div>
         </article>
 
-        <article class="arcade-card is-blue">
+        <article class="arcade-card is-blue" data-tool="anatomy">
           <div class="arcade-top">
             <div class="arcade-icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -75,14 +74,17 @@
             <span class="arcade-tag">3D 互動圖庫 · 八大視圖</span>
           </div>
           <h3>人體 3D 相對構造探索</h3>
-          <p>360° 旋轉觀察消化、循環、心臟、呼吸、神經、內分泌、血糖調節與水分調節等八個視圖，對照各器官在人體內的相對空間位置與主要功能。</p>
+          <p>胃和胰臟，哪一個比較靠近背部？</p>
+          <p class="arcade-system-hint" hidden></p>
           <div class="arcade-foot">
-            <span class="arcade-meta">3D 模型 · 點選構造自動聚焦</span>
+            <span class="arcade-meta">3D 模型 · 8 個觀察視圖</span>
             <a class="primary arrow" href="./anatomy/">進入探索</a>
           </div>
         </article>
       </div>
     </section>
+
+    <section id="matches" hidden aria-label="科學詞彙搜尋結果"></section>
 
     <section id="constellation" aria-labelledby="skyTitle" hidden>
       <h2 id="skyTitle">知識星空圖</h2>

@@ -1192,6 +1192,7 @@ export class AnatomyViewer3D {
   setLabelsVisible(yes) {
     this.showLabels = Boolean(yes);
     this.overlayEl.classList.toggle('hide-pins', !this.showLabels);
+    this._updateLabels();
   }
 
   _applyVisualStates() {
@@ -1244,6 +1245,20 @@ export class AnatomyViewer3D {
     }
   }
 
+  _setPinHidden(btn, hidden) {
+    btn.hidden = hidden;
+    btn.inert = hidden;
+    btn.tabIndex = hidden ? -1 : 0;
+    if (hidden) {
+      btn.style.opacity = '0';
+      btn.style.pointerEvents = 'none';
+      if (document.activeElement === btn) {
+        const fallback = document.getElementById('organSelect') || document.getElementById('toggleLabels');
+        if (fallback) fallback.focus({ preventScroll: true });
+      }
+    }
+  }
+
   _updateLabels() {
     const w = this.viewW || 1;
     const h = this.viewH || 1;
@@ -1265,9 +1280,8 @@ export class AnatomyViewer3D {
 
       // 非啟用（被模式淡化）的構造同步隱藏標籤與引線；單一器官聚焦時優先只顯示選取器官標籤以減少遮擋
       const hideForFocus = this.selectedOrgan !== null && !isSelected;
-      if (!anchor || (!isActive && !isSelected) || hideForFocus) {
-        btn.style.opacity = '0';
-        btn.style.pointerEvents = 'none';
+      if (!this.showLabels || !anchor || (!isActive && !isSelected) || hideForFocus) {
+        this._setPinHidden(btn, true);
         line.style.display = 'none';
         dot.style.display = 'none';
         continue;
@@ -1276,8 +1290,7 @@ export class AnatomyViewer3D {
       // 1) 投影器官真實表面定位點（labelAnchor）
       anchorTmp.copy(anchor).project(this.camera);
       if (anchorTmp.z < -1 || anchorTmp.z > 1) {
-        btn.style.opacity = '0';
-        btn.style.pointerEvents = 'none';
+        this._setPinHidden(btn, true);
         line.style.display = 'none';
         dot.style.display = 'none';
         continue;
@@ -1285,12 +1298,13 @@ export class AnatomyViewer3D {
       const ax = (anchorTmp.x * 0.5 + 0.5) * w;
       const ay = (-anchorTmp.y * 0.5 + 0.5) * h;
       if (ax < -28 || ax > w + 28 || ay < -24 || ay > h + 24) {
-        btn.style.opacity = '0';
-        btn.style.pointerEvents = 'none';
+        this._setPinHidden(btn, true);
         line.style.display = 'none';
         dot.style.display = 'none';
         continue;
       }
+      // 先暫時解除 hidden 以取得正確尺寸
+      if (btn.hidden) btn.hidden = false;
 
       // 2) 計算標籤優先位置（偏向人體左／右兩側，避免覆蓋器官本體）
       const organ = this.organs[id];
@@ -1443,12 +1457,13 @@ export class AnatomyViewer3D {
 
     for (const p of placed) {
       if (p.hiddenForSpace) {
-        p.el.style.opacity = '0';
-        p.el.style.pointerEvents = 'none';
+        if (p.kind === 'organ') this._setPinHidden(p.el, true);
+        else { p.el.style.opacity = '0'; p.el.style.pointerEvents = 'none'; }
         p.line.style.display = 'none';
         p.dot.style.display = 'none';
         continue;
       }
+      if (p.kind === 'organ') this._setPinHidden(p.el, false);
       p.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%)`;
       p.el.style.opacity = p.kind === 'ref' ? '0.92' : '1';
       if (p.kind === 'organ') {

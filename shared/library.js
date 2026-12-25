@@ -184,10 +184,47 @@
 
   const guest = {state:'guest', label:'自由閱讀', detail:'從第 1 區開始', action:'開始學習', section:1}
   const unavailable = {state:'unavailable', label:'紀錄暫時無法讀取', detail:'可直接閱讀', action:'進入學習'}
+
+  // 探索工具搜尋索引（納入首頁搜尋，並支援人體 3D 各系統直接對應）
+  const anatomySystems = [
+    {id:'digestive', name:'消化系統', words:['消化','消化系統','消化道','消化腺','口腔','咽','食道','胃','小腸','大腸','唾腺','膽囊']},
+    {id:'circulation', name:'循環系統（體循環與肺循環）', words:['循環','循環系統','體循環','肺循環','血管','動脈','靜脈']},
+    {id:'heart', name:'心臟構造與周邊大血管', words:['心臟','心房','心室','主動脈','肺動脈','肺靜脈','腔靜脈']},
+    {id:'respiratory', name:'呼吸系統', words:['呼吸','呼吸系統','鼻腔','喉','氣管','支氣管','肺','橫膈','肋骨']},
+    {id:'nervous', name:'神經系統', words:['神經','神經系統','大腦','小腦','腦幹','脊髓','膝跳反射','反射']},
+    {id:'endocrine', name:'內分泌系統', words:['內分泌','內分泌系統','腦垂腺','甲狀腺','副甲狀腺','性腺','睪丸']},
+    {id:'glucose', name:'血糖的恆定調節', words:['血糖調節','胰島','胰臟','腎上腺','肝臟']},
+    {id:'water', name:'水分的恆定調節', words:['水分','排泄','泌尿','腎臟','輸尿管','膀胱','尿素']}
+  ]
+  const toolSpecs = {
+    lizard: {
+      baseHref: './lizard-game/' + (location.protocol === 'file:' ? 'index.html' : ''),
+      baseAction: '開始模擬',
+      words: ['沙漠蜥蜴','蜥蜴','體溫模擬','外溫動物','沙鼠','向陽岩石','樹蔭','洞穴','小遊戲','模擬']
+    },
+    anatomy: {
+      baseHref: './anatomy/' + (location.protocol === 'file:' ? 'index.html' : ''),
+      baseAction: '進入探索',
+      words: ['人體3d','人體 3d','3d','構造','相對構造','器官','解剖','模型']
+    }
+  }
+  const toolCards = new Map()
   if (home) {
     for (const key of Object.keys(units)) {
       unitCard(key)
       setProgress(key,guest)
+    }
+    for (const card of document.querySelectorAll('#arcade .arcade-card[data-tool]')) {
+      const id = card.dataset.tool
+      const spec = toolSpecs[id]
+      if (!spec) continue
+      toolCards.set(id, {
+        card,
+        spec,
+        link: card.querySelector('a.primary'),
+        hint: card.querySelector('.arcade-system-hint'),
+        words: spec.words.map(normalize)
+      })
     }
     buildSky()
   } else {
@@ -201,6 +238,15 @@
       }
       $('initials').append(button)
     }
+    const initialsToggle = $('initialsToggle')
+    if (initialsToggle) {
+      initialsToggle.onclick = () => {
+        const open = $('initials').hidden
+        $('initials').hidden = !open
+        initialsToggle.setAttribute('aria-expanded', String(open))
+        initialsToggle.textContent = open ? '收合注音表' : '依注音查找'
+      }
+    }
   }
 
   function render() {
@@ -212,11 +258,55 @@
       card.hidden = !words.includes(q)
       if (!card.hidden) visibleUnits++
     }
+    let visibleTools = 0
     if (home) {
       $('constellation').hidden = !!q
-      if ($('arcade')) $('arcade').hidden = !!q
+      for (const [id, item] of toolCards) {
+        let matched = !q || item.words.some(w => w.includes(q) || q.includes(w))
+        let matchedSys = null
+        if (id === 'anatomy' && q) {
+          matchedSys = anatomySystems.find(s => s.words.some(w => {
+            const nw = normalize(w)
+            return nw.includes(q) || q.includes(nw)
+          })) || null
+          if (matchedSys) matched = true
+        }
+        item.card.hidden = !matched
+        if (matched) visibleTools++
+        if (id === 'anatomy' && item.link) {
+          if (matchedSys) {
+            item.link.href = item.spec.baseHref + '?system=' + encodeURIComponent(matchedSys.id)
+            item.link.textContent = '前往' + matchedSys.name.split('（')[0]
+            if (item.hint) {
+              item.hint.textContent = '直接開啟：' + matchedSys.name
+              item.hint.hidden = false
+            }
+          } else {
+            item.link.href = item.spec.baseHref
+            item.link.textContent = item.spec.baseAction
+            if (item.hint) {
+              item.hint.textContent = ''
+              item.hint.hidden = true
+            }
+          }
+        }
+      }
+      if ($('arcade')) $('arcade').hidden = visibleTools === 0
+    } else {
+      for (const b of $('initials').children) b.setAttribute('aria-pressed', String(b.value === initial))
+      const initialsToggle = $('initialsToggle')
+      if (initialsToggle) {
+        if (q) {
+          initialsToggle.hidden = false
+          $('initials').hidden = true
+          initialsToggle.setAttribute('aria-expanded', 'false')
+          initialsToggle.textContent = '依注音查找'
+        } else {
+          initialsToggle.hidden = true
+          $('initials').hidden = false
+        }
+      }
     }
-    else for (const b of $('initials').children) b.setAttribute('aria-pressed', String(b.value === initial))
     const out = $('matches')
     out.replaceChildren()
     out.hidden = home && !q
@@ -228,10 +318,14 @@
     if (q || initial) {
       const status = el('p', 'count')
       status.setAttribute('role', 'status')
-      if (found.length || visibleUnits) {
-        status.textContent = [visibleUnits && visibleUnits + ' 個單元', found.length && found.length + ' 個詞彙'].filter(Boolean).join(' · ')
+      if (found.length || visibleUnits || visibleTools) {
+        status.textContent = [
+          visibleUnits && visibleUnits + ' 個單元',
+          visibleTools && visibleTools + ' 項探索工具',
+          found.length && found.length + ' 個詞彙'
+        ].filter(Boolean).join(' · ')
       } else {
-        status.textContent = '找不到相符的' + (home ? '單元或' : '') + '詞彙。'
+        status.textContent = '找不到相符的' + (home ? '單元、工具或' : '') + '詞彙。'
         const clear = el('button', 'clear', '清除搜尋')
         clear.onclick = () => { search.value = ''; render(); search.focus() }
         status.append(clear)
