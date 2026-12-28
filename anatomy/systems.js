@@ -1056,8 +1056,12 @@ export const SYSTEMS = {
     group: 'main',
     defaultOrgan: 'thyroid',
     defaultView: { target: [0, 1.24, 0.01], dist: 1.88, frontAzim: 0.16, polar: 1.48 },
-    description: '認識分布於全身的內分泌腺（腦垂腺、甲狀腺、副甲狀腺、胰島、腎上腺、性腺）；激素沒有專屬導管，而是直接進入血管隨血液運送到目標器官。',
-    organIds: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
+    description: '認識分布於全身的內分泌腺（腦垂腺、甲狀腺、副甲狀腺、胰島、腎上腺、性腺）；激素沒有專屬導管，而是直接進入血管隨血液運送到目標器官，並以腎臟作為腎上腺的位置參照。',
+    organIds: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'kidney', 'gonads', 'vessels'],
+    organGroups: [
+      { label: '內分泌腺', ids: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads'] },
+      { label: '運輸與位置參照（非內分泌腺）', ids: ['vessels', 'kidney'] }
+    ],
     organOverrides: {
       pancreas: {
         name: '胰臟（胰島）',
@@ -1067,7 +1071,12 @@ export const SYSTEMS = {
       adrenal: {
         tag: '緊急應變腺體',
         functionText: '遭遇緊張、恐懼或危險時，腎上腺迅速分泌腎上腺素進入血液，使心跳加快、呼吸加速、血壓上升，並促使肝臟快速分解肝醣提升血糖，以應付緊急狀況。',
-        tip: '轉到「背面」觀察腎上腺位於腰背部的相對高度。'
+        tip: '轉到「背面」觀察腎上腺如何緊貼在左右兩顆腎臟的上方。'
+      },
+      kidney: {
+        tag: '位置參照（非內分泌腺）',
+        functionText: '腎臟屬於排泄器官，負責過濾血液形成尿液，本身不是內分泌腺。在內分泌系統中列入腎臟作為位置參照，方便辨認緊貼在腎臟上方的腎上腺。',
+        tip: '從「背面」觀察，腎上腺位在腎臟的哪一側？注意區分腎臟與腎上腺。'
       },
       vessels: {
         tag: '激素運輸通道',
@@ -1080,8 +1089,8 @@ export const SYSTEMS = {
         id: 'all',
         label: '基本構造',
         defaultDetailOrgan: 'thyroid',
-        active: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'gonads', 'vessels'],
-        summary: '內分泌腺分散在頭部、頸部、腹腔與骨盆等處，彼此不相連，而是透過血管中的血液運送激素來調節全身生理機能。'
+        active: ['pituitary', 'thyroid', 'parathyroid', 'pancreas', 'adrenal', 'kidney', 'gonads', 'vessels'],
+        summary: '內分泌腺分散在頭部、頸部、腹腔與骨盆等處，彼此不相連，而是透過血管中的血液運送激素來調節全身生理機能；腎臟列為位置參照，協助辨認其上方的腎上腺。'
       },
       {
         id: 'growth',
