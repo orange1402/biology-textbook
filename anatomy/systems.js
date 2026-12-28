@@ -476,7 +476,7 @@ export const ORGANS = {
     color: '#3b82f6',
     meshes: ['hra_main_bronchus'],
     labelTargetMesh: 'hra_main_bronchus',
-    labelAnchorHint: [0.028, 1.345, -0.036],
+    labelAnchorHint: [0.028, 1.337, -0.005],
     labelOffset: [0.15, 0.08, 0.05],
     camera: { azim: 0.25, polar: 1.46, dist: 0.64 },
     position: '位於胸腔上部中央，由氣管下端分岔出左、右兩條主支氣管，分別進入左肺與右肺。',
