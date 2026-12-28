@@ -42,6 +42,21 @@ main{padding:14px 0 28px}
 .view-btn:hover{border-color:var(--blue);color:var(--deep);background:var(--ice)}
 .view-btn.view-overview{background:#f0f9ff;border-color:#7dd3fc;color:var(--deep)}
 .view-btn.view-overview:hover{background:#e0f2fe;border-color:var(--blue)}
+.view-btn.view-expand{display:inline-flex;align-items:center;gap:4px;background:#ffffff;border-color:#94a3b8;color:#1e293b}
+.view-btn.view-expand:hover{background:#eaf6ff;border-color:var(--blue);color:var(--deep)}
+.view-btn.view-expand[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#ffffff}
+.view-btn.view-expand svg{flex-shrink:0}
+body.is-stage-expanded{overflow:hidden}
+.stage-card.is-expanded{position:fixed;inset:0;z-index:60;width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none;background:#ffffff}
+.stage-card.is-expanded .stage-state-wrap{order:1;flex-shrink:0;padding:8px 14px}
+.stage-card.is-expanded .stage-viewbar{order:2;flex-shrink:0;border-top:0;border-bottom:1px solid var(--line);padding:7px 14px}
+.stage-card.is-expanded .viewport{order:3;flex:1 1 auto;height:auto!important;min-height:0}
+.stage-card.is-expanded .stage-help{display:none}
+.expanded-organ-strip{display:none;order:4;flex-shrink:0;padding:8px 14px;border-top:1px solid var(--line);background:#f8fbfd;font-size:0.84rem;color:#1e293b;line-height:1.5;align-items:center;gap:8px;flex-wrap:wrap}
+.stage-card.is-expanded .expanded-organ-strip:not([hidden]){display:flex}
+.expanded-organ-strip strong{color:#0f172a;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.expanded-organ-strip .exp-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.expanded-organ-strip .exp-func{color:#334155;flex:1 1 220px;min-width:0}
 .toggle-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#475569;cursor:pointer}
 .toggle-lbl input{accent-color:var(--blue);width:14px;height:14px;margin:0}
 .viewport{position:relative;height:550px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#edf5fb 62%,#e2edf6 100%);overflow:hidden;touch-action:none}
@@ -160,7 +175,7 @@ main{padding:14px 0 28px}
   <p class="system-intro" id="systemDesc"></p>
 
   <div class="grid">
-    <div class="stage-card">
+    <div class="stage-card" id="stageCard">
       <div class="stage-state-wrap">
         <div class="state-pills" id="statePills" role="group" aria-label="切換觀察情境"></div>
         <p class="state-inline-text" id="stateSummary" aria-live="polite"></p>
@@ -177,6 +192,10 @@ main{padding:14px 0 28px}
         <div class="cluster">
           <label class="toggle-lbl"><input type="checkbox" id="toggleShell" checked> 人體輪廓</label>
           <label class="toggle-lbl"><input type="checkbox" id="toggleLabels" checked> 構造標籤</label>
+          <button type="button" id="toggleExpandBtn" class="view-btn view-expand" aria-pressed="false" aria-label="放大為全視窗檢視" title="放大為全視窗檢視（按 Esc 可退出）">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>全視窗</span>
+          </button>
         </div>
       </div>
 
@@ -188,6 +207,12 @@ main{padding:14px 0 28px}
           <div class="load-bar"><div class="load-fill" id="loadingFill"></div></div>
         </div>
         <div class="fallback" id="webglFallback" hidden>此裝置的瀏覽器未啟用 WebGL 3D 顯示或無法載入模型，請改由下方構造清單點選各器官閱讀說明。</div>
+      </div>
+
+      <div id="expandedOrganStrip" class="expanded-organ-strip" hidden aria-live="polite">
+        <strong><i class="exp-dot" id="expDot"></i><span id="expName"></span></strong>
+        <span class="tag" id="expTag"></span>
+        <span class="exp-func" id="expFunc"></span>
       </div>
 
       <details class="stage-help">
@@ -305,6 +330,18 @@ function renderDetail(organId, { markActive = true } = {}) {
     tipBox.hidden = true;
     tipBox.textContent = '';
   }
+  const expStrip = $('expandedOrganStrip');
+  if (expStrip) {
+    if (markActive) {
+      $('expDot').style.background = o.color;
+      $('expName').textContent = o.name;
+      $('expTag').textContent = o.tag;
+      $('expFunc').textContent = o.functionText;
+      expStrip.hidden = false;
+    } else {
+      expStrip.hidden = true;
+    }
+  }
 }
 
 function syncUrl(sysId, stateId = null, organId = null) {
@@ -337,6 +374,8 @@ function applyState(stateId, { skipCamera = false, syncDetail = true, updateUrl 
 }
 
 function ensureStageVisible() {
+  const card = $('stageCard');
+  if (card && card.classList.contains('is-expanded')) return;
   const vp = $('viewport');
   if (!vp || vp.hidden) return;
   const rect = vp.getBoundingClientRect();
@@ -535,6 +574,35 @@ try {
 }
 
 rebuildSideAndStates(initStateParam, initOrganParam);
+
+// 全視窗檢視切換（相容桌機、平板與 iOS／Android 手機；ResizeObserver 自動重算 3D 畫布與標籤）
+const stageCard = $('stageCard');
+const expandBtn = $('toggleExpandBtn');
+const ICON_EXPAND = '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>';
+const ICON_COMPRESS = '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>';
+let isExpanded = false;
+
+function setStageExpanded(next) {
+  isExpanded = Boolean(next);
+  stageCard.classList.toggle('is-expanded', isExpanded);
+  document.body.classList.toggle('is-stage-expanded', isExpanded);
+  expandBtn.setAttribute('aria-pressed', String(isExpanded));
+  expandBtn.setAttribute('aria-label', isExpanded ? '退出全視窗檢視' : '放大為全視窗檢視');
+  expandBtn.title = isExpanded ? '退出全視窗檢視（Esc）' : '放大為全視窗檢視（按 Esc 可退出）';
+  expandBtn.querySelector('svg').innerHTML = isExpanded ? ICON_COMPRESS : ICON_EXPAND;
+  expandBtn.querySelector('span').textContent = isExpanded ? '退出全視窗' : '全視窗';
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+}
+
+if (expandBtn) {
+  expandBtn.addEventListener('click', () => setStageExpanded(!isExpanded));
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && isExpanded) {
+    setStageExpanded(false);
+    if (expandBtn) expandBtn.focus();
+  }
+});
 
 // 快捷視角與顯示開關
 document.querySelectorAll('[data-view]').forEach(btn => {
