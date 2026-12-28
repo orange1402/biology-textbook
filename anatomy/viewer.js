@@ -230,6 +230,23 @@ export class AnatomyViewer3D {
         }
       }
 
+      // 校正氣管與主支氣管下端角度：以喉部接合處（氣管上端）為支點將下段向前旋轉 13.5°，
+      // 使氣管與左右支氣管全程位於食道前方並對齊肺門，避免下段偏背側與食道重疊
+      const airwayPivot = new THREE.Group();
+      airwayPivot.name = 'airway_alignment_pivot';
+      airwayPivot.position.set(0, 1.472, 0.0146);
+      this.scene.add(airwayPivot);
+      airwayPivot.updateMatrixWorld(true);
+      for (const airwayName of ['hra_trachea', 'hra_main_bronchus']) {
+        const list = this.glbMeshesByName.get(airwayName);
+        if (!list) continue;
+        for (const m of list) {
+          airwayPivot.attach(m);
+        }
+      }
+      airwayPivot.rotation.x = THREE.MathUtils.degToRad(-13.5);
+      airwayPivot.updateMatrixWorld(true);
+
       for (const [name, list] of this.glbMeshesByName) {
         const box = new THREE.Box3();
         for (const m of list) box.expandByObject(m);
