@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沙漠生存三日｜小蔡生物</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="seed" viewBox="0 0 32 32">
+<path d="M3 6C9 5 16 7 18 14C20 23 10 25 6 19Q2 13 3 6Z" fill="#d5852a" stroke="#75401a" stroke-width="1.5"/>
+<path d="M6 9Q12 14 13 19" stroke="#fbd78c" fill="none" stroke-width="2.5"/>
+<path d="M29 7C31 19 24 29 17 28C11 27 10 19 16 14Q21 9 29 7Z" fill="#fdc14d" stroke="#804617" stroke-width="1.7"/>
+<path d="M26 11Q21 15 18 24" fill="none" stroke="#a55b1d" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="bug" viewBox="0 0 32 32">
+<path d="M8 15L4 12M8 19H3M9 23L5 27M24 15L28 12M24 19H29M23 23L27 27M13 7L10 3M19 7L22 3" stroke="#47322b" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+<circle cx="16" cy="11" r="6.5" fill="#332d31"/><ellipse cx="16" cy="19" rx="9" ry="10" fill="#417f78" stroke="#233b3b" stroke-width="2"/>
+<path d="M16 10V28M8 15Q16 17 24 15" stroke="#233b3b" stroke-width="2" fill="none"/>
+<path d="M12 18L11 22" stroke="#a2d5ac" stroke-linecap="round" stroke-width="3"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2L4 14H11L10 22L21 9H14Z" fill="#ffb629" stroke="#b76c17" stroke-linejoin="round" stroke-width="1.7"/></symbol>
+<symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.6" ry="3.4" transform="rotate(-22 4 10)"/><ellipse cx="9" cy="5.7" rx="2.6" ry="3.5"/><ellipse cx="15.5" cy="5.7" rx="2.6" ry="3.5"/><ellipse cx="20" cy="10" rx="2.6" ry="3.4" transform="rotate(22 20 10)"/><path d="M4 18C4 16 8 10.5 12 10.5C16 10.5 20 16 20 18S18 22 16 21L12 20L8 21Q4 22 4 18"/></g></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6" fill="#ffc13d" stroke="#e28418" stroke-width="1.6"/><path d="M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.6 5.6M18.4 18.4L20 20M4 20L5.6 18.4M18.4 5.6L20 4" fill="none" stroke="#dd7614" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<div class="logo">
+<svg viewBox="0 0 52 52" aria-hidden="true">
+<defs><clipPath id="round"><circle cx="26" cy="26" r="24"/></clipPath></defs>
+<g clip-path="url(#round)">
+<path fill="#f8e1aa" d="M0 0H52V52H0Z"/><circle cx="31" cy="19" r="11" fill="#f99e29"/>
+<path fill="#c7602c" d="M-1 24Q14 19 31 32L52 31V52H0Z"/>
+<path fill="#ee963e" d="M0 44Q28 18 52 25V52H0Z"/>
+<path fill="#914524" d="M0 30Q24 30 52 50V52H0Z"/>
+<path stroke="#275645" stroke-width="4.4" fill="none" stroke-linecap="round" d="M15 31V13M15 22Q9 22 9 17M15 25Q22 25 22 20"/>
+</g></svg><h1>沙漠生存三日</h1>
+</div>
+<div class="mission" id="mission" aria-live="polite"></div>
+<nav aria-label="遊戲工具">
+<button class="tool" id="journal" title="行動紀錄" aria-label="行動紀錄"><span class="t keep">行動紀錄</span></button>
+<button class="tool" id="help" title="玩法" aria-label="玩法"><span class="t">玩法</span></button>
+<button class="tool" id="reset" title="重新挑戰三天" aria-label="重新挑戰三天"></button>
+</nav>
+</header>
+<div class="strip">
+ <div class="dayPill" id="dayTitle"></div><div id="tomorrow"></div>
+ <button class="forecast" id="forecast">下回合預報</button></div>
+<section class="stage" aria-label="沙漠探險">
+<section class="game" aria-label="選擇落點">
+<div class="map" id="map">
+ <div id="clock" class="clock"></div><div class="turn" id="turn"></div>
+ <svg id="tracks" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <div id="places"></div>
+ <div class="cue" id="cue" aria-live="polite"></div>
+</div>
+<div class="mapfoot">
+ <div class="next" id="next"></div>
+ <div class="night" id="night"></div>
+</div>
+</section>
+<section class="side" aria-label="體溫與行動儀表板">
+ <button id="g" class="animal g" aria-pressed="true"></button>
+ <button id="l" class="animal l" aria-pressed="false"></button>
+ <div class="actions">
+ <button id="stay" class="soft"></button>
+ <button id="go" class="action"></button>
+ </div>
+</section>
+</section>
+<section class="steps" aria-label="回合時間軸">
+ <button id="tip" class="timelineButton">回到先前時段</button><div class="series" id="series"></div>
+</section>
+<footer>三日版 v0.3 ・ 教學模擬，氣溫、體溫與能量點數為遊戲設定</footer>
+<div id="announce" class="sr" role="status"></div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogtitle">
+<div class="modal-head"><h2 id="dialogtitle"></h2><button id="close" aria-label="關閉"></button></div>
+<div id="content"></div>
+</dialog>
+<script src="game.js"></script>
+</body>
+</html>
