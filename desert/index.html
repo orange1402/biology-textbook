@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>沙漠生存三日｜小蔡生物</title>
-<link rel="stylesheet" href="styles.css?v=0.4">
+<link rel="stylesheet" href="styles.css?v=0.6">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -65,7 +65,6 @@
  <button id="g" class="animal g" aria-pressed="true"></button>
  <button id="l" class="animal l" aria-pressed="false"></button>
  <div class="actions">
- <button id="stay" class="soft"></button>
  <button id="go" class="action"></button>
  </div>
 </section>
@@ -73,14 +72,21 @@
 <section class="steps" aria-label="回合時間軸">
  <button id="tip" class="timelineButton">回到先前時段</button><div class="series" id="series"></div>
 </section>
-<section id="today" class="observations" aria-label="沙鼠與蜥蜴今天的體溫和剩餘能量"></section>
-<footer>三日版 v0.4 ・ 教學模擬，氣溫、體溫與能量點數為遊戲設定</footer>
+<details id="dailyCharts">
+ <summary>
+  <svg viewBox="0 0 24 24" class="i" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 3V21H22M6 15L11 10L15 13L21 5"/></svg>
+  <strong>今日圖表</strong><span>體溫、當地氣溫與剩餘能量</span>
+  <b><span>展開</span><span>收合</span><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M5 9L12 16L19 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
+ </summary>
+ <section id="today" class="observations" aria-label="沙鼠與蜥蜴今天的體溫、當地氣溫和剩餘能量"></section>
+</details>
+<footer>三日版 v0.6 ・ 教學模擬，氣溫、體溫與能量點數為遊戲設定</footer>
 <div id="announce" class="sr" role="status"></div>
 </main>
 <dialog id="dialog" aria-labelledby="dialogtitle">
 <div class="modal-head"><h2 id="dialogtitle"></h2><button id="close" aria-label="關閉"></button></div>
 <div id="content"></div>
 </dialog>
-<script src="game.js?v=0.4"></script>
+<script src="game.js?v=0.6"></script>
 </body>
 </html>
