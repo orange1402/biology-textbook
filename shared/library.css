@@ -53,23 +53,28 @@ input::placeholder{color:#60758a;opacity:1}
 #lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .lesson{display:flex;flex-direction:column;gap:14px;padding:26px 26px 22px}
 /* 互動學習專區 */
-#arcade{margin-top:32px}
-.section-subhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.section-subhead h2{font-size:21px;line-height:1.4;letter-spacing:.02em;color:var(--ink)}
-.section-subhead span{font-size:13.5px;color:var(--muted)}
-.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.arcade-card{display:flex;flex-direction:column;gap:13px;padding:22px 22px 20px}
+#arcade{margin-top:26px}
+.section-subhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.section-subhead h2{font-size:19px;line-height:1.4;letter-spacing:.02em;color:var(--ink)}
+.section-subhead span{font-size:13px;color:var(--muted)}
+.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.arcade-card{display:flex;flex-direction:column;gap:8px;padding:15px 16px 14px;border-radius:14px}
+.arcade-card:before{height:3px}
 .arcade-card.is-teal{--accent:#057568;--tint:#e4f5ef}
 .arcade-card.is-blue{--accent:#036ca6;--tint:#eaf6ff}
 .arcade-card.is-amber{--accent:#b45309;--tint:#fef3e2}
-.arcade-head{display:flex;align-items:center;gap:12px}
-.arcade-icon{width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
-.arcade-title{display:flex;flex-direction:column;gap:2px;min-width:0}
-.arcade-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);line-height:1.25}
-.arcade-card h3{font-size:1.16rem;line-height:1.35;color:var(--ink);margin:0}
-.arcade-card p{flex:1;color:var(--text);font-size:1rem;line-height:1.72;text-wrap:pretty}
+.arcade-head{display:flex;align-items:center;gap:10px}
+.arcade-icon{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.arcade-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.arcade-kicker{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent);line-height:1.2}
+.arcade-card h3{font-size:1.04rem;line-height:1.3;color:var(--ink);margin:0}
+.arcade-card p{flex:1;color:var(--text);font-size:0.875rem;line-height:1.55;text-wrap:pretty}
 .arcade-foot{display:flex;align-items:center;justify-content:flex-start;padding-top:2px}
-.arcade-system-hint{font-size:0.84rem;color:var(--accent);font-weight:600;margin-top:-4px}
+.arcade-card .primary{font-size:13.5px;padding:6px 13px;gap:7px;border-radius:8px;min-height:34px;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.arcade-card .primary:hover{background:var(--accent);color:#fff;border-color:var(--accent);filter:none}
+.arcade-card .arrow:after{width:14px;height:13px}
+.arcade-card .ext:after{width:12px;height:12px}
+.arcade-system-hint{font-size:0.8rem;color:var(--accent);font-weight:600;margin-top:-2px}
 #arcade:has(.arcade-card:not([hidden]))+#matches{margin-top:24px}
 .initials-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:6px 12px;border-radius:9px;border:1px solid #cbdbe6;background:#fff;color:var(--blue);font-size:0.875rem;font-weight:700}
 .initials-toggle:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
@@ -181,7 +186,8 @@ footer.site-footer a:hover{text-decoration:underline}
   .status{font-size:12px;padding-inline:8px}
   .position{font-size:13px}
   .primary{padding:9px 15px;gap:9px}
-  .arcade-grid{grid-template-columns:1fr;gap:16px}
+  .arcade-grid{grid-template-columns:1fr;gap:12px}
+  .arcade-card .primary{min-height:38px;padding:7px 14px}
   .connection{gap:10px}
 }
 @media(max-width:520px){
@@ -191,8 +197,8 @@ footer.site-footer a:hover{text-decoration:underline}
 }
 @media(max-width:660px){
   #lessons,.arcade-grid{grid-template-columns:1fr}
-  #arcade{margin-top:22px}
-  .arcade-card{padding:18px}
+  #arcade{margin-top:20px}
+  .arcade-card{padding:14px 15px 13px}
   #constellation{margin-top:18px}
   #skyTitle{padding:15px 18px 0;font-size:17px}
   #sky{padding:9px 0 23px}
