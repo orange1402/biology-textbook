@@ -8,10 +8,10 @@
   <link rel="icon" type="image/png" href="./shared/logo.png">
   <meta name="description" content="從睡眠中的血糖，到棉被下的體溫，動手預測、比較資料，找出身體維持穩定的方法。">
   <link rel="stylesheet" href="./shared/theme.css?v=1">
-  <link rel="stylesheet" href="./shared/library.css?v=8">
+  <link rel="stylesheet" href="./shared/library.css?v=10">
   <script src="./shared/unit.js?v=3"></script>
   <script defer src="./shared/catalog.js?v=5"></script>
-  <script defer src="./shared/library.js?v=7"></script>
+  <script defer src="./shared/library.js?v=9"></script>
 </head>
 <body data-page="home">
   <header>
@@ -38,26 +38,49 @@
 
     <section id="arcade" aria-labelledby="arcadeTitle">
       <div class="section-subhead">
-        <h2 id="arcadeTitle">人體 3D 構造探索</h2>
-        <span>對照八大人體系統的相對空間位置與功能</span>
+        <h2 id="arcadeTitle">互動學習</h2>
+        <span>動手操作 3D 模型與模擬工具，從觀察中建立概念</span>
       </div>
       <div class="arcade-grid">
         <article class="arcade-card is-blue" data-tool="anatomy">
-          <div class="arcade-top">
+          <div class="arcade-head">
             <div class="arcade-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="5" r="2.6"/>
                 <path d="M7.5 10.2c1.1-.8 2.7-1.2 4.5-1.2s3.4.4 4.5 1.2l1.2 4.3-2.2.8-.7-2.6v8.8h-2.1v-5.3h-1.4v5.3H9.2v-8.8l-.7 2.6-2.2-.8 1.2-4.3Z"/>
               </svg>
             </div>
-            <span class="arcade-tag">3D 互動圖庫 · 八大視圖</span>
+            <div class="arcade-title">
+              <span class="arcade-kicker">3D 互動圖庫</span>
+              <h3>人體 3D 構造探索</h3>
+            </div>
           </div>
-          <h3>人體 3D 相對構造探索</h3>
           <p>胃和胰臟，哪一個比較靠近背部？</p>
           <p class="arcade-system-hint" hidden></p>
           <div class="arcade-foot">
-            <span class="arcade-meta">3D 模型 · 8 個觀察視圖</span>
             <a class="primary arrow" href="./anatomy/">進入探索</a>
+          </div>
+        </article>
+        <article class="arcade-card is-teal" data-tool="microscope">
+          <div class="arcade-head">
+            <div class="arcade-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 18h12"/>
+                <path d="M4 21h16"/>
+                <path d="M14 21a7 7 0 1 0 0-14h-1"/>
+                <path d="M9 14h2"/>
+                <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/>
+                <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
+              </svg>
+            </div>
+            <div class="arcade-title">
+              <span class="arcade-kicker">實驗模擬</span>
+              <h3>顯微鏡</h3>
+            </div>
+          </div>
+          <p>把玻片往右移動，視野裡的影像會往哪一邊移動？</p>
+          <div class="arcade-foot">
+            <a class="primary ext" href="https://orange1402.github.io/microscope/" target="_blank" rel="noopener noreferrer" aria-label="進入探索顯微鏡（開新分頁）">進入探索</a>
           </div>
         </article>
       </div>
@@ -76,7 +99,7 @@
         </details>
       </div>
     </section>
-    <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a>　<a href="./anatomy/index.html">人體 3D 相對構造探索</a></noscript>
+    <noscript><a href="./glucose/index.html">血糖的恆定</a>　<a href="./temperature/index.html">體溫的恆定</a>　<a href="./anatomy/index.html">人體 3D 構造探索</a>　<a href="https://orange1402.github.io/microscope/" target="_blank" rel="noopener noreferrer">顯微鏡</a></noscript>
   </main>
   <footer class="site-footer">
     <div class="wrap">

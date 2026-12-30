@@ -46,14 +46,16 @@
 
   function setProgress(key, progress) {
     const item = cards.get(key)
-    const {state, label, detail, action, query = '', time} = progress
+    const {state, label = '', detail = '', action, query = '', time} = progress
     item.progress = progress
     item.card.dataset.state = state
     item.badge.textContent = label
+    item.badge.hidden = !label
     item.info.textContent = detail
     if (Number.isFinite(time)) {
       item.info.append(el('small', 'saved', '上次儲存 ' + new Date(time).toLocaleDateString('zh-TW')))
     }
+    item.info.hidden = !detail && !Number.isFinite(time)
     item.enter.href = lesson(key) + query
     item.enter.textContent = action
     item.enter.setAttribute('aria-label', action + '，' + units[key].title)
@@ -72,7 +74,7 @@
     const {enter,progress} = cards.get(selected)
     const {label,detail,section,action} = progress
     const unit = units[selected]
-    text.append(el('div', 'sky-label', [unit.title,label,detail].join(' · ')),
+    text.append(el('div', 'sky-label', [unit.title,label,detail].filter(Boolean).join(' · ')),
       el('p','', unit.prompts[section] || unit.question))
     const go = link(enter.href, action, 'sky-action arrow')
     go.setAttribute('aria-label', enter.getAttribute('aria-label'))
@@ -182,7 +184,7 @@
     return row
   }
 
-  const guest = {state:'guest', label:'自由閱讀', detail:'從第 1 區開始', action:'開始學習', section:1}
+  const guest = {state:'guest', label:'', detail:'', action:'開始學習', section:1}
   const unavailable = {state:'unavailable', label:'紀錄暫時無法讀取', detail:'可直接閱讀', action:'進入學習'}
 
   // 探索工具搜尋索引（納入首頁搜尋，並支援人體 3D 各系統直接對應）
@@ -201,6 +203,11 @@
       baseHref: './anatomy/' + (location.protocol === 'file:' ? 'index.html' : ''),
       baseAction: '進入探索',
       words: ['人體3d','人體 3d','3d','構造','相對構造','器官','解剖','模型']
+    },
+    microscope: {
+      baseHref: 'https://orange1402.github.io/microscope/',
+      baseAction: '進入探索',
+      words: ['顯微鏡','複式顯微鏡','目鏡','物鏡','倍率','對焦','載物台','玻片','洋蔥','洋蔥表皮','口腔上皮','細胞','字母e','實驗模擬']
     }
   }
   const toolCards = new Map()

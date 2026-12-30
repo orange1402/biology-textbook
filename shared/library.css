@@ -40,29 +40,34 @@ h1{font-size:30px;line-height:1.45;letter-spacing:.03em}
 .search input{display:block;width:100%;height:46px;border-radius:12px;border:1px solid #cddde8;padding:0 14px 0 46px;background:#fff}
 input::placeholder{color:#60758a;opacity:1}
 #notice,.count{color:var(--muted);font-size:14px;margin:0 0 15px}
-.arrow{gap:12px;white-space:nowrap}
-.arrow:after{content:"";width:17px;height:16px;flex:none;background:currentColor;clip-path:polygon(0 45%,80% 45%,50% 12%,58% 6%,100% 50%,58% 94%,50% 88%,80% 55%,0 55%)}
+.arrow,.ext{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.arrow:after{content:"";width:16px;height:15px;flex:none;background:currentColor;clip-path:polygon(0 45%,78% 45%,48% 12%,56% 6%,100% 50%,56% 94%,48% 88%,78% 55%,0 55%);transition:transform .16s ease}
+.ext:after{content:"";width:14px;height:14px;flex:none;background:currentColor;clip-path:polygon(22% 14%,86% 14%,86% 78%,72% 78%,72% 38%,24% 86%,14% 76%,62% 28%,22% 28%);transition:transform .16s ease}
+.primary.arrow:hover:after{transform:translateX(3px)}
+.primary.ext:hover:after{transform:translate(2px,-2px)}
 .temperature{--accent:#057568;--tint:#e2f4ee}
 .lesson,.term-group,.arcade-card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px rgba(21,46,69,.04);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.lesson:hover,.arcade-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(21,46,69,.08);border-color:#b8d4e6}
+.lesson,.arcade-card{position:relative;overflow:hidden;background:linear-gradient(170deg,#ffffff 68%,color-mix(in srgb,var(--tint) 58%,#ffffff) 100%)}
+.lesson:before,.arcade-card:before{content:"";position:absolute;inset:0 0 auto;height:3.5px;background:var(--accent);opacity:.85}
+.lesson:hover,.arcade-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(21,46,69,.08);border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
 #lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.lesson{display:flex;flex-direction:column;gap:16px;padding:25px 26px 22px}
-/* 互動探索與小遊戲專區 */
-#arcade{margin-top:28px}
+.lesson{display:flex;flex-direction:column;gap:14px;padding:26px 26px 22px}
+/* 互動學習專區 */
+#arcade{margin-top:32px}
 .section-subhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .section-subhead h2{font-size:21px;line-height:1.4;letter-spacing:.02em;color:var(--ink)}
 .section-subhead span{font-size:13.5px;color:var(--muted)}
-.arcade-grid{display:grid;grid-template-columns:1fr;gap:20px}
-.arcade-card{display:flex;flex-direction:column;gap:14px;padding:22px 24px 20px;position:relative;overflow:hidden}
-.arcade-card.is-teal{--accent:#057568;--tint:#e4f5ef;background:linear-gradient(165deg,#ffffff 62%,#f0faf6 100%)}
-.arcade-card.is-blue{--accent:#036ca6;--tint:#eaf6ff;background:linear-gradient(165deg,#ffffff 62%,#f0f8ff 100%)}
-.arcade-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.arcade-icon{width:46px;height:46px;border-radius:13px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
-.arcade-tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--accent);background:var(--tint)}
-.arcade-card h3{font-size:1.25rem;line-height:1.4;color:var(--ink);margin:0}
-.arcade-card p{flex:1;color:var(--text);font-size:1rem;line-height:1.7;text-wrap:pretty}
-.arcade-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.arcade-meta{font-size:0.84rem;color:var(--muted);font-weight:500}
+.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.arcade-card{display:flex;flex-direction:column;gap:14px;padding:24px 26px 22px}
+.arcade-card.is-teal{--accent:#057568;--tint:#e4f5ef}
+.arcade-card.is-blue{--accent:#036ca6;--tint:#eaf6ff}
+.arcade-head{display:flex;align-items:center;gap:13px}
+.arcade-icon{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.arcade-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.arcade-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);line-height:1.25}
+.arcade-card h3{font-size:1.26rem;line-height:1.35;color:var(--ink);margin:0}
+.arcade-card p{flex:1;color:var(--text);font-size:1rem;line-height:1.72;text-wrap:pretty}
+.arcade-foot{display:flex;align-items:center;justify-content:flex-start;padding-top:2px}
 .arcade-system-hint{font-size:0.84rem;color:var(--accent);font-weight:600;margin-top:-4px}
 #arcade:has(.arcade-card:not([hidden]))+#matches{margin-top:24px}
 .initials-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:6px 12px;border-radius:9px;border:1px solid #cbdbe6;background:#fff;color:var(--blue);font-size:0.875rem;font-weight:700}
@@ -79,11 +84,13 @@ input::placeholder{color:#60758a;opacity:1}
 [data-state="offer"] .status{color:#9a4408;background:#fff3e0}
 [data-state="offer"] .status:before{background:#d97706;border-color:#9a4408}
 [data-state="unavailable"] .status,[data-state="loading"] .status{color:var(--muted);background:#edf2f7}
-.lesson-footer{border-top:1px solid var(--line);padding-top:16px}
-.position{font-size:14px;color:var(--text)}
+.lesson-footer{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px;padding-top:2px}
+.lesson-footer:has(.position:not([hidden]):not(:empty)){justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+.position{font-size:13.5px;color:var(--muted)}
+.position:empty,.status:empty{display:none}
 .saved{display:block;font-size:12px;color:var(--muted)}
-.primary{background:var(--accent);color:white;font-size:15px;padding:9px 17px;gap:13px;border-radius:10px;min-height:44px}
-.primary:hover{filter:brightness(.88)}
+.primary{background:var(--accent);color:white;font-size:14.5px;padding:9px 18px;gap:10px;border-radius:10px;min-height:42px;transition:filter .15s ease,transform .15s ease}
+.primary:hover{filter:brightness(.92)}
 #constellation{margin-top:24px;border-radius:19px;overflow:hidden;background:#0d2039;color:#f3f9ff;position:relative;isolation:isolate}
 #constellation:before{position:absolute;inset:0;content:"";z-index:-1;background:
   radial-gradient(ellipse at 21% 35%,#2280b742,transparent 34%),
@@ -168,11 +175,11 @@ footer.site-footer a:hover{text-decoration:underline}
   h1{font-size:24px}
   .heading{margin-bottom:19px}
   #lessons{gap:14px}
-  .lesson{padding:19px;gap:13px}
+  .lesson{padding:21px 19px 19px;gap:12px}
   .topic h2{font-size:20px}
   .status{font-size:12px;padding-inline:8px}
   .position{font-size:13px}
-  .primary{padding:9px 14px;gap:11px}
+  .primary{padding:9px 15px;gap:9px}
   .connection{gap:10px}
 }
 @media(max-width:520px){
@@ -198,7 +205,7 @@ footer.site-footer a:hover{text-decoration:underline}
   .search{margin-top:15px;width:100%}
   .question{font-size:0.9375rem}
   .primary{font-size:0.9rem}
-  .lesson-footer{padding-top:12px}
+  .lesson-footer:has(.position:not([hidden]):not(:empty)){padding-top:12px}
   .connection{display:grid;grid-template-columns:1fr auto;gap:4px}
   .connection span{grid-column:1}
   .connection:after{grid-area:1/2}
