@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>沙漠生存三日｜小蔡生物</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=0.4">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -73,13 +73,14 @@
 <section class="steps" aria-label="回合時間軸">
  <button id="tip" class="timelineButton">回到先前時段</button><div class="series" id="series"></div>
 </section>
-<footer>三日版 v0.3 ・ 教學模擬，氣溫、體溫與能量點數為遊戲設定</footer>
+<section id="today" class="observations" aria-label="沙鼠與蜥蜴今天的體溫和剩餘能量"></section>
+<footer>三日版 v0.4 ・ 教學模擬，氣溫、體溫與能量點數為遊戲設定</footer>
 <div id="announce" class="sr" role="status"></div>
 </main>
 <dialog id="dialog" aria-labelledby="dialogtitle">
 <div class="modal-head"><h2 id="dialogtitle"></h2><button id="close" aria-label="關閉"></button></div>
 <div id="content"></div>
 </dialog>
-<script src="game.js"></script>
+<script src="game.js?v=0.4"></script>
 </body>
 </html>
