@@ -57,15 +57,16 @@ input::placeholder{color:#60758a;opacity:1}
 .section-subhead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .section-subhead h2{font-size:21px;line-height:1.4;letter-spacing:.02em;color:var(--ink)}
 .section-subhead span{font-size:13.5px;color:var(--muted)}
-.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.arcade-card{display:flex;flex-direction:column;gap:14px;padding:24px 26px 22px}
+.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.arcade-card{display:flex;flex-direction:column;gap:13px;padding:22px 22px 20px}
 .arcade-card.is-teal{--accent:#057568;--tint:#e4f5ef}
 .arcade-card.is-blue{--accent:#036ca6;--tint:#eaf6ff}
-.arcade-head{display:flex;align-items:center;gap:13px}
-.arcade-icon{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.arcade-card.is-amber{--accent:#b45309;--tint:#fef3e2}
+.arcade-head{display:flex;align-items:center;gap:12px}
+.arcade-icon{width:42px;height:42px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex-shrink:0;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
 .arcade-title{display:flex;flex-direction:column;gap:2px;min-width:0}
 .arcade-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);line-height:1.25}
-.arcade-card h3{font-size:1.26rem;line-height:1.35;color:var(--ink);margin:0}
+.arcade-card h3{font-size:1.16rem;line-height:1.35;color:var(--ink);margin:0}
 .arcade-card p{flex:1;color:var(--text);font-size:1rem;line-height:1.72;text-wrap:pretty}
 .arcade-foot{display:flex;align-items:center;justify-content:flex-start;padding-top:2px}
 .arcade-system-hint{font-size:0.84rem;color:var(--accent);font-weight:600;margin-top:-4px}
@@ -180,6 +181,7 @@ footer.site-footer a:hover{text-decoration:underline}
   .status{font-size:12px;padding-inline:8px}
   .position{font-size:13px}
   .primary{padding:9px 15px;gap:9px}
+  .arcade-grid{grid-template-columns:1fr;gap:16px}
   .connection{gap:10px}
 }
 @media(max-width:520px){

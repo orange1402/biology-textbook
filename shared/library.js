@@ -208,6 +208,11 @@
       baseHref: 'https://orange1402.github.io/microscope/',
       baseAction: '進入探索',
       words: ['顯微鏡','複式顯微鏡','目鏡','物鏡','倍率','對焦','載物台','玻片','洋蔥','洋蔥表皮','口腔上皮','細胞','字母e','實驗模擬']
+    },
+    desert: {
+      baseHref: './desert/' + (location.protocol === 'file:' ? 'index.html' : ''),
+      baseAction: '開始挑戰',
+      words: ['沙漠','沙漠生存三日','沙漠生存','沙鼠','蜥蜴','體溫','寒流','熱浪','內溫','外溫','內溫動物','外溫動物','策略','遊戲','模擬']
     }
   }
   const toolCards = new Map()
