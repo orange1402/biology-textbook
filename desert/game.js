@@ -13,7 +13,7 @@ const paths={
   cold:'M12 2V22M3.3 7L20.7 17M3.3 17L20.7 7M9 4L12 7L15 4M9 20L12 17L15 20M3 10L7 9L6 5M21 10L17 9L18 5M3 14L7 15L6 19M21 14L17 15L18 19',
   fire:'M13 2C13 7 7 8 9 13Q6 12 6 9C-2 25 25 27 19 11Q17 6 13 2ZM12 14Q6 20 12 22Q18 21 12 14Z',
   warn:'M10 4Q12 1 14 4L22 18Q23 21 20 21H4Q1 21 2 18ZM12 9V13M12 17V17.1',
-  pause:'M8 5V19M16 5V19',cross:'M5 5L19 19M5 19L19 5',check:'M4 12L10 18L20 6',
+ cross:'M5 5L19 19M5 19L19 5',check:'M4 12L10 18L20 6',
   cloud:'M6 19A5 5 0 0 1 6 9A7 7 0 0 1 19 9A5 5 0 0 1 18 19Z',
   lock:'M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10M7 10V7A5 5 0 0 1 17 7V10',
   leaf:'M3 21L15 9M6 18C-1 4 14 6 21 3Q20 24 6 18Z'
@@ -37,6 +37,11 @@ const meals=[
  [{B:4},{C:3},{B:5,D:3},{A:5,F:4},{B:4,C:3},{}],
  [{},{F:4},{A:3,C:2},{B:4,D:3},{B:2},{}]
 ]
+// 第二天 08:00～10:00，灌叢多一份昆蟲。預報、地圖與行動結算共用同一份資料。
+function mealsAt(d,t){
+ const insects=meals[1][t]
+ return [meals[0][t],d===1&&t===1?{...insects,C:1}:insects]
+}
 const stages=['清晨','上午','近午','正午','午後','傍晚','入夜']
 const time=t=>String(6+2*t).padStart(2,'0')+':00'
 const reach=(i,temp)=>i===1&&(temp<27||temp>38)?1:2
@@ -70,7 +75,7 @@ function trail(from,to){
 }
 const start=()=>[
  {p:'H',temp:37,e:8,hot:false},
- {p:'H',temp:19,e:4,hot:false}
+ {p:'H',temp:19,e:6,hot:false}
 ]
 // 選路時僅計算可見條件。活動力由出發前的體溫決定。
 function preview(a,i,p,t,d){
@@ -80,7 +85,7 @@ function preview(a,i,p,t,d){
  const shade=i===1&&a.temp>41&&sun>0
  const move=i===0?dist:Number(dist===2)
  const cold=Number(i===0&&air<20)
- return {air,sun,light,hot,dist,far,shade,move,cold,cost:1+move+cold,gain:meals[i][t][p]||0}
+ return {air,sun,light,hot,dist,far,shade,move,cold,cost:1+move+cold,gain:mealsAt(d,t)[i][p]||0}
 }
 function step(a,i,p,t,d){
  const opt=preview(a,i,p,t,d)
@@ -113,7 +118,9 @@ let history=[start()],day=0,turn=0,who=0,choice=[null,null]
 let runs=[history],oldRun=null,answers=[[],[],[]]
 const current=()=>history[turn]
 const status=()=>settle(current(),turn,day)
-const ready=()=>choice.every(Boolean)
+// 沒有另選地點就留在原地。過熱的蜥蜴仍須遵守陰影限制。
+const destination=i=>choice[i]??current()[i].p
+const needsShade=()=>!status().over&&preview(current()[1],1,destination(1),turn,day).shade
 const now=()=>day*6+turn
 function freshPicks(){choice=[null,null];who=0}
 function keep(){
@@ -122,6 +129,7 @@ function keep(){
  if(failed||!oldRun?.failed)oldRun={runs:runs.map(h=>h.slice()),failed}
 }
 function reset(){
+ $('dailyCharts').open=false
  keep();day=0;turn=0;history=[start()];runs=[history];answers=[[],[],[]]
  freshPicks();close();draw()
 }
@@ -160,8 +168,8 @@ function pick(p){
 }
 function go(){
  if(status().over){result();return}
- if(!ready()){activate(choice[0]?1:0);message(`點地圖，幫${species[who]}選一個有腳印的地點。`);return}
- const pair=current().map((a,i)=>step(a,i,choice[i],turn,day))
+ if(needsShade()){activate(1);return}
+ const pair=current().map((a,i)=>step(a,i,destination(i),turn,day))
  history.push(pair);turn++;freshPicks()
  draw()
  $('announce').textContent=pair.map((a,i)=>`${species[i]}到${nodes[a.p].name}，體溫${a.temp}度，取得${a.gain}點、消耗${a.cost}點，剩下${a.e}點。`).join('')
@@ -200,6 +208,7 @@ function drawMap(){
  $('clock').innerHTML=icon(turn===6?'moon':cloud?'cloud':'sun')+`<b>${time(turn)}${turn<6?' – '+time(turn+1):''}</b> ${cloud?'多雲':stages[turn]}`
  $('turn').innerHTML=over?(night?'夜間結算':'行動結束'):`第 ${turn+1} / 6 回合`
  lines()
+ const food=over?null:mealsAt(day,turn)
  for(const p of places){
   const el=$('spot'+p),obj=nodes[p]
   const opt=over?null:preview(current()[who],who,p,turn,day)
@@ -215,10 +224,10 @@ function drawMap(){
    info.push(`${light}，氣溫 ${air} 度`,dist?`距離 ${dist} 段`:'原地停留',locked?(opt.shade?'需要陰影':'超出範圍'):`${species[who]}消耗 ${cost} 點`)
    env=`<span class="env ${hot?'blaze':opt.sun===0?'cool':''}">${light} ${air}°C</span>`
    if(!locked)fee=`<span class="fee">${icon('bolt')}−${cost}</span>`
-   meals.forEach((list,i)=>{
-    if(list[turn][p]){
-     finds.push(`<span class="food ${foodIcons[i]}">${icon(foodIcons[i])}+${list[turn][p]}</span>`)
-     info.push((i?'昆蟲':'種子')+list[turn][p]+'點')
+   food.forEach((list,i)=>{
+    if(list[p]){
+     finds.push(`<span class="food ${foodIcons[i]}">${icon(foodIcons[i])}+${list[p]}</span>`)
+     info.push((i?'昆蟲':'種子')+list[p]+'點')
     }
    })
   }
@@ -229,8 +238,8 @@ function drawMap(){
   <span class="placeName">${mark?icon(mark):''}${obj.name}${fee}</span>${env}</span>`
  }
  const next=turn+1
- const upcoming=next<6?meals.map((m,i)=>{
-  const items=Object.entries(m[next])
+ const upcoming=next<6?mealsAt(day,next).map((m,i)=>{
+  const items=Object.entries(m)
   return items.length?`<span>${icon(foodIcons[i])}${items.map(([p,v])=>nodes[p].name+' +'+v).join('、')}</span>`:''
  }).join(''):''
 
@@ -250,22 +259,23 @@ function forecast(){
   openPage('今夜的洞內環境',`<p>洞內氣溫 ${w.night}°C。從 18 時到隔天 6 時，沙鼠需要 ${w.loss[0]} 點，蜥蜴需要 1 點。</p><p>隔天清晨，兩隻都要至少剩 1 點。</p><div class="bar">${cmd('close','回到地圖',true)}</div>`)
   return
  }
+ const [seeds,insects]=mealsAt(day,t)
  openPage(`${titleDay(day)}　${time(t)}～${time(t+1)}`,`<p>${w.summary[t]}。地圖上的食物只在當回合有效。</p>
  <table><caption>表 1　下一回合的天氣與食物能量（教學模擬）</caption>
  <thead><tr><th>地點</th><th>氣溫（°C）</th><th>日照</th><th>種子（點）</th><th>昆蟲（點）</th></tr></thead>
- <tbody>${places.map(p=>{const c=climate(p,t,day);return `<tr><td>${nodes[p].name}</td><td>${c.air}</td><td class="${c.hot?'error':''}">${c.light}</td><td>${meals[0][t][p]||0}</td><td>${meals[1][t][p]||0}</td></tr>`}).join('')}</tbody></table>
+ <tbody>${places.map(p=>{const c=climate(p,t,day);return `<tr><td>${nodes[p].name}</td><td>${c.air}</td><td class="${c.hot?'error':''}">${c.light}</td><td>${seeds[p]||0}</td><td>${insects[p]||0}</td></tr>`}).join('')}</tbody></table>
  <p class="fine">地點的氣溫與動物的體溫不同。沙鼠吃種子，蜥蜴吃昆蟲。</p><div class="bar">${cmd('close','回到地圖',true)}</div>`)
 }
 function drawAnimal(i){
  const a=current()[i],el=$(i?'l':'g'),over=status().over
- const p=choice[i],active=!over&&who===i,n=reach(i,a.temp)
- const o=p?preview(a,i,p,turn,day):null
+ const p=destination(i),active=!over&&who===i,n=reach(i,a.temp)
+ const o=over?null:preview(a,i,p,turn,day)
  const cold=i&&a.temp<27,hot=a.hot||i&&a.temp>38
  const mood=hot?'hot':cold?'cold':''
  const desc=i&&a.temp>41?'危險':hot?'過熱警示':cold?(a.temp<20?'寒冷':'偏冷'):'穩定'
- const tage=over?'行動結束':active?(p?'修改路線':'選擇中'):p?'已安排':'點我選路'
- const target=p?(p===a.p?'原地停留':nodes[p].name):over?'已結算':active?'選目的地':'尚未安排'
- const stat=!turn&&day&&!o?'昨夜 −'+days[day-1].loss[i]+' 點':o?`食物 +${o.gain}　消耗 ${o.cost}`:turn?`上回合 +${a.gain} −${a.cost}`:i?'吃昆蟲':'吃種子'
+ const tage=over?'行動結束':active?'選擇中':p!==a.p?'已選地點':'點我選路'
+ const target=over?'已結算':o.shade?'需選陰影處':p===a.p?'留在原地':nodes[p].name
+ const stat=over?'':o.shade?'體溫過高':`食物 +${o.gain}　消耗 ${o.cost}`
  el.disabled=over;el.setAttribute('aria-pressed',active)
  el.innerHTML=`<span class="row"><span class="face-badge">${face(i)}</span>
  <span class="who"><span class="name"><strong>${species[i]}</strong>${icon(foodIcons[i])}<span class="tag">${tage}</span></span>
@@ -274,30 +284,40 @@ function drawAnimal(i){
  <span class="gauge ${mood}"><span class="meter-title">${icon('temp')}體溫 <strong>${a.temp}°C</strong><em>${icon(hot?'warn':cold?'cold':'check')}${desc}</em></span>
  <span class="scale" role="meter" aria-label="${species[i]}體溫" aria-valuemin="10" aria-valuemax="50" aria-valuenow="${a.temp}" aria-valuetext="${a.temp}°C，${desc}"><span class="needle" style="--value:${(a.temp-10)/40*100}%"></span></span>
  <span class="ticks" aria-hidden="true">${[10,20,30,40,50].map(v=>`<span>${v}</span>`).join('')}</span></span>
- <span class="route ${o&&o.hot?'alert':''}"><span class="dir">${icon('pin')}${nodes[a.p].name}${icon('arrow')}<span class="destination">${target}</span></span>
+ <span class="route ${o&&o.hot?'alert':''}"><span class="dir">${icon('pin')}${nodes[a.p].name}${p===a.p?'・':icon('arrow')}<span class="destination">${target}</span></span>
  <span class="charge">${stat}</span></span>`
 }
 function guide(){
  const pair=current()
  if(status().over){message(status().won?'兩隻都平安過夜了！':'可以回到先前的時段改路。',!status().won);return}
- if(ready()){message('兩條路都選好了，按「一起出發」！');return}
+ if(needsShade()){message('蜥蜴體溫超過 41°C，請幫牠選一處陰影。',true);return}
+ if(choice.every(Boolean)){message('確認兩隻動物的安排，或點動物改選地點。');return}
  const s=`<b>${species[who]}</b>`
  if(who===1&&pair[1].temp>41){message('蜥蜴超過 41°C，只能走一段到陰影處。',true);return}
  if(who===1&&pair[1].temp>38){message('蜥蜴過熱，這回合只能走一段。',true);return}
  if(!turn&&day&&!choice.some(Boolean)){message('清晨的能量是昨晚扣除消耗後的餘額。');return}
- if(!turn&&!choice.some(Boolean)&&!who){message('點腳印選路，地圖顯示氣溫和沙鼠的消耗。');return}
- if(!turn&&who===1){message('換蜥蜴選路，看看牠的消耗有什麼不同。');return}
+ if(!turn&&!choice.some(Boolean)&&!who){message('點腳印選地點，沒選的動物會留在原地。');return}
+ if(!turn&&who===1){message('可幫蜥蜴選地點，或直接確認讓牠留在原地。');return}
  if(turn===5){message(`日落前，帶${s}回洞口。`);return}
  if(turn===4){message(`替${s}留夠回洞和過夜的能量。`);return}
  if(places.some(p=>climate(p,turn,day).hot)){message(`為${s}選路，連續兩回合曝曬會過熱。`);return}
  message(`為${s}選路，地圖標示氣溫與行動消耗。`)
 }
+function drawAction(over){
+ const button=$('go'),blocked=needsShade()
+ button.setAttribute('aria-disabled',blocked)
+ if(over){button.innerHTML='查看結果'+icon('arrow');return}
+ const plans=current().map((a,i)=>{
+  const p=destination(i)
+  const move=i===1&&blocked?'需選陰影處':p===a.p?'留在原地':'移往'+nodes[p].name
+  return `<span>${face(i)}${species[i]}${move}</span>`
+ })
+ button.innerHTML=`<span class="plans">${plans.join('')}</span><strong>${blocked?'請先幫蜥蜴選陰影處':'確認行動 '+icon('arrow')+' '+time(turn+1)}</strong>`
+}
 function draw(){
  const {over}=status()
  drawMap();drawAnimal(0);drawAnimal(1);guide()
- $('stay').innerHTML=over?icon('undo')+'改走一步':icon('pause')+species[who]+'停留'
- $('go').innerHTML=over?'查看結果'+icon('arrow'):'一起出發'+icon('arrow')
- $('go').setAttribute('aria-disabled',!over&&!ready())
+ drawAction(over)
  $('series').style.setProperty('--done',turn/6*92+'%')
  $('series').innerHTML=Array.from({length:7},(_,t)=>`<button class="time ${turn===t?'active':turn>t?'past':''}" ${turn<=t?'disabled':''} data-undo="${day*6+t}" ${turn===t?'aria-current="step"':''} aria-label="${turn>t?'回到':''}${time(t)}">${t<turn?icon('undo'):t===6?icon('moon'):''}${time(t)}</button>`).join('')
  $('tip').textContent=now()?'回到先前時段':'起點 06:00'
@@ -329,12 +349,14 @@ function helpPage(){
  openPage('怎麼度過三天？',`
  <p class="box">06:00 從洞口出發，18:00 兩隻都要回洞。每天六回合，三晚結束後兩隻都要還有能量。</p>
  <p>每晚只扣一次能量。今晚沙鼠要用 ${days[day].loss[0]} 點，蜥蜴要用 1 點。清晨兩隻各自保留剩餘能量，不能囤食物。你能看下一回合各地的詳細天氣和明天的概況。</p>
- <h3>先選地點，再一起出發</h3>
- <p>點儀表板選動物，再點腳印選落點。選好一隻會自動換另一隻。點回儀表板可改路，兩隻可以同地或原地停留。每條虛線算一段，途中不取食。</p>
+ <h3>這回合誰要移動？</h3>
+ <p>兩隻動物預設留在原地。點動物，再點地圖上的腳印選目的地。要取消移動，先點該動物，再點牠目前的位置。每條虛線算一段，途中不取食。</p>
+ <p>確認鍵上會列出兩隻動物的安排。按「確認行動」後，時間前進兩小時。留在原地仍會消耗能量、吃到當地的食物，體溫也可能改變。</p>
  <p>${icon('bolt')} 旁的負數是目前選中角色這回合的總消耗。食物旁的正數是停留在那裡可取得的能量。地圖標的是<b>當地氣溫</b>，動物體溫在儀表板上。</p>
  <table><caption>表 1　兩隻動物每回合消耗的能量（點，教學模擬）</caption><thead><tr><th>動物與食物</th><th>原地</th><th>走一段</th><th>走兩段</th></tr></thead>
  <tbody><tr><td>沙鼠 ${icon('seed')} 種子</td><td>1</td><td>2</td><td>3</td></tr><tr><td>蜥蜴 ${icon('bug')} 昆蟲</td><td>1</td><td>1</td><td>2</td></tr></tbody></table>
  <p class="fine">沙鼠停留處的氣溫低於 20°C 時，為了維持體溫再用 1 點，地圖已計入。</p>
+ <p>展開時間軸下的「今日圖表」，可比較每隻動物的體溫和當地氣溫。點圖上的時刻，可一起查看剩餘能量。</p>
  <h3>下一回合走得動嗎？</h3>
  <p>沙鼠每回合最多走兩段。蜥蜴的體溫會受前一回合體溫、當地氣溫與日照影響。</p>
  <table><caption>表 2　蜥蜴出發時的體溫與可走距離（教學模擬）</caption><thead><tr><th>體溫（°C）</th><th>狀態</th><th>最多可走</th></tr></thead>
@@ -407,32 +429,26 @@ function result(){
   return `<div class="box"><div class="row">${face(i)}<div><b>${species[i]}</b><p class="${why?'error':'ok'}">${numbers}</p></div></div>${why?`<p class="error">${causes[why]}</p>`:''}</div>`
  }).join('')
  const title=done?'兩隻動物都度過了三天！':won?`${titleDay(day)} · 平安過夜`:night?'夜間能量不足':issues.includes('heat')?'連續曝曬，過熱了':issues.includes('late')?'錯過回洞時間':'能量耗盡'
- const advisory=won&&!done&&(after[0].e<[4,1][day]||after[1].e<[3,2][day])
+ const advisory=won&&!done&&(after[0].e<[4,1][day]||after[1].e<2)
  const note=advisory?`<p class="error">依照這局的食物與天氣，${after[0].e<[4,1][day]?'沙鼠':'蜥蜴'}的能量不足以撐過明天。可回到先前的時段改路。</p>`:''
  const summary=done||!won
  openPage(title,`<div class="${summary?'obs-end':''}">${info}</div>
- ${summary?`<section id="outcome" class="observations obs-total" aria-label="本次遊戲的體溫和剩餘能量">${observationPanel(true)}</section>`:''}
+ ${summary?`<section id="outcome" class="observations obs-total" aria-label="本次遊戲的體溫、當地氣溫和剩餘能量">${chartSet(-1,'outcome')}</section>`:''}
  ${won&&!done?`<h3>明日預報</h3><p>${days[day].next}。兩隻動物將帶著隔晨剩餘的能量出發。</p>${note}`:''}
  <div class="${summary?'obs-tools':'bar'}">${cmd('journal','行動紀錄')}${won&&!done?cmd('advance',`進入${titleDay(day+1)}`,true):done?cmd('learn','比較體溫與能量',true):cmd('chooseTurn','回到先前時段',true)}
  ${summary?'':'</div><div class="bar">'}${won?cmd('chooseTurn','重走先前時段'):back(Math.max(0,now()-1),'重走上一回合')}${cmd('newDay','重新挑戰三天')}</div>
  ${done?`<h3>哪一天沙鼠消耗的能量最多？</h3>${balanceTable(runs,1)}<p>比較三天的氣溫和移動距離。蜥蜴哪一回合因體溫改變，下一步走不遠？</p>`:''}`,summary?'summary':false)
- if(summary)chartObserver=plotPair($('outcome'),entries(runs),-1,'outcome')
+ if(summary)chartObserver=plotCharts($('outcome'),entries(runs),-1,'outcome')
 }
 
 function journal(scope=-1){
- const rows=entries(runs,scope),all=scope===-1
+ const rows=entries(runs,scope)
  openPage('行動紀錄',`
  <div class="tabs">${[-1,...runs.map((_,d)=>d)].map(d=>`<button data-view="${d}" aria-pressed="${scope===d}">${d===-1?'三天總覽':titleDay(d)}</button>`).join('')}</div>
- <div class="legend"><span>● 沙鼠 · 實線</span><span>■ 蜥蜴 · 虛線</span></div>
- <div id="plots">
- <div class="plotHead"><b>圖 1　兩隻動物的體溫（°C）</b><small class="bandKey">蜥蜴可走兩段　27～38°C</small></div>
- <svg id="temps" tabindex="0" role="slider" aria-label="體溫圖，左右鍵選時間" aria-valuemin="0" aria-valuemax="${rows.length-1}"></svg>
- <div class="plotHead"><b>圖 2　兩隻動物的剩餘能量（點）</b><small>${all?'藍灰色區域為夜間':'回洞至少要有 '+rule(scope)}</small></div>
- <svg id="energy" tabindex="0" role="slider" aria-label="能量圖，左右鍵選時間" aria-valuemin="0" aria-valuemax="${rows.length-1}"></svg>
- </div>
+ <div id="plots" class="observations">${chartSet(scope,'journal')}</div>
  <div class="scrub"><button id="prevSample" aria-label="前一筆">‹</button><b id="when"></b><button id="nextSample" aria-label="下一筆">›</button><small>點圖對照同一時刻</small></div>
  <div id="sample" aria-live="polite"></div>
- <p class="fine">教學模擬。白天每兩小時記一次，夜間只記入夜和隔晨，線段連接相鄰讀值。夜間能量不足時，隔晨體溫不標示。</p>
+ ${status().issues.includes('night')?'<p class="fine">夜間能量不足的動物沒有隔晨體溫紀錄。</p>':''}
  ${balanceTable(runs)}
  <details><summary>每回合收支與改路${oldRun?'・比較先前的路線':''}</summary>
  ${logTable(runs)}
@@ -441,87 +457,105 @@ function journal(scope=-1){
  </details>
  <div class="bar">${status().over?cmd('result','回看結果'):''}${cmd('close','回到地圖',true)}</div>`,true)
 
- chartObserver=plotPair($('plots'),rows,scope,'journal')
+ chartObserver=plotCharts($('plots'),rows,scope,'journal')
 }
 
-function observationPanel(total){
- const title=total?(status().won?'三天的變化':'本次變化'):'今日變化'
- const subtitle=total?'從第一天清晨到'+(status().won?'第三晚結束':'遊戲結束'):`${titleDay(day)}・${days[day].name}`
- const plot=(n,name,hint)=>`<div class="obs-plot">
- <div class="obs-plothead"><b>圖 ${n}　${name}</b>${hint}</div>
- <svg class="obs-graph" tabindex="0" role="slider" aria-label="${name}，左右鍵選時間" aria-valuemin="0"></svg></div>`
- const hasNight=total&&(day>0||status().night)
- const night=hasNight?'<small class="obs-night">藍灰底為夜間</small>':total?'':`<small>回洞至少需${rule(day)}</small>`
- return `<div class="obs-title"><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 3V21H22M6 15L11 10L15 13L21 5"/></svg>${title}<small>${subtitle}</small></strong>
- <div class="obs-point" aria-live="polite"></div></div>
- <div class="obs-pair">${plot(1,'體溫（°C）','<small class="obs-band">蜥蜴可走兩段　27～38°C</small>')}${plot(2,'剩餘能量（點）',night)}</div>
- <div class="obs-caption">教學模擬。${hasNight?'白天每兩小時記錄一次，夜間只記錄入夜和隔晨。線段連接相鄰紀錄。'+(status().issues.includes('night')?'能量耗盡的動物沒有隔晨體溫。':''):'每回合兩小時，完成行動後才新增紀錄。'}</div>`
-}
-
-function showReading(root,point,total){
- const when=total?point.label:time(point.t)
- root.querySelector('.obs-point').innerHTML=`<b>${when}</b>`+point.pair.map((a,i)=>
-  `<span class="obs-item"><svg aria-hidden="true" viewBox="0 0 32 14" fill="currentColor"><path d="M1 7H31" stroke="currentColor" stroke-width="2.5" ${i?'stroke-dasharray="5 4"':''}/>${i?'<rect x="12" y="3" width="8" height="8"/>':'<circle cx="16" cy="7" r="4"/>'}</svg>${species[i]}　${a.temp==null?'未記錄':a.temp+'°C'}　${a.e} 點</span>`
- ).join('')+'<small>點圖對照同一時刻</small>'
+function chartSet(scope,view){
+ const journal=view==='journal',total=view==='outcome',all=scope===-1
+ const night=total?(day>0||status().night):journal
+ const plot=(n,name,extra='')=>`<div class="obs-plot">
+  <div class="obs-plothead">
+   <b>${n<3?face(n-1):icon('bolt')}圖 ${n}　${name}</b>${extra}
+   <span class="reading"></span>
+  </div>
+  <svg ${journal?`id="${['temps','lizardTemps','energy'][n-1]}"`:''} class="obs-graph" tabindex="0" role="slider" aria-label="${name}，左右鍵選時間" aria-valuemin="0"></svg>
+ </div>`
+ const heading=total?`<strong>${status().won?'三天的變化':'本次變化'}</strong>`:view==='today'?`<strong>${titleDay(day)}・${days[day].name}</strong>`:''
+ const keys=species.map((name,i)=>`<span class="obs-item"><svg aria-hidden="true" viewBox="0 0 32 14" fill="currentColor"><path d="M1 7H31" stroke="currentColor" stroke-width="2.5" ${i?'stroke-dasharray="5 4"':''}/>${i?'<rect x="12" y="3" width="8" height="8"/>':'<circle cx="16" cy="7" r="4"/>'}</svg>${name}</span>`).join('')
+ return `<div class="obs-title">${heading}<div class="obs-key">${keys}<span class="air-key">當地氣溫</span>${night?'<span class="obs-night">夜間</span>':''}</div>
+ <span class="obs-point" aria-live="polite"></span></div>
+ <div class="obs-charts">
+ ${plot(1,'沙鼠體溫與當地氣溫（°C）')}
+ ${plot(2,'蜥蜴體溫與當地氣溫（°C）','<small class="obs-band">27～38°C 可走兩段</small>')}
+ ${plot(3,'兩隻動物的剩餘能量（點）',all?'':`<small>回洞至少需${rule(scope)}</small>`)}
+ </div>
+ <div class="obs-caption">教學模擬。藍灰色橫線表示該時段所在地的氣溫。${night?'夜間使用洞內氣溫，體溫只記錄入夜和隔晨。':'每回合兩小時，確認行動後才新增紀錄。'}${total&&status().issues.includes('night')?'能量耗盡的動物沒有隔晨體溫。':''}</div>`
 }
 
 function updateToday(){
- if(lastReading===current())return
+ if(!$('dailyCharts').open||lastReading===current())return
  lastReading=current()
  todayObserver?.disconnect()
  const root=$('today')
- root.innerHTML=observationPanel(false)
- // 這裡只畫當日已走完的回合，過夜結果在結算後接到隔日清晨。
+ root.innerHTML=chartSet(day,'today')
  const rows=entries(runs,day).filter(row=>row.t<=6)
- todayObserver=plotPair(root,rows,day,'today')
+ todayObserver=plotCharts(root,rows,day,'today')
 }
+$('dailyCharts').addEventListener('toggle',()=>{
+ if(!$('dailyCharts').open)return
+ updateToday()
+ $('dailyCharts').scrollIntoView({block:'nearest'})
+})
 
 // 共用行動紀錄的離散讀值。白天每兩小時一筆，入夜至隔晨相隔十二小時。
-function plotPair(root,rows,scope,view){
+function plotCharts(root,rows,scope,view){
  const today=view==='today',log=view==='journal',all=scope===-1
  const span=today?12:!all?24:log?72:Math.ceil(rows.at(-1).h/12)*12
  const colors=['#aa4814','#136952']
- const both=Array.from(root.querySelectorAll('svg[role="slider"]'))
+ const charts=Array.from(root.querySelectorAll('svg[role="slider"]'))
  let xs=[],w,h,selected=rows.length-1
  function display(){
   const point=rows[selected],prev=rows[selected-1]
-  both.forEach((svg,k)=>{
-   const info=point.pair.map((a,i)=>species[i]+(k?a.e+'點':a.temp==null?'未記錄':a.temp+'°C')).join('，')
+  const a=point.pair[0]
+  const when=prev?(a.night?`第 ${point.d+1} 夜 18:00–隔晨 06:00`:`${all?titleDay(point.d)+' ':''}${time(point.t-1)}–${time(point.t)}`):point.label
+  root.querySelector('.obs-point').textContent=when
+  charts.forEach((svg,k)=>{
+   const item=point.pair[k]
+   const value=item?.temp==null?'未記錄':item.temp+'°C'
+   const site=prev&&item?`${item.night?'洞內':nodes[item.p].name+'・'+item.light}　氣溫 ${item.air}°C`:''
+   const body=prev&&item&&item.temp!=null?`${prev.pair[k].temp} → ${value}`:value
+   const text=k===2?point.pair.map((b,i)=>`<span>${species[i]} ${b.e} 點</span>`).join(''):
+    `${site?`<span>${site}</span>`:''}<span>體溫 ${body}</span>`
+   const reading=svg.parentElement.querySelector('.reading')
+   reading.innerHTML=text
    svg.setAttribute('aria-valuenow',selected)
-   svg.setAttribute('aria-valuetext',point.label+'，'+info)
+   svg.setAttribute('aria-valuetext',when+'，'+Array.from(reading.children,n=>n.textContent).join('，'))
    svg.querySelector('.cursor').setAttribute('transform','translate('+xs[selected]+' 0)')
+   const highlight=svg.querySelector('.period')
+   highlight.setAttribute('x',xs[prev?selected-1:0])
+   highlight.setAttribute('width',prev?xs[selected]-xs[selected-1]:0)
    svg.querySelectorAll('[data-sample]').forEach(r=>r.setAttribute('opacity',+r.dataset.sample===selected?'1':'0'))
   })
-  if(!log){showReading(root,point,all);return}
+  if(!log)return
   $('prevSample').disabled=selected===0
   $('nextSample').disabled=selected===rows.length-1
   $('when').textContent=point.label
   $('sample').innerHTML=`<table aria-label="表 1　選取時間的體溫與能量收支"><thead><tr><th>動物</th><th>位置</th><th>體溫<br>（°C）</th><th>取得<br>（點）</th><th>消耗<br>（點）</th><th>剩餘<br>（點）</th></tr></thead>
-   <tbody>${point.pair.map((a,i)=>`<tr><td>${species[i]}</td><td>${nodes[a.p].name}</td><td>${a.temp??'—'}</td><td>${a.gain??'—'}</td><td>${a.cost??'—'}</td><td><b>${a.e}</b></td></tr>`).join('')}</tbody></table>
+   <tbody>${point.pair.map((a,i)=>`<tr><td>${species[i]}</td><td>${point.t===7?'洞內':nodes[a.p].name}</td><td>${a.temp??'—'}</td><td>${a.gain??'—'}</td><td>${a.cost??'—'}</td><td><b>${a.e}</b></td></tr>`).join('')}</tbody></table>
    <p class="hintline">${point.pair[0].night?`洞內 ${point.pair[0].air}°C，從 18 時休息到隔天清晨。消耗欄列出整晚所需點數。`:!prev?'兩隻動物在洞口準備出發。':point.pair.map((a,i)=>`${species[i]}走 ${a.dist} 段，${a.light} ${a.air}°C${a.cold?'，禦寒多用 1 點':''}`).join('。')+'。'}</p>`
  }
  function renderCharts(){
-  if(!root.isConnected||(!today&&!$('dialog').open))return
-  const width=Math.floor(both[0].clientWidth)
-  const compact=width<440,height=log?(compact?156:171):both[0].clientHeight
+  const container=today?$('dailyCharts'):$('dialog')
+  if(!root.isConnected||!container.open)return
+  const width=Math.floor(charts[0].clientWidth)
+  const compact=width<440,wide=today&&width>=700,height=charts[0].clientHeight
   if(!width||!height||(w===width&&h===height))return
   w=width;h=height
-  const l=compact?26:34,r=w-(compact?17:24),top=today?12:23,bottom=h-(today?27:41)
+  const l=compact?26:34,r=w-(compact?17:24),top=today?16:23,bottom=h-(wide?49:today?27:41)
   const x=hour=>l+(hour-(all?0:24*scope))/span*(r-l)
   xs=rows.map(d=>x(d.h))
-  both.forEach((svg,k)=>{
-   const key=k?'e':'temp',max=k?15:50
-   const y=v=>bottom-(bottom-top)*(v-(k?0:10))/(max-(k?0:10))
+  charts.forEach((svg,k)=>{
+   const energy=k===2,key=energy?'e':'temp',max=energy?15:50
+   const y=v=>bottom-(bottom-top)*(v-(energy?0:10))/(max-(energy?0:10))
    const line=(x1,y1,x2,y2,color,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`
    const num=(x,y,str,anchor='middle',fill='#574b3c')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}">${str}</text>`
    svg.setAttribute('viewBox',`0 0 ${w} ${h}`)
-   if(log)svg.style.height=h+'px'
    svg.setAttribute('aria-valuemax',rows.length-1)
    const tempBand=`<rect x="${l}" width="${r-l}" y="${y(38)}" height="${y(27)-y(38)}" fill="#dfefd6"/>`
-   const marks=k?Array.from({length:max/5+1},(_,j)=>j*5):[10,20,30,40,50]
+   const marks=energy?Array.from({length:max/5+1},(_,j)=>j*5):[10,20,30,40,50]
    const grid=marks.map(v=>line(l,y(v),r,y(v),'#ded7c8')+num(l-6,y(v)+4,v,'end')).join('')
 
-   const guides=k&&log&&!all?days[scope].loss.map((v,i)=>line(l,y(v+1),x(scope*24+12),y(v+1),colors[i],'2 4')).join(''):''
+   const guides=energy&&log&&!all?days[scope].loss.map((v,i)=>line(l,y(v+1),x(scope*24+12),y(v+1),colors[i],'2 4')).join(''):''
    const plotted=all?days.map((_,d)=>d).filter(d=>d*24<span):[scope]
    const dark=today?'':plotted.map(d=>{
     const left=x(d*24),mid=x(d*24+12),right=Math.min(r,x(d*24+24))
@@ -536,17 +570,31 @@ function plotPair(root,rows,scope,view){
     }).join('')
    const axis=today?'':num((l+r)/2,bottom+36,all?'從第一天 06 時起經過的時間（小時）':'時間（時）')
    const initial=rows[0].pair
-   const showStart=today&&rows.length===1&&Math.abs(y(initial[0][key])-y(initial[1][key]))>=15
+   const showStart=today&&rows.length===1&&(!energy||Math.abs(y(initial[0].e)-y(initial[1].e))>=15)
+   // 每一筆氣溫屬於剛結束的時段。清晨起點沒有先前時段，不補上氣溫。
+   const air=energy?'':rows.map((row,j)=>{
+    if(!j)return ''
+    const a=row.pair[k],mid=(xs[j-1]+xs[j])/2,cy=y(a.air)
+    const gap=Math.min(3,(xs[j]-xs[j-1])*.14)
+    const label=wide?num(mid,cy+(a.air<15?-9:16),a.air,'middle','#445f79')+
+     num(mid,bottom+39,nodes[a.p].name+'・'+a.light):''
+    const thickness=compact?2.4:3
+    return `<g data-period="${j}"><rect class="air-line" x="${xs[j-1]+gap}" y="${cy-thickness/2}" width="${xs[j]-xs[j-1]-2*gap}" height="${thickness}" fill="#516d88" rx="1.2" stroke="transparent" stroke-width="${Math.min(16,xs[j]-xs[j-1])}"/>${label}</g>`
+   }).join('')
    const lines=species.map((_,i)=>{
+    if(!energy&&i!==k)return ''
     const pts=rows.map((s,j)=>({x:xs[j],v:s.pair[i][key],j})).filter(a=>a.v!==null)
     const curve=pts.map(({x,v},j)=>(j?'L':'M')+x+' '+y(v)).join('')
     return `<path d="${curve}" fill="none" stroke="${colors[i]}" stroke-width="2.6" stroke-linejoin="round" ${i?'stroke-dasharray="6 4"':''}/>`+pts.map(({x,v,j})=>{
       const cy=y(v),size=all&&compact&&span>36?2.2:3.5
-      const value=showStart?num(x+15,cy+4,v+(k?' 點':'°C'),'start',colors[i]):''
+      const value=showStart?num(x+15,cy+4,v+(energy?' 點':'°C'),'start',colors[i]):
+       wide&&!energy?`<g class="point-label">${num(x+(j?0:9),cy-12,v,'middle',colors[i])}</g>`:''
       return value+`<circle data-sample="${j}" cx="${x}" cy="${cy}" r="6.5" stroke="${colors[i]}" stroke-width="1.5" fill="none"/>`+(i?`<rect x="${x-size}" y="${cy-size}" width="${size*2}" height="${size*2}" fill="${colors[i]}"/>`:`<circle cx="${x}" cy="${cy}" r="${size}" fill="${colors[i]}"/>`)
     }).join('')
    }).join('')
-   svg.innerHTML=`<g font-size="${compact?11.5:13}" font-family="Arial,Microsoft JhengHei,sans-serif">${k?'':tempBand}${dark}${ticks}${grid}${guides}${axis}
+   svg.innerHTML=`<g font-size="${compact?11.5:13}" font-family="Arial,Microsoft JhengHei,sans-serif">${k===1?tempBand:''}${dark}
+   <rect class="period" y="${top-3}" height="${bottom-top+6}" fill="#f8c75b" opacity=".22"/>
+   ${ticks}${grid}${guides}${axis}${air}
    <g class="cursor">${line(0,top-3,0,bottom+3,'#322a20','4 3')}</g>${lines}</g>`
   })
   display()
@@ -558,9 +606,10 @@ function plotPair(root,rows,scope,view){
  function jump(e){
   const box=e.currentTarget.getBoundingClientRect()
   const x=(e.clientX-box.left)*w/box.width
-  select(xs.reduce((ix,v,j)=>Math.abs(v-x)<Math.abs(xs[ix]-x)?j:ix,0))
+  const period=e.target.closest('[data-period]')?.dataset.period
+  select(period?Number(period):xs.reduce((ix,v,j)=>Math.abs(v-x)<Math.abs(xs[ix]-x)?j:ix,0))
  }
- both.forEach(svg=>{
+ charts.forEach(svg=>{
   svg.onclick=jump
   svg.onpointermove=e=>{if(e.buttons===1&&e.pointerType==='mouse')jump(e)}
   svg.onkeydown=e=>{
@@ -575,7 +624,7 @@ function plotPair(root,rows,scope,view){
  }
  renderCharts()
  const observer=new ResizeObserver(renderCharts)
- observer.observe(both[0])
+ observer.observe(charts[0])
  return observer
 }
 
@@ -634,7 +683,6 @@ function questions(){
 
 $('g').onclick=()=>activate(0);$('l').onclick=()=>activate(1)
 $('go').onclick=go
-$('stay').onclick=()=>status().over?rewind(now()-1):pick(current()[who].p)
 $('close').onclick=()=>close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')&&!inside(e,$('dialog')))close()})
 $('forecast').onclick=forecast
